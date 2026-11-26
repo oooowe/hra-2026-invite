@@ -6,9 +6,9 @@
 
 | 대상 | 링크 |
 |---|---|
-| 공용(교수님 등) | `https://<아이디>.github.io/<저장소>/` |
-| 12기 | `https://<아이디>.github.io/<저장소>/?g=12` |
-| 3기 | `https://<아이디>.github.io/<저장소>/?g=3` |
+| 공용(교수님 등) | `https://oooowe.github.io/hra-2026-invite/` |
+| 12기 | `https://oooowe.github.io/hra-2026-invite/?g=12` |
+| 3기 | `https://oooowe.github.io/hra-2026-invite/?g=3` |
 
 ## 사진 넣는 법
 
@@ -32,7 +32,7 @@ photos/
 
 저장소 **Settings → Pages → Build and deployment** 에서
 Source: `Deploy from a branch`, Branch: `main` / `(root)` 선택 후 Save.
-1~2분 뒤 `https://<아이디>.github.io/<저장소>/` 에서 열립니다.
+1~2분 뒤 `https://oooowe.github.io/hra-2026-invite/` 에서 열립니다.
 
 ## 카톡 미리보기
 
