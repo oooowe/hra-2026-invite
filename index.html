@@ -203,7 +203,7 @@ button { font: inherit; color: inherit; }
 .big-door {
   position: absolute; inset: 0; padding: 0; border: 0; cursor: pointer;
   background: none; transform-style: preserve-3d; transform-origin: left center;
-  animation: ajar 5s var(--ease-in-out) 1.6s infinite;
+  animation: ajar 5s var(--ease-in-out) 1.6s 6;
 }
 .door-face {
   position: absolute; inset: 0; border-radius: 4px; backface-visibility: hidden;
@@ -352,7 +352,7 @@ button { font: inherit; color: inherit; }
   content: ""; position: absolute; inset: 0; pointer-events: none;
   background: linear-gradient(105deg, transparent 35%, rgba(255,250,230,.55) 48%, transparent 60%);
   transform: translateX(-120%);
-  animation: sheen 3.6s var(--ease-in-out) 1.2s infinite;
+  animation: sheen 3.6s var(--ease-in-out) 1.2s 8;
 }
 @keyframes sheen { 0% { transform: translateX(-120%); } 45%, 100% { transform: translateX(120%); } }
 
@@ -404,6 +404,11 @@ button { font: inherit; color: inherit; }
   transition: transform 160ms var(--ease-out);
 }
 .cta:active { transform: scale(.97); }
+@media (hover: hover) and (pointer: fine) {
+  .cta:hover { filter: brightness(1.08); }
+  .big-door:hover .door-front { filter: brightness(1.07); }
+  .pc-main:hover .flipper { filter: drop-shadow(0 6px 18px rgba(255,220,150,.18)); }
+}
 
 .scene-cards.is-flipped .flipper { transform: rotateY(180deg); }
 /* physical flip: the card lifts toward you, turns, and settles */
@@ -472,6 +477,7 @@ button { font: inherit; color: inherit; }
   scrollbar-width: thin; scrollbar-color: var(--gold-deep) transparent;
 }
 .g-intro { text-align: center; }
+.g-intro h2:focus { outline: none; }
 .g-intro h2 { margin: 0; font-size: 19px; font-weight: 700; text-wrap: balance; }
 .g-intro p { margin: 8px 0 0; font-size: 14px; color: var(--ink-soft); }
 .g-sec h3 {
@@ -535,6 +541,7 @@ button { font: inherit; color: inherit; }
 </head>
 <body>
 <main class="app" id="app">
+  <h1 class="sr-only">HRA 2026 송년회 초대장</h1>
   <div class="bokeh" aria-hidden="true">
     <i style="--c:#F4C66B;width:90px;height:90px;left:-20px;top:8%"></i>
     <i style="--c:#E46A5A;width:54px;height:54px;left:78%;top:5%"></i>
@@ -552,7 +559,7 @@ button { font: inherit; color: inherit; }
         <svg class="star" viewBox="0 0 100 100" aria-hidden="true">
           <path d="M50 4l13.4 29.6 32.3 3.5-24.1 21.8 6.8 31.8L50 74.4 21.6 90.7l6.8-31.8L4.3 37.1l32.3-3.5z" fill="#B8262F" stroke="#D6B46C" stroke-width="4" stroke-linejoin="round"/>
         </svg>
-        <div class="roof"><div class="roof-text"><b>HRA-Warts</b><span>2026 송년회 초대장</span></div></div>
+        <div class="roof"><div class="roof-text"><b translate="no">HRA-Warts</b><span>2026 송년회 초대장</span></div></div>
         <div class="grid">
           <div class="d" style="grid-column:1;grid-row:1">1</div>
           <div class="d alt w" style="grid-column:2/4;grid-row:1">14</div>
@@ -595,11 +602,11 @@ button { font: inherit; color: inherit; }
   <section class="scene scene-cards" id="sceneCards" aria-label="엽서" inert>
     <p class="cards-head" id="cardsHead">HRA에서 엽서가 도착했어요</p>
     <div class="table" id="table">
-      <div class="pc pc-s" style="--x:-29;--y:-25;--r:-11"><div class="pc-in"><div class="photo ph-1" data-idx="1" data-glyph="✶"></div></div></div>
-      <div class="pc pc-s" style="--x:30;--y:-27;--r:9"><div class="pc-in"><div class="photo ph-2" data-idx="2" data-glyph="★"></div></div></div>
-      <div class="pc pc-s" style="--x:2;--y:-36;--r:3"><div class="pc-in"><div class="photo ph-3" data-idx="3" data-glyph="26"></div></div></div>
-      <div class="pc pc-s" style="--x:-31;--y:27;--r:8"><div class="pc-in"><div class="photo ph-4" data-idx="4" data-glyph="☾"></div></div></div>
-      <div class="pc pc-s" style="--x:31;--y:25;--r:-10"><div class="pc-in"><div class="photo ph-5" data-idx="5" data-glyph="✦"></div></div></div>
+      <div class="pc pc-s" aria-hidden="true" style="--x:-29;--y:-25;--r:-11"><div class="pc-in"><div class="photo ph-1" data-idx="1" data-glyph="✶"></div></div></div>
+      <div class="pc pc-s" aria-hidden="true" style="--x:30;--y:-27;--r:9"><div class="pc-in"><div class="photo ph-2" data-idx="2" data-glyph="★"></div></div></div>
+      <div class="pc pc-s" aria-hidden="true" style="--x:2;--y:-36;--r:3"><div class="pc-in"><div class="photo ph-3" data-idx="3" data-glyph="26"></div></div></div>
+      <div class="pc pc-s" aria-hidden="true" style="--x:-31;--y:27;--r:8"><div class="pc-in"><div class="photo ph-4" data-idx="4" data-glyph="☾"></div></div></div>
+      <div class="pc pc-s" aria-hidden="true" style="--x:31;--y:25;--r:-10"><div class="pc-in"><div class="photo ph-5" data-idx="5" data-glyph="✦"></div></div></div>
 
       <div class="pc pc-main" id="mainCard" style="--x:0;--y:0;--r:-2" role="button" tabindex="0" aria-label="메인 엽서 뒤집기" aria-pressed="false">
         <div class="pc-in">
@@ -647,9 +654,9 @@ button { font: inherit; color: inherit; }
   <section class="scene scene-guide" id="sceneGuide" aria-label="최종 안내서" inert>
     <div class="g-house">
       <div class="g-roof"><div class="g-roof-text"><b>HRA 2026</b><span>송년회에 참석해주셔서<br>감사합니다</span></div></div>
-      <div class="g-body" id="guideBody" tabindex="0">
+      <div class="g-body" id="guideBody" tabindex="0" aria-label="최종 안내서 내용">
         <header class="g-intro">
-          <h2>HRA-Warts 최종 안내서</h2>
+          <h2 id="guideTitle" tabindex="-1">HRA-Warts 최종 안내서</h2>
           <p>그날 밤의 모든 안내를 이곳에 담았습니다.</p>
         </header>
 
@@ -683,7 +690,7 @@ button { font: inherit; color: inherit; }
           <h3>후원 계좌</h3>
           <div class="acct">
             <span class="bank" id="acctBank">NH농협</span>
-            <span class="num" id="acctNum">3522126817493</span>
+            <span class="num" id="acctNum" translate="no">3522126817493</span>
             <span class="holder" id="acctHolder">예금주 이은지</span>
             <button class="btn-line" id="copyBtn" type="button">복사</button>
           </div>
@@ -803,8 +810,15 @@ button { font: inherit; color: inherit; }
   }
   function center(r) { return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }
 
+  var introRunning = false, skipReady = false;
+  function skipIntro() {
+    if (!introRunning || !skipReady) return;
+    running.forEach(function (a) { try { a.finish(); } catch (e) {} });
+  }
+  sceneCal.addEventListener("click", function (e) { if (!e.target.closest("#bigDoor")) skipIntro(); });
+
   bigDoor.addEventListener("click", function () {
-    if (opened) return;
+    if (opened) { skipIntro(); return; }
     opened = true;
     bigDoor.style.animation = "none";
     sceneCal.classList.add("is-opening");
@@ -818,6 +832,8 @@ button { font: inherit; color: inherit; }
     var s2 = mainCard.offsetWidth / peek.offsetWidth;
     stage.style.transformOrigin = "0 0";
 
+    introRunning = true; skipReady = false;
+    setTimeout(function () { skipReady = true; }, 350);
     var DUR = 3700;
     var cam = track(stage.animate([
       { offset: 0,   transform: "translate(0px,0px) scale(1)", easing: "cubic-bezier(.45,0,.2,1)" },
@@ -849,6 +865,8 @@ button { font: inherit; color: inherit; }
 
   /* the card in the box becomes the main postcard; the others slide out from under it */
   function handoff() {
+    introRunning = false;
+    var hadFocus = document.activeElement === bigDoor;
     sceneCal.style.transition = "none";
     sceneCards.style.transition = "none";
     show(sceneCards);
@@ -857,6 +875,7 @@ button { font: inherit; color: inherit; }
     }); });
     if (!reduce) track(vignette.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 900, easing: "ease-out", fill: "forwards" }));
     dealCards();
+    if (hadFocus) mainCard.focus({ preventScroll: true });
   }
 
   function dealCards() {
@@ -907,6 +926,7 @@ button { font: inherit; color: inherit; }
     e.stopPropagation();
     show(sceneGuide);
     $("guideBody").scrollTop = 0;
+    $("guideTitle").focus({ preventScroll: true });
   });
 
   /* ── copy account ── */
@@ -944,7 +964,9 @@ button { font: inherit; color: inherit; }
     hint.classList.remove("is-on");
     hint.textContent = "엽서를 눌러 뒤집어 보세요";
     sceneCal.classList.remove("is-opening");
+    introRunning = false;
     show(sceneCal);
+    bigDoor.focus({ preventScroll: true });
   });
 })();
 </script>
