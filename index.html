@@ -161,7 +161,7 @@ button { font: inherit; color: inherit; }
 }
 .big-slot {
   grid-column: 2 / 5; grid-row: 2 / 6;
-  position: relative; perspective: 1100px;
+  position: relative; perspective: 420px; perspective-origin: 50% 50%;
   border-radius: 4px;
 }
 .recess {
@@ -173,11 +173,31 @@ button { font: inherit; color: inherit; }
   position: absolute; inset: 0; opacity: .25;
   background: radial-gradient(60% 55% at 50% 55%, rgba(255,226,160,.95), rgba(214,180,108,.35) 45%, transparent 75%);
 }
-.recess .peek {
-  position: absolute; left: 50%; top: 52%; width: 46%; aspect-ratio: 5 / 7;
-  transform: translate(-50%, -50%) rotate(-4deg);
-  background: var(--paper); border-radius: 2px;
-  box-shadow: 0 6px 14px rgba(0,0,0,.5);
+/* box walls: floor lighter, ceiling darker, so the recess reads as a deep box */
+.recess::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(0,0,0,.75) 0, transparent 16%),
+    linear-gradient(0deg, rgba(120,82,40,.45) 0, transparent 22%),
+    linear-gradient(90deg, rgba(0,0,0,.55) 0, transparent 14%, transparent 86%, rgba(0,0,0,.55) 100%);
+}
+/* a miniature of the main postcard waits inside the box (same markup, scaled by --k) */
+.peek {
+  --k: calc(var(--mainW) / 100);
+  position: absolute; left: 50%; top: 53%;
+  width: var(--mainW); height: calc(var(--mainW) * 1.42);
+  transform: translate(-50%, -50%) rotate(-2deg);
+}
+.peek .face { box-shadow: 0 6px 14px rgba(0,0,0,.6); }
+.peek .front::after { animation: none; }
+.door-edge {
+  position: absolute; top: 0; bottom: 0; right: 0; width: 7px;
+  transform-origin: right center; transform: rotateY(-90deg);
+  background: linear-gradient(90deg, #5E1218, #8E1F27 60%, #5E1218);
+}
+.vignette {
+  position: absolute; inset: 0; z-index: 4; pointer-events: none; opacity: 0;
+  background: radial-gradient(42% 34% at 50% 50%, transparent 60%, rgba(16,11,6,.78) 100%);
 }
 .big-door {
   position: absolute; inset: 0; padding: 0; border: 0; cursor: pointer;
@@ -291,7 +311,7 @@ button { font: inherit; color: inherit; }
 .ph-5:not(.has-photo)::before { color: var(--fir-deep); text-shadow: 0 0 6px var(--paper); }
 .ph-main { background: radial-gradient(circle at 50% 38%, #2F6A50 0%, var(--fir) 45%, var(--fir-deep) 100%); }
 .ph-main:not(.has-photo)::before {
-  content: "HRA"; font-size: calc(var(--u) * 15); color: var(--gold);
+  content: "HRA"; font-size: calc(var(--k) * 21); color: var(--gold);
 }
 .ph-main:not(.has-photo)::after {
   content: ""; position: absolute; left: 50%; top: 50%; width: 62%; aspect-ratio: 1;
@@ -385,6 +405,21 @@ button { font: inherit; color: inherit; }
 .cta:active { transform: scale(.97); }
 
 .scene-cards.is-flipped .flipper { transform: rotateY(180deg); }
+/* physical flip: the card lifts toward you, turns, and settles */
+.flipper.to-back  { animation: flipToBack .95s cubic-bezier(.6,0,.3,1) both; }
+.flipper.to-front { animation: flipToFront .95s cubic-bezier(.6,0,.3,1) both; }
+@keyframes flipToBack {
+  0%   { transform: rotateY(0deg); }
+  50%  { transform: translateZ(90px) rotateY(95deg) rotateX(5deg); }
+  100% { transform: rotateY(180deg); }
+}
+@keyframes flipToFront {
+  0%   { transform: rotateY(180deg); }
+  50%  { transform: translateZ(90px) rotateY(85deg) rotateX(-5deg); }
+  100% { transform: rotateY(0deg); }
+}
+.cards-head { opacity: 0; transition: opacity .6s ease .3s; }
+.scene-cards.is-dealt .cards-head { opacity: 1; }
 .scene-cards.is-flipped .pc-main { transform: translate(-50%, -50%) translate(0, calc(var(--vh) * 1)) rotate(0deg) scale(var(--flipS, 1.1)); }
 .scene-cards.is-flipped .front::after { animation: none; }
 .scene-cards.is-flipped .pc-s { opacity: .28; }
@@ -492,6 +527,7 @@ button { font: inherit; color: inherit; }
 @media (prefers-reduced-motion: reduce) {
   .big-door, .front::after { animation: none; }
   .flipper { transition-duration: .01s; }
+  .flipper.to-back, .flipper.to-front { animation: none; }
   .pc, .g-house { transition-duration: .01s; }
 }
 </style>
@@ -532,7 +568,9 @@ button { font: inherit; color: inherit; }
           <div class="d" style="grid-column:3;grid-row:6">5</div>
           <div class="d alt w" style="grid-column:4/6;grid-row:6">19</div>
           <div class="big-slot">
-            <div class="recess" aria-hidden="true"><div class="glow" id="glow"></div><div class="peek"></div></div>
+            <div class="recess" aria-hidden="true"><div class="glow" id="glow"></div>
+              <div class="peek" id="peek"><div class="face front"><div class="photo ph-main" id="peekPhoto"></div><div class="front-cap"><span class="who" id="peekWho">HRA 2026</span><span class="yr">2026 Year-end</span></div></div></div>
+            </div>
             <button class="big-door" id="bigDoor" type="button" aria-label="12월 26일 송년회 문 열기">
               <span class="door-face door-front">
                 <span class="door-date">12.26</span>
@@ -541,6 +579,7 @@ button { font: inherit; color: inherit; }
                 <span class="knob"></span>
               </span>
               <span class="door-face door-back"></span>
+              <span class="door-edge"></span>
             </button>
           </div>
         </div>
@@ -658,6 +697,7 @@ button { font: inherit; color: inherit; }
     </div>
   </section>
 
+  <div class="vignette" id="vignette" aria-hidden="true"></div>
   <div class="flash" id="flash" aria-hidden="true"></div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </main>
@@ -682,6 +722,8 @@ button { font: inherit; color: inherit; }
     var mw = Math.min(w * 0.7, h * 0.47);
     app.style.setProperty("--mainW", mw + "px");
     app.style.setProperty("--flipS", Math.max(1, Math.min(w * 0.92 / mw, h * 0.8 / (mw * 1.42))).toFixed(3));
+    // the miniature card inside the box is half the door wide
+    $("peek").style.setProperty("--mainW", (bigDoor.offsetWidth * 0.5) + "px");
   }
   measure();
   window.addEventListener("resize", measure);
@@ -699,11 +741,13 @@ button { font: inherit; color: inherit; }
   var cohort = getCohort();
   if (cohort) {
     $("capWho").textContent = "HRA " + cohort.label;
+    $("peekWho").textContent = "HRA " + cohort.label;
     $("toLine").textContent = "To. HRA " + cohort.label;
     $("cardsHead").textContent = "HRA " + cohort.label + "에게 엽서가 도착했어요";
     var ext = (cfg.photoExt || "jpg").replace(/[^a-z]/gi, "");
     var base = "photos/" + cohort.id + "/";
     loadPhoto($("mainPhoto"), base + "main." + ext);
+    loadPhoto($("peekPhoto"), base + "main." + ext);
     var count = Math.min(5, cfg.photoCount == null ? 5 : cfg.photoCount);
     document.querySelectorAll(".pc-s .photo").forEach(function (el) {
       var i = +el.dataset.idx;
@@ -749,67 +793,100 @@ button { font: inherit; color: inherit; }
   function track(a) { running.push(a); return a; }
   function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
 
-  /* ── 1 → 2: open the door ── */
-  var opened = false;
+  /* ── 1 → 2: camera pushes in, door swings open, camera dives into the box ── */
+  var opened = false, bokeh = document.querySelector(".bokeh"), vignette = $("vignette");
+  var peek = $("peek"), flipper = mainCard.querySelector(".flipper");
+
+  function camera(P, s, L, T, C) {
+    return "translate(" + (C.x - L - s * (P.x - L)) + "px," + (C.y - T - s * (P.y - T)) + "px) scale(" + s + ")";
+  }
+  function center(r) { return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }
+
   bigDoor.addEventListener("click", function () {
     if (opened) return;
     opened = true;
     bigDoor.style.animation = "none";
     sceneCal.classList.add("is-opening");
-    if (reduce) { show(sceneCards); dealCards(); return; }
+    if (reduce) { handoff(); return; }
 
-    var sr = stage.getBoundingClientRect(), dr = bigDoor.getBoundingClientRect(), ar = app.getBoundingClientRect();
-    var ox = dr.left + dr.width / 2 - sr.left, oy = dr.top + dr.height / 2 - sr.top;
-    stage.style.transformOrigin = ox + "px " + oy + "px";
-    var zoom = Math.max(ar.width / dr.width, ar.height / dr.height) * 1.25;
+    var sr = stage.getBoundingClientRect(), dr = bigDoor.getBoundingClientRect(),
+        ar = app.getBoundingClientRect(), pr = peek.getBoundingClientRect();
+    var L = sr.left, T = sr.top, C = center(ar), D = center(dr), Pk = center(pr);
+    // push-in: door nearly fills the frame; dive: the miniature card grows to exactly the main postcard size
+    var s1 = Math.min(ar.width * 0.78 / dr.width, ar.height * 0.62 / dr.height);
+    var s2 = mainCard.offsetWidth / peek.offsetWidth;
+    stage.style.transformOrigin = "0 0";
 
-    track(bigDoor.animate(
-      [{ transform: "rotateY(0deg)" }, { transform: "rotateY(-112deg)" }],
-      { duration: 1050, delay: 150, easing: "cubic-bezier(.65,0,.35,1)", fill: "forwards" }));
-    track(glow.animate([{ opacity: .25 }, { opacity: 1 }], { duration: 900, delay: 300, fill: "forwards" }));
-    track(stage.animate(
-      [{ transform: "scale(1)" }, { transform: "scale(1.14)", offset: .5 }, { transform: "scale(" + zoom + ")" }],
-      { duration: 2100, easing: "cubic-bezier(.7,0,.3,1)", fill: "forwards" }));
-    var f = track(flash.animate(
-      [{ opacity: 0 }, { opacity: 0, offset: .6 }, { opacity: 1 }],
-      { duration: 2100, easing: "ease-in", fill: "forwards" }));
+    var DUR = 3700;
+    var cam = track(stage.animate([
+      { offset: 0,   transform: "translate(0px,0px) scale(1)", easing: "cubic-bezier(.45,0,.2,1)" },
+      { offset: .33, transform: camera(D, s1, L, T, C),        easing: "cubic-bezier(.3,0,.7,1)" },
+      { offset: .57, transform: camera(D, s1 * 1.08, L, T, C), easing: "cubic-bezier(.6,0,.3,1)" },
+      { offset: 1,   transform: camera(Pk, s2, L, T, C) }
+    ], { duration: DUR, fill: "forwards" }));
 
-    f.finished.then(function () {
-      sceneCal.style.transition = "none";
-      show(sceneCards);
-      sceneCards.style.transition = "none";
-      dealCards();
-      track(flash.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 700, easing: "ease-out", fill: "forwards" }));
-      requestAnimationFrame(function () { sceneCal.style.transition = ""; sceneCards.style.transition = ""; });
-    }).catch(function () {});
+    // the heavy door swings toward the camera and past it
+    track(bigDoor.animate([
+      { transform: "rotateY(0deg)", easing: "cubic-bezier(.5,0,.75,0)" },
+      { transform: "rotateY(-6deg)", offset: .12, easing: "cubic-bezier(.3,0,.15,1)" },
+      { transform: "rotateY(-124deg)" }
+    ], { duration: 1400, delay: 1150, fill: "forwards" }));
+
+    // light spills out of the box as it opens, then settles so the card reads
+    track(glow.animate([
+      { opacity: .25 }, { opacity: 1, offset: .45 }, { opacity: .7 }
+    ], { duration: 2400, delay: 1200, fill: "forwards" }));
+    // shallow depth of field on the background lights
+    track(bokeh.animate([{ filter: "blur(0px)", opacity: 1 }, { filter: "blur(6px)", opacity: .7 }],
+      { duration: 1400, easing: "ease-out", fill: "forwards" }));
+    // the frame closes in around the card during the dive
+    track(vignette.animate([{ opacity: 0 }, { opacity: 0, offset: .62 }, { opacity: 1 }],
+      { duration: DUR, easing: "ease-in-out", fill: "forwards" }));
+
+    cam.finished.then(handoff).catch(function () {});
   });
 
-  /* ── postcards fly in ── */
+  /* the card in the box becomes the main postcard; the others slide out from under it */
+  function handoff() {
+    sceneCal.style.transition = "none";
+    sceneCards.style.transition = "none";
+    show(sceneCards);
+    requestAnimationFrame(function () { requestAnimationFrame(function () {
+      sceneCal.style.transition = ""; sceneCards.style.transition = "";
+    }); });
+    if (!reduce) track(vignette.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 900, easing: "ease-out", fill: "forwards" }));
+    dealCards();
+  }
+
   function dealCards() {
-    var ar = app.getBoundingClientRect();
-    var cards = Array.prototype.slice.call(document.querySelectorAll("#table .pc"));
-    cards.forEach(function (pc, i) {
-      var inner = pc.querySelector(".pc-in");
-      if (reduce) return;
-      var r = pc.getBoundingClientRect();
-      var cx = r.left + r.width / 2, cy = r.top + r.height / 2;
-      var dx = ar.left + ar.width / 2 - cx, dy = ar.top + ar.height * 0.55 - cy;
-      var rot = parseFloat(getComputedStyle(pc).getPropertyValue("--r")) || 0;
-      var rad = -rot * Math.PI / 180;
-      var lx = dx * Math.cos(rad) - dy * Math.sin(rad), ly = dx * Math.sin(rad) + dy * Math.cos(rad);
-      var isMain = pc === mainCard;
-      track(inner.animate([
-        { transform: "translate(" + lx + "px," + ly + "px) rotate(" + (-rot) + "deg) scale(.55)", opacity: 0 },
-        { opacity: 1, offset: .25 },
-        { transform: "none", opacity: 1 }
-      ], { duration: isMain ? 950 : 800, delay: isMain ? 620 : 120 + i * 85, easing: "cubic-bezier(.23,1,.32,1)", fill: "backwards" }));
-    });
-    wait(reduce ? 0 : 1500).then(function () { hint.classList.add("is-on"); });
+    sceneCards.classList.add("is-dealt");
+    if (!reduce) {
+      var ar = app.getBoundingClientRect(), C = center(ar);
+      document.querySelectorAll("#table .pc-s").forEach(function (pc, i) {
+        var inner = pc.querySelector(".pc-in"), c = center(pc.getBoundingClientRect());
+        var dx = C.x - c.x, dy = C.y - c.y;
+        var rot = parseFloat(getComputedStyle(pc).getPropertyValue("--r")) || 0, rad = -rot * Math.PI / 180;
+        var lx = dx * Math.cos(rad) - dy * Math.sin(rad), ly = dx * Math.sin(rad) + dy * Math.cos(rad);
+        track(inner.animate([
+          { transform: "translate(" + lx + "px," + ly + "px) rotate(" + (-rot - 2) + "deg) scale(.82)", opacity: 0 },
+          { opacity: 1, offset: .15 },
+          { transform: "none", opacity: 1 }
+        ], { duration: 900, delay: 250 + i * 90, easing: "cubic-bezier(.23,1,.32,1)", fill: "backwards" }));
+      });
+    }
+    wait(reduce ? 0 : 1500).then(function () { if (opened) hint.classList.add("is-on"); });
   }
 
   /* ── flip the main postcard ── */
+  var flipping = false;
   function flip() {
+    if (flipping) return;
     var on = !sceneCards.classList.contains("is-flipped");
+    flipper.classList.remove("to-back", "to-front");
+    void flipper.offsetWidth;
+    flipper.classList.add(on ? "to-back" : "to-front");
+    flipping = !reduce;
+    setTimeout(function () { flipping = false; }, 950);
     sceneCards.classList.toggle("is-flipped", on);
     mainCard.setAttribute("aria-pressed", on ? "true" : "false");
     toGuide.tabIndex = on ? 0 : -1;
@@ -858,7 +935,9 @@ button { font: inherit; color: inherit; }
     running = [];
     opened = false;
     bigDoor.style.animation = "";
-    sceneCards.classList.remove("is-flipped");
+    sceneCards.classList.remove("is-flipped", "is-dealt");
+    flipper.classList.remove("to-back", "to-front");
+    stage.style.transformOrigin = "";
     mainCard.setAttribute("aria-pressed", "false");
     toGuide.tabIndex = -1;
     hint.classList.remove("is-on");
