@@ -325,12 +325,17 @@ button { font: inherit; color: inherit; }
   --k: calc(var(--mainW) / 100);
   --lh: calc(var(--k) * 7.6);
   width: var(--mainW); height: calc(var(--mainW) * 1.42);
-  z-index: 3; cursor: pointer; perspective: 1400px;
+  z-index: 3; cursor: pointer;
 }
+/* perspective must sit on the flipper's direct parent, or the turn renders flat */
+.pc-main .pc-in { perspective: 1100px; }
+/* one transition, same function list both ways: interruptible and never over-rotates.
+   Turning over is deliberate (800ms); turning back is the quick response (650ms). */
 .flipper {
   position: relative; width: 100%; height: 100%;
   transform-style: preserve-3d;
-  transition: transform .85s var(--ease-in-out);
+  transform: rotateY(0deg);
+  transition: transform 650ms var(--ease-in-out);
 }
 .face {
   position: absolute; inset: 0; border-radius: 3px; overflow: hidden;
@@ -407,23 +412,11 @@ button { font: inherit; color: inherit; }
 @media (hover: hover) and (pointer: fine) {
   .cta:hover { filter: brightness(1.08); }
   .big-door:hover .door-front { filter: brightness(1.07); }
-  .pc-main:hover .flipper { filter: drop-shadow(0 6px 18px rgba(255,220,150,.18)); }
+  /* glow on the outer wrapper: a filter on the 3D flipper would flatten it */
+  .pc-main:hover { filter: drop-shadow(0 6px 18px rgba(255,220,150,.18)); }
 }
 
-.scene-cards.is-flipped .flipper { transform: rotateY(180deg); }
-/* physical flip: the card lifts toward you, turns, and settles */
-.flipper.to-back  { animation: flipToBack .95s cubic-bezier(.6,0,.3,1) both; }
-.flipper.to-front { animation: flipToFront .95s cubic-bezier(.6,0,.3,1) both; }
-@keyframes flipToBack {
-  0%   { transform: rotateY(0deg); }
-  50%  { transform: translateZ(90px) rotateY(95deg) rotateX(5deg); }
-  100% { transform: rotateY(180deg); }
-}
-@keyframes flipToFront {
-  0%   { transform: rotateY(180deg); }
-  50%  { transform: translateZ(90px) rotateY(85deg) rotateX(-5deg); }
-  100% { transform: rotateY(0deg); }
-}
+.scene-cards.is-flipped .flipper { transform: rotateY(180deg); transition-duration: 800ms; }
 .cards-head { opacity: 0; transition: opacity .6s ease .3s; }
 .scene-cards.is-dealt .cards-head { opacity: 1; }
 .scene-cards.is-flipped .pc-main { transform: translate(-50%, -50%) translate(0, calc(var(--vh) * 1)) rotate(0deg) scale(var(--flipS, 1.1)); }
@@ -533,9 +526,13 @@ button { font: inherit; color: inherit; }
 
 @media (prefers-reduced-motion: reduce) {
   .big-door, .front::after { animation: none; }
-  .flipper { transition-duration: .01s; }
-  .flipper.to-back, .flipper.to-front { animation: none; }
   .pc, .g-house { transition-duration: .01s; }
+  /* reduced motion: no turning, a short crossfade between the two faces instead */
+  .flipper, .scene-cards.is-flipped .flipper { transform: none; transition: none; }
+  .back { transform: none; opacity: 0; visibility: hidden; transition: opacity 200ms ease, visibility 0s linear 200ms; }
+  .front { transition: opacity 200ms ease; }
+  .scene-cards.is-flipped .back { opacity: 1; visibility: visible; transition: opacity 200ms ease, visibility 0s; }
+  .scene-cards.is-flipped .front { opacity: 0; }
 }
 </style>
 </head>
@@ -820,6 +817,9 @@ button { font: inherit; color: inherit; }
   bigDoor.addEventListener("click", function () {
     if (opened) { skipIntro(); return; }
     opened = true;
+    // start from wherever the "ajar" hint left the door, so it never snaps shut first
+    var m = new DOMMatrix(getComputedStyle(bigDoor).transform === "none" ? undefined : getComputedStyle(bigDoor).transform);
+    var startAngle = Math.atan2(-m.m13, m.m11) * 180 / Math.PI;
     bigDoor.style.animation = "none";
     sceneCal.classList.add("is-opening");
     if (reduce) { handoff(); return; }
@@ -843,8 +843,13 @@ button { font: inherit; color: inherit; }
     ], { duration: DUR, fill: "forwards" }));
 
     // the heavy door swings toward the camera and past it
-    track(bigDoor.animate([
-      { transform: "rotateY(0deg)", easing: "cubic-bezier(.5,0,.75,0)" },
+    var doorFrom = "rotateY(" + startAngle.toFixed(2) + "deg)";
+    bigDoor.style.transform = doorFrom;   // hold the caught pose through the push-in
+    track(bigDoor.animate(startAngle < -3 ? [
+      { transform: doorFrom, easing: "cubic-bezier(.3,0,.15,1)" },
+      { transform: "rotateY(-124deg)" }
+    ] : [
+      { transform: doorFrom, easing: "cubic-bezier(.5,0,.75,0)" },
       { transform: "rotateY(-6deg)", offset: .12, easing: "cubic-bezier(.3,0,.15,1)" },
       { transform: "rotateY(-124deg)" }
     ], { duration: 1400, delay: 1150, fill: "forwards" }));
@@ -898,16 +903,20 @@ button { font: inherit; color: inherit; }
   }
 
   /* ── flip the main postcard ── */
-  var flipping = false;
+  var mainIn = mainCard.querySelector(".pc-in"), lift = null;
   function flip() {
-    if (flipping) return;
     var on = !sceneCards.classList.contains("is-flipped");
-    flipper.classList.remove("to-back", "to-front");
-    void flipper.offsetWidth;
-    flipper.classList.add(on ? "to-back" : "to-front");
-    flipping = !reduce;
-    setTimeout(function () { flipping = false; }, 950);
     sceneCards.classList.toggle("is-flipped", on);
+    // the card lifts toward you while it turns; restart from its current height if tapped mid-turn
+    if (!reduce) {
+      var from = getComputedStyle(mainIn).transform;
+      if (lift) lift.cancel();
+      lift = mainIn.animate([
+        { transform: from === "none" ? "translateY(0px) scale(1)" : from },
+        { transform: "translateY(-10px) scale(1.05)", offset: .45 },
+        { transform: "translateY(0px) scale(1)" }
+      ], { duration: on ? 800 : 650, easing: "cubic-bezier(0.77, 0, 0.175, 1)" });
+    }
     mainCard.setAttribute("aria-pressed", on ? "true" : "false");
     toGuide.tabIndex = on ? 0 : -1;
     hint.textContent = on ? "엽서를 다시 누르면 앞면으로 돌아가요" : "엽서를 눌러 뒤집어 보세요";
@@ -957,7 +966,8 @@ button { font: inherit; color: inherit; }
     opened = false;
     bigDoor.style.animation = "";
     sceneCards.classList.remove("is-flipped", "is-dealt");
-    flipper.classList.remove("to-back", "to-front");
+    if (lift) { lift.cancel(); lift = null; }
+    bigDoor.style.transform = "";
     stage.style.transformOrigin = "";
     mainCard.setAttribute("aria-pressed", "false");
     toGuide.tabIndex = -1;
