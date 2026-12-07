@@ -3,7 +3,6 @@ import { getCohort } from "./calendar.js";
 import { ensureFonts, drawMonthPage } from "./paper.js";
 import { initGuide } from "./guide.js";
 import { shouldDegrade } from "./perf.js";
-import { tiltToPointer } from "./input.js";
 
 const $ = id => document.getElementById(id);
 const cfg = window.HRA_CONFIG || {};
@@ -72,9 +71,9 @@ async function run3D() {
   await ensureFonts(3000);
   progress(0.5);
   // a CDN that hangs must not leave the bar stuck: fall back to the still page
-  const { createScene, requestTiltOnce } = await withTimeout(import("./scene.js"), SCENE_TIMEOUT_MS);
+  const { createScene } = await withTimeout(import("./scene.js"), SCENE_TIMEOUT_MS);
   const fxParam = new URLSearchParams(location.search).get("fx") || "a";
-  const bgParam = new URLSearchParams(location.search).get("bg") || "a";
+  const bgParam = new URLSearchParams(location.search).get("bg") || "b";
   const scene = await withTimeout(createScene($("scene"), { quality: pickQuality(), fx: fxParam, bg: bgParam }), SCENE_TIMEOUT_MS);
   document.body.classList.toggle("bg-dark", !!scene.backdropDark);
   window.__scene = scene;
@@ -91,20 +90,20 @@ async function run3D() {
   };
 
   addEventListener("resize", () => scene.resize());
-  stage.addEventListener("pointermove", e => scene.setPointer(e.clientX / innerWidth * 2 - 1, e.clientY / innerHeight * 2 - 1));
-  // tilt: Android and desktop report it straight away; iOS asks once, inside the first tap
-  const tiltBase = {};
-  function onTilt(e) { const p = tiltToPointer(e, tiltBase); scene.setPointer(p.x, p.y); }
-  let tiltAsked = false;
-  function askTiltOnce() {
-    if (tiltAsked) return; tiltAsked = true;
-    requestTiltOnce().then(r => { if (r === "granted") addEventListener("deviceorientation", onTilt); });
-  }
-  // only iOS gates tilt behind a tap; Chrome also has requestPermission but grants it without asking
-  const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-  const D = window.DeviceOrientationEvent;
-  const tiltNeedsTap = !!(D && typeof D.requestPermission === "function" && isIOS);
-  if (D && !tiltNeedsTap) { tiltAsked = true; addEventListener("deviceorientation", onTilt); }
+  // mouse: the calendar follows the cursor. finger: dragging turns it, and it eases back on release.
+  // (no device tilt — iPhone Safari would ask for motion permission on every visit)
+  let drag = null;
+  const clamp1 = v => Math.max(-1, Math.min(1, v));
+  stage.addEventListener("pointerdown", e => { if (e.pointerType !== "mouse") drag = { x: e.clientX, y: e.clientY }; });
+  stage.addEventListener("pointermove", e => {
+    if (e.pointerType === "mouse") { scene.setPointer(e.clientX / innerWidth * 2 - 1, e.clientY / innerHeight * 2 - 1); return; }
+    if (!drag) return;
+    const k = 2.6 / Math.min(innerWidth, innerHeight);
+    scene.setPointer(clamp1((e.clientX - drag.x) * k), clamp1((e.clientY - drag.y) * k));
+  });
+  const release = e => { if (e.pointerType !== "mouse") { drag = null; scene.setPointer(0, 0); } };
+  stage.addEventListener("pointerup", release);
+  stage.addEventListener("pointercancel", release);
 
   let skip = null, hintTimer = 0, opening = false;
   const showHint = () => { $("hint").textContent = "26을 눌러 주세요"; $("hint").hidden = false; };
@@ -124,7 +123,6 @@ async function run3D() {
   }
 
   stage.addEventListener("click", async e => {
-    askTiltOnce();                                          // must run synchronously inside the tap
     if (state.phase === "flipping" && skip) { scene.skipToDecember(); skip(); return; }
     if (state.phase !== "december" || opening) return;
     if (!scene.hitDoor26(e.clientX, e.clientY)) { showHint(); return; }
@@ -163,17 +161,8 @@ async function run3D() {
     playFromSeptember();
   });
 
-  if (tiltNeedsTap) {
-    setPhase("ready");
-    const start = $("start"); start.hidden = false;
-    start.addEventListener("click", e => {
-      e.stopPropagation(); askTiltOnce();              // inside the tap, as iOS requires
-      start.hidden = true; playFromSeptember();
-    }, { once: true });
-  } else {
-    await new Promise(r => setTimeout(r, 500));     // let the studio settle before the first page lifts
-    playFromSeptember();
-  }
+  await new Promise(r => setTimeout(r, 500));       // let the studio settle before the first page lifts
+  playFromSeptember();
 }
 
 if (new URLSearchParams(location.search).get("skip") === "guide") { stage.hidden = true; guide.show(); setPhase("guide"); }

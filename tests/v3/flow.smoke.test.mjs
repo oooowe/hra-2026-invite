@@ -160,9 +160,7 @@ test("the cover's entrance starts only once the guide is fully open (iPhone)", a
     })).observe(document, { attributes: true, subtree: true, attributeFilter: ["class"] });
   });
   await page.goto(srv.url + "/v3/");
-  await waitPhase(page, "ready", 20000);                 // iPhone: the tap-to-open screen first
-  await page.tap("#start");
-  await waitPhase(page, "flipping", 3000);
+  await waitPhase(page, "flipping", 20000);
   await page.mouse.click(60, 120);
   await waitPhase(page, "december", 2000);
   await tapDoor(page);
@@ -172,7 +170,7 @@ test("the cover's entrance starts only once the guide is fully open (iPhone)", a
   await page.close();
 });
 
-test("on iPhone a tap-to-open screen asks for tilt before the riffle", async () => {
+test("on iPhone the riffle starts by itself and motion permission is never asked", async () => {
   const page = await browser.newPage({ ...devices["iPhone 13"] });
   await page.addInitScript(() => {
     window.__asked = 0;
@@ -180,11 +178,30 @@ test("on iPhone a tap-to-open screen asks for tilt before the riffle", async () 
     window.DeviceOrientationEvent.requestPermission = () => { window.__asked++; return Promise.resolve("granted"); };
   });
   await page.goto(srv.url + "/v3/");
-  await waitPhase(page, "ready", 20000);
-  assert.equal(await page.evaluate(() => window.__v3.phase), "ready");
-  await page.tap("#start");
-  await waitPhase(page, "flipping", 3000);
-  assert.equal(await page.evaluate(() => window.__asked), 1);
+  await waitPhase(page, "flipping", 20000);
+  await page.touchscreen.tap(60, 120);
+  await waitPhase(page, "december", 3000);
+  await tapDoor(page); await waitPhase(page, "guide", 6000);
+  assert.equal(await page.evaluate(() => window.__asked), 0);
+  assert.equal(await page.evaluate(() => document.getElementById("start")), null);
+  await page.close();
+});
+
+test("a finger drag on a phone turns the calendar, and it eases back on release", async () => {
+  const page = await browser.newPage({ ...devices["iPhone 13"] });
+  await page.goto(srv.url + "/v3/");
+  await waitPhase(page, "flipping", 20000);
+  const cdp = await page.context().newCDPSession(page);
+  const touch = (type, x, y) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: type === "touchEnd" ? [] : [{ x, y }] });
+  await touch("touchStart", 120, 400);
+  for (let i = 1; i <= 6; i++) await touch("touchMove", 120 + i * 20, 400 - i * 10);
+  await page.waitForTimeout(100);
+  const during = await page.evaluate(() => window.__scene.pointer);
+  assert.ok(during.x > 0.3 && during.y < -0.1, "during " + JSON.stringify(during));
+  await touch("touchEnd");
+  await page.waitForTimeout(100);
+  const after = await page.evaluate(() => window.__scene.pointer);
+  assert.ok(Math.abs(after.x) < 0.05 && Math.abs(after.y) < 0.05, "after " + JSON.stringify(after));
   await page.close();
 });
 
