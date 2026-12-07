@@ -10,6 +10,16 @@
 | 12기 | `https://oooowe.github.io/hra-2026-invite/?g=12` |
 | 3기 | `https://oooowe.github.io/hra-2026-invite/?g=3` |
 
+## 다른 버전
+
+| 버전 | 주소 | 내용 |
+|---|---|---|
+| v2 신문 | `https://oooowe.github.io/hra-2026-invite/v2/?g=12` | 인쇄기 인트로 → 신문 1면이 접혔다 펼쳐지는 안내서 |
+| v3 탁상 달력 | `https://oooowe.github.io/hra-2026-invite/v3/?g=12` | 탁상 달력이 9월→12월로 넘어가고, 금박 26번 문을 지나 최종 안내서로 |
+
+v3는 사진을 쓰지 않아요. 타임테이블과 후원 계좌는 루트의 `config.js`를 함께 씁니다.
+테스트: `node --test tests/v3/*.test.mjs`
+
 ## 사진 넣는 법
 
 ```
