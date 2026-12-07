@@ -139,3 +139,23 @@ test("the first tap asks for tilt permission on iOS-style browsers", async () =>
   await page.waitForFunction(() => window.__asked > 0, null, { timeout: 2000 });
   await page.close();
 });
+
+test("on an iPhone-class screen the 3D scene renders at full sharpness", async () => {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 3 });
+  await page.goto(srv.url + "/v3/");
+  await waitPhase(page, "flipping", 20000);
+  const pr = await page.evaluate(() => window.__scene.renderer.getPixelRatio());
+  assert.ok(pr >= 2, "pixel ratio " + pr);
+  await page.close();
+});
+
+test("the hint sits below the calendar, never on it", async () => {
+  const { page } = await open();
+  await waitPhase(page, "flipping", 15000);
+  await page.mouse.click(60, 120);
+  await waitPhase(page, "december", 2000);
+  await page.waitForSelector("#hint:not([hidden])", { timeout: 8000 });
+  const [hintTop, calBottom] = await page.evaluate(() => [document.querySelector("#hint").getBoundingClientRect().top, window.__scene.calendarScreenRect().bottom]);
+  assert.ok(hintTop >= calBottom, `hint top ${hintTop} vs calendar bottom ${calBottom}`);
+  await page.close();
+});

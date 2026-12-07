@@ -10,11 +10,14 @@ const BOOKS = Object.values(MEMOS).flat().join("");
 const FACES = [
   ['800 64px "Bodoni Moda"', DIGITS],
   ['500 64px "Bodoni Moda"', DIGITS],
+  ['500 64px "Noto Serif"', DIGITS],
+  ['600 64px "Noto Serif"', DIGITS],
   ['800 40px "Nanum Myeongjo"', MONTHS.map(m => m.line).join("") + BOOKS],
   ['700 30px "Noto Sans KR"', "일월화수목금토 이달의 책 " + Object.values({ a: "JANUARYFEBRUARYMARCHAPRILMAYJUNEJULYAUGUST", b: "SEPTEMBEROCTOBERNOVEMBERDECEMBER" }).join("") + " " + DIGITS],
   ['400 30px "Noto Sans KR"', "일월화수목금토"],
 ];
-const NUM = '"Bodoni Moda", "Times New Roman", serif';
+const NUM = '"Bodoni Moda", "Times New Roman", serif';     // display only: the big month numeral
+const DATE = '"Noto Serif", Georgia, serif';             // dates: low contrast, survives being drawn small
 const KO_SERIF = '"Nanum Myeongjo", "Noto Serif KR", serif';
 const KO_SANS = '"Noto Sans KR", system-ui, sans-serif';
 const EN_MONTH = { 1: "JANUARY", 2: "FEBRUARY", 3: "MARCH", 4: "APRIL", 5: "MAY", 6: "JUNE", 7: "JULY", 8: "AUGUST", 9: "SEPTEMBER", 10: "OCTOBER", 11: "NOVEMBER", 12: "DECEMBER" };
@@ -45,21 +48,30 @@ function paperGround(g, w, h, seed) {
 }
 
 function stamp(g, cx, cy, r, rnd) {
-  g.save(); g.translate(cx, cy); g.rotate((rnd() - 0.5) * 0.5);
-  g.strokeStyle = "rgba(163,32,42,0.82)"; g.lineWidth = r * 0.12;
-  g.beginPath(); g.ellipse(0, 0, r, r * 0.92, 0, 0.15, Math.PI * 2 - 0.05); g.stroke();
+  g.save(); g.translate(cx, cy); g.rotate((rnd() - 0.5) * 0.4);
+  g.strokeStyle = "rgba(163,32,42,0.85)"; g.lineWidth = r * 0.11; g.lineCap = "round";
+  g.beginPath(); g.ellipse(0, 0, r, r * 0.9, 0, -0.35, Math.PI * 2 + 0.2); g.stroke();   // a pen ring that overlaps where it closes
   g.restore();
 }
 
+/** The gold square of the 26th: centred in its cell. Shared with the 3D door so they line up. */
+export function goldRect(c) {
+  const w = c.w * 0.72, h = c.h * 0.74;
+  return { x: c.x + (c.w - w) / 2, y: c.y + (c.h - h) / 2, w, h };
+}
+const dateSize = c => Math.min(c.h * 0.3, c.w * 0.3);
+
 function goldFoil(g, c, unit) {
-  const x = c.x + c.w * 0.09, y = c.y + c.h * 0.1, w = c.w * 0.82, h = c.h * 0.82;
+  const { x, y, w, h } = goldRect(c);
   const grad = g.createLinearGradient(x, y, x + w, y + h);
   grad.addColorStop(0, "#e2c46e"); grad.addColorStop(0.3, "#c8a24a"); grad.addColorStop(0.62, "#b8903a"); grad.addColorStop(0.84, "#efd690"); grad.addColorStop(1, "#b48a34");
   g.fillStyle = grad; g.fillRect(x, y, w, h);
   g.strokeStyle = "rgba(110,80,20,0.45)"; g.lineWidth = unit * 0.012; g.strokeRect(x + 1, y + 1, w - 2, h - 2);
   g.fillStyle = "rgba(255,248,220,0.35)"; g.fillRect(x, y, w, h * 0.08);
-  g.fillStyle = "#7c5a1c"; g.font = `800 ${c.h * 0.3}px ${NUM}`; g.textBaseline = "top"; g.textAlign = "left";
-  g.fillText("26", x + w * 0.1, y + h * 0.08);
+  // the numeral, pressed into the foil: centred, a light edge below a dark face
+  g.font = `600 ${dateSize(c) * 1.05}px ${DATE}`; g.textBaseline = "middle"; g.textAlign = "center";
+  g.fillStyle = "rgba(255,244,210,0.55)"; g.fillText("26", c.x + c.w / 2, y + h / 2 + unit * 1.6);
+  g.fillStyle = "#5a3f10"; g.fillText("26", c.x + c.w / 2, y + h / 2);
 }
 
 function wrapText(g, text, x, y, maxW, lh, maxLines) {
@@ -98,8 +110,9 @@ export function drawMonthPage(canvas, month, opts = {}) {
 
   // weekday row
   const wd = ["일", "월", "화", "수", "목", "금", "토"], cw = L.grid.w / 7;
-  g.font = `700 ${unit * 20}px ${KO_SANS}`; g.textBaseline = "middle";
-  wd.forEach((d, i) => { g.fillStyle = i === 0 ? RED : INK; g.fillText(d, L.grid.x + i * cw + unit * 10, L.weekdayRow.y + L.weekdayRow.h / 2); });
+  g.font = `700 ${unit * 22}px ${KO_SANS}`; g.textBaseline = "middle"; g.textAlign = "center";
+  wd.forEach((d, i) => { g.fillStyle = i === 0 ? RED : INK; g.fillText(d, L.grid.x + (i + 0.5) * cw, L.weekdayRow.y + L.weekdayRow.h / 2); });
+  g.textAlign = "left";
 
   const weeks = monthGrid(2026, month);
   const memoDays = new Set(memosFor(month).map(m => m.day));
@@ -114,15 +127,13 @@ export function drawMonthPage(canvas, month, opts = {}) {
     const col = new Date(2026, month - 1, c.day).getDay();
     const state = opts.doors && month === 12 ? doorState(c.day) : "printed";
     if (state === "gold") { goldFoil(g, c, unit); continue; }
-    if (memoDays.has(c.day) && state === "printed") {
-      const fsz = Math.min(c.h * 0.3, c.w * 0.32);
-      g.font = `500 ${fsz}px ${NUM}`;
-      const nw = g.measureText(String(c.day)).width;
-      stamp(g, c.x + c.w * 0.12 + nw / 2, c.y + c.h * 0.12 + fsz * 0.42, Math.max(nw, fsz * 0.7) * 0.78, rnd);
-    }
-    g.fillStyle = col === 0 ? RED : INK; g.textAlign = "left"; g.textBaseline = "top";
-    g.font = `500 ${Math.min(c.h * 0.3, c.w * 0.32)}px ${NUM}`;
-    g.fillText(String(c.day), c.x + c.w * 0.12, c.y + c.h * 0.12);
+    // every date centred in its cell, in the same place on every page
+    const fsz = dateSize(c), cx = c.x + c.w / 2, cy = c.y + c.h * 0.42;
+    g.font = `500 ${fsz}px ${DATE}`;
+    if (memoDays.has(c.day) && state === "printed") stamp(g, cx, cy, Math.max(g.measureText(String(c.day)).width, fsz * 0.72) * 0.78, rnd);
+    g.fillStyle = col === 0 ? RED : INK; g.textAlign = "center"; g.textBaseline = "middle";
+    g.fillText(String(c.day), cx, cy);
+    g.textAlign = "left";
   }
 
   // memo: one line per class Saturday (months without classes keep a clean foot)
@@ -135,7 +146,7 @@ export function drawMonthPage(canvas, month, opts = {}) {
   memos.forEach((m, i) => {
     const y = L.memo.y + unit * 26 + i * lh;
     g.fillStyle = m.books[0] === "송년회 기획" ? RED : INK;
-    g.font = `500 ${lh * 0.62}px ${NUM}`; g.fillText(String(m.day), L.memo.x, y);
+    g.font = `500 ${lh * 0.56}px ${DATE}`; g.fillText(String(m.day), L.memo.x, y);
     g.font = `400 ${lh * 0.5}px ${KO_SANS}`; g.fillText(m.weekday, L.memo.x + unit * 46, y + lh * 0.08);
     g.font = `800 ${lh * 0.56}px ${KO_SERIF}`; g.fillText(m.books.join(" · "), L.memo.x + unit * 86, y + lh * 0.04);
   });

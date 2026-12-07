@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { drawMonthPage, PAPER } from "./paper.js";
+import { drawMonthPage, PAPER, goldRect } from "./paper.js";
 import { flipSchedule } from "./schedule.js";
 import { sheetAngle } from "./flip.js";
 
@@ -77,8 +77,9 @@ export async function requestTiltOnce() {
 
 export async function createScene(canvas, { quality = "high" } = {}) {
   const low = quality === "low";
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: !low, powerPreference: "high-performance" });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, low ? 1.25 : 2));
+  // never trade resolution for speed: text on the calendar must stay sharp (iPhones report 4 cores and land in "low")
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, low ? 2 : 2.5));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.18;
   renderer.shadowMap.enabled = !low; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -106,11 +107,12 @@ export async function createScene(canvas, { quality = "high" } = {}) {
   const boardH = PAGE_H + 0.08, boardW = PAGE_W + 0.08, thick = 0.03;
   const hingeY = Math.cos(TILT) * boardH + 0.005;
   const top = new THREE.Group(); top.position.y = hingeY; cal.add(top);
+  const boards = [];
   for (const side of [1, -1]) {
     const board = new THREE.Mesh(new THREE.BoxGeometry(boardW, boardH, thick), clothRed);
     board.position.set(0, -boardH / 2, -side * thick / 2);
     const pivot = new THREE.Group(); pivot.rotation.x = -side * TILT; pivot.add(board); top.add(pivot);
-    board.castShadow = board.receiveShadow = true;
+    board.castShadow = board.receiveShadow = true; boards.push(board);
   }
   // spiral binding
   const ringMat = new THREE.MeshStandardMaterial({ color: "#2b2a28", metalness: 0.85, roughness: 0.35 });
@@ -131,7 +133,8 @@ export async function createScene(canvas, { quality = "high" } = {}) {
     const layout = drawMonthPage(c, m, { doors: m === 12 });
     const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = maxAniso;
     const geom = pageGeometry();
-    const front = new THREE.Mesh(geom, new THREE.MeshStandardMaterial({ map: tex, roughness: 0.92, side: THREE.FrontSide }));
+    // printed ink stays ink-dark: the page is kept out of tone mapping
+    const front = new THREE.Mesh(geom, new THREE.MeshStandardMaterial({ map: tex, roughness: 0.92, side: THREE.FrontSide, toneMapped: false }));
     const back = new THREE.Mesh(geom, backMat);
     const holder = new THREE.Group(); holder.add(front, back);
     front.castShadow = !low; front.receiveShadow = true; back.receiveShadow = true;
@@ -147,7 +150,7 @@ export async function createScene(canvas, { quality = "high" } = {}) {
   const cell = dec.layout.cells.find(c => c.day === 26);
   const CW = dec.canvas.width, CH = dec.canvas.height;
   const tx = v => (v / CW - 0.5) * PAGE_W, ty = v => -(v / CH) * PAGE_H;
-  const dx0 = cell.x + cell.w * 0.09, dy0 = cell.y + cell.h * 0.1, dw = cell.w * 0.82, dh = cell.h * 0.82;
+  const goldBox = goldRect(cell), dx0 = goldBox.x, dy0 = goldBox.y, dw = goldBox.w, dh = goldBox.h;
   const doorW = dw / CW * PAGE_W, doorH = dh / CH * PAGE_H;
   const plane = new THREE.Group(); plane.rotation.x = -TILT; dec.holder.add(plane);
   const faceCanvas = document.createElement("canvas"); faceCanvas.width = 256; faceCanvas.height = Math.round(256 * dh / dw);
@@ -253,6 +256,8 @@ export async function createScene(canvas, { quality = "high" } = {}) {
     const vt = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
     const fitH = (hingeY * 1.25) / (2 * vt), fitW = (boardW * 1.24) / (2 * vt * camera.aspect);
     dist = Math.max(fitH, fitW); camera.updateProjectionMatrix();
+    // lift the calendar a little in tall screens so the hint underneath never sits on it
+    look.y = hingeY * 0.52 - (camera.aspect < 0.8 ? 2 * dist * vt * 0.075 : 0);
   }
   resize();
 
@@ -261,7 +266,7 @@ export async function createScene(canvas, { quality = "high" } = {}) {
   let riffle = 0, kickAt = -1;
   function placeCamera(now = performance.now()) {
     const yaw = pointer.sx * 0.12, pitch = 0.17 + pointer.sy * 0.08;
-    cal.rotation.y = pointer.sx * 0.05; cal.rotation.x = -pointer.sy * 0.025;
+    cal.rotation.y = pointer.sx * 0.03; cal.rotation.x = -pointer.sy * 0.015;
     const d = dist * (1 - 0.045 * riffle * riffle);                 // ease in closer as the pages speed up
     const since = kickAt < 0 ? 1e9 : (now - kickAt) / 1000;
     const settle = since < 1.2 ? 0.006 * Math.exp(-since * 5) * Math.sin(since * 26) : 0;  // the stop lands, then rests
@@ -333,6 +338,18 @@ export async function createScene(canvas, { quality = "high" } = {}) {
       riffle = 0; kickAt = -1;
       month = 1;
     },
+    calendarScreenRect() {
+      scene.updateMatrixWorld(); camera.updateMatrixWorld();
+      const box = new THREE.Box3(), r = canvas.getBoundingClientRect();
+      boards.forEach(b => box.expandByObject(b));                  // the boards, not the light effects around the door
+      let y0 = Infinity, y1 = -Infinity, x0 = Infinity, x1 = -Infinity;
+      for (const x of [box.min.x, box.max.x]) for (const y of [box.min.y, box.max.y]) for (const z of [box.min.z, box.max.z]) {
+        const v = new THREE.Vector3(x, y, z).project(camera);
+        const sx = r.left + (v.x + 1) / 2 * r.width, sy = r.top + (1 - v.y) / 2 * r.height;
+        x0 = Math.min(x0, sx); x1 = Math.max(x1, sx); y0 = Math.min(y0, sy); y1 = Math.max(y1, sy);
+      }
+      return { left: x0, right: x1, top: y0, bottom: y1 };
+    },
     door26ScreenRect() {
       scene.updateMatrixWorld(); camera.updateMatrixWorld();
       const w = canvas.clientWidth || innerWidth, h = canvas.clientHeight || innerHeight;
@@ -389,7 +406,7 @@ export async function createScene(canvas, { quality = "high" } = {}) {
     setRunning(on) { running = !!on; },
     degrade() {
       // keep text sharp: drop shadows, not resolution (only cap very dense screens)
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5)); renderer.shadowMap.enabled = false;
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2)); renderer.shadowMap.enabled = false;
       scene.traverse(o => { if (o.material) [].concat(o.material).forEach(m => { m.needsUpdate = true; }); });
       resize();
     },
