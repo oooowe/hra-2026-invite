@@ -1,7 +1,7 @@
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { startServer } from "./server.mjs";
-import { chromium } from "./pw.mjs";
+import { chromium, devices } from "./pw.mjs";
 
 let srv, browser;
 before(async () => { srv = await startServer(); browser = await chromium.launch(); });
@@ -157,5 +157,27 @@ test("the hint sits below the calendar, never on it", async () => {
   await page.waitForSelector("#hint:not([hidden])", { timeout: 8000 });
   const [hintTop, calBottom] = await page.evaluate(() => [document.querySelector("#hint").getBoundingClientRect().top, window.__scene.calendarScreenRect().bottom]);
   assert.ok(hintTop >= calBottom, `hint top ${hintTop} vs calendar bottom ${calBottom}`);
+  await page.close();
+});
+
+test("the cover's entrance starts only once the guide is fully open (iPhone)", async () => {
+  const page = await browser.newPage({ ...devices["iPhone 13"] });
+  await page.addInitScript(() => {
+    window.__t = {};
+    new MutationObserver(ms => ms.forEach(m => {
+      const el = m.target, now = performance.now();
+      if (el.classList && el.classList.contains("giant") && el.classList.contains("is-in") && !window.__t.giant) window.__t.giant = now;
+      if (el.id === "guide" && el.classList.contains("is-opening")) window.__t.opening = now;
+      if (el.id === "guide" && window.__t.opening && !el.classList.contains("is-opening") && !window.__t.open) window.__t.open = now;
+    })).observe(document, { attributes: true, subtree: true, attributeFilter: ["class"] });
+  });
+  await page.goto(srv.url + "/v3/");
+  await waitPhase(page, "flipping", 20000);
+  await page.mouse.click(60, 120);
+  await waitPhase(page, "december", 2000);
+  await tapDoor(page);
+  await page.waitForFunction(() => window.__t.open && window.__t.giant, null, { timeout: 8000 });
+  const t = await page.evaluate(() => window.__t);
+  assert.ok(t.giant >= t.open - 5, `26 started ${Math.round(t.open - t.giant)}ms before the guide was fully open`);
   await page.close();
 });

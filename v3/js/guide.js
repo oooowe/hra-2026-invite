@@ -54,7 +54,7 @@ export function initGuide(root, cfg = {}, cohort = null) {
     io = new IntersectionObserver(es => es.forEach(e => {
       if (e.isIntersecting) { e.target.classList.add("is-in"); io.unobserve(e.target); }
     }), { rootMargin: "0px 0px -10% 0px" });
-    root.querySelectorAll("[data-ink],[data-rise],[data-rule]").forEach(el => { el.classList.remove("is-in"); io.observe(el); });
+    root.querySelectorAll("[data-ink],[data-rise],[data-rule],[data-fade]").forEach(el => { el.classList.remove("is-in"); io.observe(el); });
   }
 
   return {
@@ -62,13 +62,15 @@ export function initGuide(root, cfg = {}, cohort = null) {
     show(fromRect) {
       root.hidden = false;
       window.scrollTo(0, 0);
-      armReveals();
-      if (!fromRect || reduce()) return Promise.resolve();
+      if (!fromRect || reduce()) { armReveals(); return Promise.resolve(); }
+      // hold every entrance in its "before" state while the door frame opens; start them once the page is fully shown
+      root.classList.add("js-motion");
+      root.querySelectorAll("[data-ink],[data-rise],[data-rule],[data-fade]").forEach(el => el.classList.remove("is-in"));
       const W = innerWidth, H = innerHeight;
       const from = `inset(${fromRect.y}px ${W - fromRect.x - fromRect.w}px ${H - fromRect.y - fromRect.h}px ${fromRect.x}px)`;
       root.classList.add("is-opening");
       const anim = root.animate([{ clipPath: from }, { clipPath: "inset(0px 0px 0px 0px)" }], { duration: 900, easing: "cubic-bezier(.7,0,.2,1)" });
-      return anim.finished.catch(() => {}).then(() => root.classList.remove("is-opening"));
+      return anim.finished.catch(() => {}).then(() => { root.classList.remove("is-opening"); armReveals(); });
     },
     hide() {
       root.hidden = true;
