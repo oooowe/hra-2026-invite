@@ -90,3 +90,8 @@ body.in-stage{overflow:hidden;height:100%;touch-action:none}
   .js-motion [data-fade]{opacity:1;transform:none}
   .hint,.skiphint,.toast,.flash{animation:none;transition:none}
 }
+/* dark surroundings (?bg=b|c): overlay text goes light */
+body.bg-dark .hint{color:#f3ede2;text-shadow:0 1px 8px rgba(0,0,0,.5)}
+body.bg-dark .skiphint{color:rgba(243,237,226,.75)}
+body.bg-dark .loading{background:rgba(243,237,226,.2)}
+body.bg-dark .loading__bar{background:#f3ede2}

@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { drawMonthPage, PAPER, goldRect } from "./paper.js";
 import { flipSchedule } from "./schedule.js";
 import { sheetAngle } from "./flip.js";
+import { applyBackdrop } from "./backdrop.js";
 
 const PAGE_W = 1, PAGE_H = 1.4;          // calendar page in world units
 const TILT = THREE.MathUtils.degToRad(17); // tent half-angle: front board leans back by this
@@ -82,7 +83,7 @@ const FX = {
   c: { rays: 0.28, halo: 0.45, burst: 1.0, stream: 0.25, glow: ["#fff8e6", "#f2dca8", "#d9b06a"] },  // restrained gold
 };
 
-export async function createScene(canvas, { quality = "high", fx: fxName = "a" } = {}) {
+export async function createScene(canvas, { quality = "high", fx: fxName = "a", bg = "a" } = {}) {
   const look_fx = FX[fxName] ? fxName : "a", STYLE = FX[look_fx];
   const low = quality === "low";
   // never trade resolution for speed: text on the calendar must stay sharp (iPhones report 4 cores and land in "low")
@@ -101,13 +102,14 @@ export async function createScene(canvas, { quality = "high", fx: fxName = "a" }
   const desk = new THREE.Mesh(new THREE.PlaneGeometry(30, 30), new THREE.MeshStandardMaterial({ color: "#dcd5ca", roughness: 1 }));
   desk.rotation.x = -Math.PI / 2; desk.receiveShadow = true; scene.add(desk);
 
-  scene.add(new THREE.HemisphereLight("#ffffff", "#d9cfc0", 1.15));
+  const hemi = new THREE.HemisphereLight("#ffffff", "#d9cfc0", 1.15); scene.add(hemi);
   const key = new THREE.DirectionalLight("#fff6ea", 2.2);
   key.position.set(-2.6, 4.2, 3.4); key.castShadow = !low;
   key.shadow.mapSize.set(1024, 1024); key.shadow.radius = 6; key.shadow.bias = -0.0004;
   Object.assign(key.shadow.camera, { left: -2, right: 2, top: 2.5, bottom: -1, near: 1, far: 12 });
   scene.add(key);
   const rim = new THREE.DirectionalLight("#ffe9cf", 0.5); rim.position.set(2.5, 2, -2); scene.add(rim);
+  const backdrop = applyBackdrop(bg, { scene, desk, hemi, key, rim });
 
   // the desk calendar: two boards forming a tent, pages hung from the top
   const cal = new THREE.Group(); scene.add(cal);
@@ -316,6 +318,7 @@ export async function createScene(canvas, { quality = "high", fx: fxName = "a" }
   Object.defineProperty(api, "doorVisible", { get: () => plane.visible, enumerable: true });
   api.fx = fx;
   api.fxVariant = look_fx;
+  api.backdrop = backdrop.name; api.backdropDark = backdrop.dark;
   Object.defineProperty(api, "pointer", { get: () => ({ x: pointer.x, y: pointer.y }), enumerable: true });
   Object.assign(api, {
     THREE, scene, camera, renderer, top, pages, look, hingeY,

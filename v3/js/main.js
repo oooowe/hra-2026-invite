@@ -74,7 +74,9 @@ async function run3D() {
   // a CDN that hangs must not leave the bar stuck: fall back to the still page
   const { createScene, requestTiltOnce } = await withTimeout(import("./scene.js"), SCENE_TIMEOUT_MS);
   const fxParam = new URLSearchParams(location.search).get("fx") || "a";
-  const scene = await withTimeout(createScene($("scene"), { quality: pickQuality(), fx: fxParam }), SCENE_TIMEOUT_MS);
+  const bgParam = new URLSearchParams(location.search).get("bg") || "a";
+  const scene = await withTimeout(createScene($("scene"), { quality: pickQuality(), fx: fxParam, bg: bgParam }), SCENE_TIMEOUT_MS);
+  document.body.classList.toggle("bg-dark", !!scene.backdropDark);
   window.__scene = scene;
   progress(1);
   setTimeout(() => $("loading").classList.add("is-done"), 300);
