@@ -1,0 +1,740 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>HRA 2026 송년 특별호</title>
+<meta name="description" content="HRA 2026 송년회 최종 안내서 — 12월 26일 (토) 18:30, 더 블랭크 제주">
+<meta property="og:title" content="HRA 2026 송년 특별호">
+<meta property="og:description" content="그날 밤의 모든 안내를 이곳에 담았습니다.">
+<meta property="og:image" content="../og.jpg">
+<meta name="theme-color" content="#100f0e">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,800;1,9..144,400&family=Noto+Serif+KR:wght@400;600;900&family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap">
+<style>
+:root{
+  --paper:#eeeae3; --ink:#2d2926; --ink-2:#58544e; --rule:#2d2926;
+  --cyan:#2397b8; --magenta:#c75d87; --yellow:#d4c14f; --navy:#1d3a63; --green:#1d7538; --red:#b8322a;
+  --night:#100f0e;
+  --serif:"Noto Serif KR","Fraunces",Georgia,serif;
+  --mast:"Fraunces","Noto Serif KR",Georgia,serif;
+  --sans:"IBM Plex Sans KR",system-ui,-apple-system,sans-serif;
+  --margin:20px;
+  --ease-slide:cubic-bezier(.3,0,.1,1);
+  --ease-settle:cubic-bezier(.2,.9,.25,1.08);
+  --ease-lift:cubic-bezier(.4,0,.6,1);
+  --t-slide:.32s;
+  --bar-h:46px;
+}
+*{box-sizing:border-box}
+html{background:var(--night);-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--serif);overflow-x:hidden}
+body.is-pressing{overflow:hidden;height:100vh}
+a{color:inherit}
+button{font:inherit;color:inherit}
+
+/* ───────── paper / page 1 ───────── */
+.paper{max-width:560px;margin:0 auto;padding:0 var(--margin) calc(var(--bar-h) + 24px);position:relative;background:var(--paper)}
+.front{padding-top:14px}
+.cal{display:grid;grid-template-columns:repeat(13,1fr);gap:3px;margin-bottom:12px}
+.cal__d{position:relative;aspect-ratio:1/1.05;background:var(--ink);color:var(--paper);font:700 9px/1 var(--sans);display:grid;place-items:center;letter-spacing:-.02em}
+.cal__d:nth-child(7n+2){background:var(--cyan)}
+.cal__d:nth-child(7n+3){background:var(--magenta)}
+.cal__d:nth-child(7n+4){background:var(--yellow);color:var(--ink)}
+.cal__d:nth-child(7n+5){background:var(--navy)}
+.cal__d:nth-child(7n+6){background:var(--green)}
+.cal__d:nth-child(7n){background:#a3452b}
+.cal__d svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.cal__d svg path{fill:none;stroke:var(--paper);stroke-width:1.6;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1}
+.cal__d.is-26{background:var(--red);color:#fff;font-size:10px;outline:2px solid var(--ink);outline-offset:1px}
+.cal-cap{display:flex;justify-content:space-between;font:700 10px/1 var(--sans);letter-spacing:.08em;margin:-4px 0 6px}
+.cal--hidden .cal__d,.cal--hidden + .cal-cap{opacity:0}
+.calwrap{display:grid;grid-template-rows:0fr;transition:grid-template-rows .32s var(--ease-slide)}
+.calwrap > div{overflow:hidden;min-height:0}
+.calwrap.is-open{grid-template-rows:1fr}
+.cal.is-in .cal__d{animation:piece-down .44s var(--ease-settle) var(--at,0s) both}
+.cal.is-in .cal__d svg path{animation:pencil-draw .18s ease-out calc(var(--at,0s) + .5s) forwards}
+.cal.is-in .cal__d.is-26{animation:piece-down .44s var(--ease-settle) var(--at,0s) both,stamp26 .5s var(--ease-settle) 1.3s both}
+@keyframes piece-down{0%{transform:translateY(-140%);opacity:0}100%{transform:none;opacity:1}}
+@keyframes pencil-draw{0%{stroke-dashoffset:1}100%{stroke-dashoffset:0}}
+@keyframes stamp26{0%{transform:scale(1)}40%{transform:scale(1.55)}100%{transform:scale(1)}}
+
+.mast{text-align:center;font-family:var(--mast);font-weight:800;font-size:clamp(54px,17vw,88px);line-height:.9;letter-spacing:-.035em;margin:4px 0 14px;font-variation-settings:"opsz" 144}
+.mast small{display:block;font:700 11px/1 var(--sans);letter-spacing:.3em;margin-bottom:8px}
+.ears{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:12px}
+.ear b{display:block;font:700 10px/1 var(--sans);letter-spacing:.12em;margin-bottom:3px}
+.ear .big{font:800 26px/1 var(--mast);letter-spacing:-.04em}
+.ear p{margin:0;font:400 11px/1.3 var(--sans);color:var(--ink-2)}
+.ear--l{display:grid;grid-template-columns:auto 1fr;column-gap:8px;align-items:end}
+.ear--l b{grid-column:1/3}
+.ear--r{text-align:right;display:grid;grid-template-columns:1fr auto;column-gap:8px;align-items:end}
+.ear--r b{grid-column:1/3}
+.dateline{border-top:1.5px solid var(--rule);border-bottom:1.5px solid var(--rule);padding:7px 0;text-align:center;font:400 12px/1.45 var(--sans)}
+.dateline strong{display:block;font-weight:700}
+.hed{font-family:var(--serif);font-weight:900;font-size:clamp(48px,15vw,80px);line-height:1.02;letter-spacing:-.05em;margin:20px 0 0}
+.hed .band{display:block;background:var(--ink);color:var(--paper);padding:.02em .1em .1em;margin-top:.08em}
+.deck{font:italic 400 15px/1.45 var(--serif);color:var(--ink-2);margin:12px 0 18px}
+
+/* halftone figure */
+.ht{position:relative;margin:0;perspective:900px}
+.ht__plate{position:relative;aspect-ratio:3/2;background:var(--paper);border:1px solid var(--ink);overflow:hidden;transform-style:preserve-3d;will-change:transform}
+.ht canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.ht__lens{position:absolute;inset:0;clip-path:circle(0 at 50% 50%)}
+.ht__ring{position:absolute;width:31%;aspect-ratio:1;border-radius:50%;border:1.5px solid rgba(45,41,38,.55);box-shadow:inset 0 0 0 1px rgba(238,234,227,.5);pointer-events:none;transform:translate(-50%,-50%)}
+.ht figcaption{font:400 11px/1.4 var(--sans);color:var(--ink-2);margin-top:6px}
+
+.label{display:flex;justify-content:space-between;align-items:center;background:var(--ink);color:var(--paper);padding:10px 12px;margin:22px 0 10px}
+.label h2{margin:0;font:900 30px/1 var(--serif);letter-spacing:-.04em}
+.label .pg{display:flex;align-items:center;gap:7px;font:700 10px/1 var(--sans);letter-spacing:.12em}
+.label .pg i{display:block;width:24px;height:9px;background:var(--plate,var(--cyan))}
+.label--open{background:transparent;color:var(--ink);border:2px solid var(--ink)}
+.hed-2{font:600 25px/1.2 var(--serif);letter-spacing:-.04em;margin:6px 0 10px}
+.copy{font:400 15.5px/1.75 var(--serif);margin:0 0 12px;word-break:keep-all}
+.copy .slug{font:700 11px/1 var(--sans);letter-spacing:.08em;margin-right:4px}
+.turn{font:italic 400 12px/1 var(--sans);color:var(--cyan);text-decoration:underline;text-underline-offset:3px}
+.lead{height:3px;background:linear-gradient(#c9c6c0,#8e8b86 55%,#77746f);margin:18px 0;overflow:hidden}
+.lead.is-in{animation:lead-in .56s var(--ease-slide) both}
+@keyframes lead-in{0%{translate:-101%}}
+
+.index{border:2px solid var(--ink);margin:18px 0}
+.index h3{margin:0;background:var(--ink);color:var(--paper);font:700 11px/1 var(--sans);letter-spacing:.12em;padding:8px 10px}
+.index ol{list-style:none;margin:0;padding:10px}
+.index li{display:flex;align-items:baseline;gap:6px;font:400 13px/2 var(--sans)}
+.index li::after{content:"";order:2;flex:1;border-bottom:1px dotted var(--ink-2);transform:translateY(-4px)}
+.index li b{order:3;font-weight:700}
+.crease{display:flex;align-items:center;gap:8px;font:700 10px/1 var(--sans);letter-spacing:.2em;color:var(--ink-2);margin:20px 0 0;padding-bottom:6px}
+.crease::before{content:"";flex:1;border-top:1px dashed var(--ink-2)}
+
+/* word stamping (CMYK blocks → type) */
+.w{position:relative;display:inline-block}
+.w::after{content:"";position:absolute;inset:.18em -1px .12em;background:var(--plate,var(--ink));clip-path:inset(0 0 0 100%);pointer-events:none}
+.stamp .w{color:transparent}
+.stamp.is-in .w{color:inherit;transition:color 0s linear calc(var(--at,0s) + .22s)}
+.stamp.is-in .w::after{animation:stamp-block .54s linear var(--at,0s)}
+@keyframes stamp-block{
+  0%{clip-path:inset(0);transform:scale(1.16,1.5);animation-timing-function:cubic-bezier(.2,.9,.3,1)}
+  18%{clip-path:inset(0);transform:none}
+  42%{clip-path:inset(0);transform:none;animation-timing-function:cubic-bezier(.65,0,.2,1)}
+  100%{clip-path:inset(0 0 0 100%);transform:none}}
+.ink-in{color:#a9b9c4}
+.ink-in.is-in{-webkit-text-fill-color:transparent;color:var(--ink);background:linear-gradient(var(--ink),var(--ink)) 0 0/0% 100% no-repeat,linear-gradient(#a9b9c4,#a9b9c4);-webkit-background-clip:text;background-clip:text;animation:stamp-word .72s linear .1s both}
+@keyframes stamp-word{0%,42%{background-size:0% 100%,100% 100%;animation-timing-function:cubic-bezier(.65,0,.2,1)}100%{background-size:100% 100%,100% 100%}}
+
+/* ───────── fold scene ───────── */
+.paper--front{padding-bottom:0}
+.fold{position:relative;height:100vh;height:100svh;overflow:hidden;background:var(--paper)}
+.fold__bg{position:absolute;inset:0;background:var(--night);opacity:0}
+.fold__cam{position:absolute;inset:0;perspective:1100px;perspective-origin:50% 40%}
+.sheet{position:absolute;left:0;right:0;top:0;transform-origin:50% 0;transform-style:preserve-3d;will-change:transform}
+.sheet__up,.sheet__down{background:var(--paper);backface-visibility:hidden}
+.sheet__in{max-width:560px;margin:0 auto;padding:0 var(--margin)}
+.sheet__up{padding-top:4px}
+.sheet__down{position:relative;height:100vh;height:100svh;transform-origin:50% 0;will-change:transform;box-shadow:0 -1px 0 rgba(0,0,0,.08)}
+.sheet__shade{position:absolute;inset:0;background:linear-gradient(#000,transparent 70%);opacity:0;pointer-events:none}
+
+/* ───────── pages 2–6 ───────── */
+.p2head{padding-top:18px}
+.kicker{font:700 11px/1 var(--sans);letter-spacing:.14em;display:flex;gap:8px;align-items:center;margin-bottom:10px}
+.kicker i{width:24px;height:9px;background:var(--plate,var(--cyan))}
+.giant{font:900 clamp(64px,22vw,118px)/.92 var(--serif);letter-spacing:-.06em;margin:0}
+.giant--band{background:var(--ink);color:var(--paper);padding:.06em .08em .12em;margin-top:10px}
+.stats{display:grid;grid-template-columns:1fr 1fr;border-top:2px solid var(--ink);margin-top:18px}
+.stat{padding:12px 0 12px;border-bottom:1px solid var(--ink)}
+.stat:nth-child(odd){border-right:1px solid var(--ink);padding-right:12px}
+.stat:nth-child(even){padding-left:12px}
+.stat b{display:block;font:400 42px/1 var(--mast);letter-spacing:-.04em;font-variation-settings:"opsz" 144}
+.stat span{display:block;font:700 10px/1.35 var(--sans);letter-spacing:.08em;margin-top:6px}
+.place{margin-top:16px}
+.place h3{font:900 28px/1.15 var(--serif);letter-spacing:-.04em;margin:0}
+.place p{font:400 13px/1.5 var(--sans);color:var(--ink-2);margin:4px 0 12px}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--ink);background:var(--paper);padding:9px 14px;font:700 12px/1 var(--sans);letter-spacing:.04em;text-decoration:none;cursor:pointer}
+.btn:active{background:var(--ink);color:var(--paper)}
+.wavy{text-decoration:underline wavy var(--cyan);text-decoration-thickness:2px;text-underline-offset:8px}
+.cutpaste{display:inline-flex;gap:4px;align-items:center;flex-wrap:wrap}
+.cutpaste span{display:inline-block;padding:.05em .18em;background:var(--ink);color:var(--paper);font:900 34px/1.1 var(--serif);letter-spacing:-.04em}
+.cutpaste span:nth-child(2){background:transparent;color:var(--ink);border:1.5px dashed var(--ink);font-size:16px}
+.cutpaste span:nth-child(3){background:var(--yellow);color:var(--ink)}
+.tt{list-style:none;margin:0;padding:0;border-top:2px solid var(--ink)}
+.tt li{display:grid;grid-template-columns:74px 1fr;border-bottom:1px solid var(--ink);padding:11px 0;font:400 15px/1.4 var(--serif)}
+.tt time{font:700 13px/1.5 var(--sans)}
+.tt-empty{font:italic 400 15px/1.6 var(--serif);color:var(--ink-2);border-top:2px solid var(--ink);border-bottom:1px solid var(--ink);padding:14px 0}
+.acct{border:2px solid var(--ink);padding:14px}
+.acct .bank{font:700 11px/1 var(--sans);letter-spacing:.12em}
+.acct .num{display:block;font:400 30px/1.1 var(--mast);letter-spacing:-.02em;margin:8px 0 2px;font-variant-numeric:tabular-nums}
+.acct .holder{font:400 13px/1.4 var(--sans);color:var(--ink-2)}
+.acct .btn{margin-top:12px}
+.colophon{text-align:center;padding:48px 0 30px}
+.colophon .see{font:900 clamp(30px,9vw,44px)/1.25 var(--serif);letter-spacing:-.04em;margin:0}
+.colophon .see em{font-style:normal;display:inline-block;background:var(--ink);color:var(--paper);padding:0 .15em}
+.colophon .sign{font:800 22px/1 var(--mast);letter-spacing:.2em;margin:18px 0 26px}
+.endmark{display:flex;align-items:center;gap:8px;font:700 10px/1 var(--sans);letter-spacing:.2em;color:var(--ink-2);margin-top:30px}
+.endmark::before,.endmark::after{content:"";flex:1;border-top:1px dashed var(--ink-2)}
+section[data-page]{scroll-margin-top:12px}
+
+/* ───────── bottom bar ───────── */
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:30;height:calc(var(--bar-h) + env(safe-area-inset-bottom,0px));padding-bottom:env(safe-area-inset-bottom,0px);background:var(--paper);border-top:1.5px solid var(--ink);display:flex;font:700 12px/1 var(--sans);letter-spacing:.04em;transition:translate .32s var(--ease-slide)}
+.bar.is-off{translate:0 110%}
+.bar > *{display:flex;align-items:center;gap:7px;padding:0 14px;border-right:1px solid var(--ink);white-space:nowrap}
+.bar > :last-child{border-right:0;margin-left:auto}
+.bar .now{overflow:hidden;flex:1;min-width:0}
+.bar .now i{flex:none;width:20px;height:11px;background:var(--plate,var(--ink));transition:background .32s}
+.bar .now span{display:inline-block}
+.bar .now em{font-style:normal;font-weight:400}
+.bar .now.flip span{animation:bar-in .32s var(--ease-slide)}
+@keyframes bar-in{0%{transform:translateY(110%)}}
+.bar button{background:none;border:0;cursor:pointer;height:100%}
+
+/* ───────── press (intro) ───────── */
+.press{position:fixed;inset:0;z-index:20;background:var(--night);overflow:hidden;cursor:pointer}
+.press.is-done{display:none}
+.press__fx{position:absolute;inset:0}
+.press__cam{position:absolute;inset:0;perspective:900px;perspective-origin:50% 20%}
+.bed{position:absolute;left:0;right:0;bottom:0;height:300vh;transform-origin:50% 100%;transform-style:preserve-3d;will-change:transform;opacity:0}
+.bed__clip{position:absolute;inset:0;overflow:hidden}
+.strip{position:absolute;left:0;right:0;will-change:transform}
+.strip .paper{padding-bottom:0}
+.roller{position:absolute;left:-30%;right:-30%;top:-34px;height:58px;background:linear-gradient(#0e0d0c 0%,#3b3834 25%,#e8e1d4 48%,#8b857b 70%,#141312 100%);border-radius:6px;transform:translateZ(18px)}
+.riser{position:absolute;left:0;right:0;top:-34px;height:140vh;transform-origin:50% 0;transform:rotateX(90deg);background:linear-gradient(90deg,#1c1b19,#3f3d39 20%,#4b4844 50%,#3b3935 80%,#1c1b19);}
+.riser::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 14px,rgba(0,0,0,.18) 14px 16px,transparent 16px 31px)}
+.siderail{position:absolute;top:0;bottom:0;right:-11%;width:7%;background:repeating-linear-gradient(#1a1917 0 120px,#d8d0c2 120px 138px,#1a1917 138px 300px)}
+.press__vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(120% 90% at 50% 55%,transparent 55%,rgba(0,0,0,.55))}
+.press__grain{position:absolute;inset:0;pointer-events:none;opacity:.12;mix-blend-mode:multiply;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+.skip{position:absolute;right:14px;top:calc(14px + env(safe-area-inset-top,0px));font:700 10px/1 var(--sans);letter-spacing:.16em;color:rgba(238,234,227,.55);background:none;border:0;padding:8px}
+
+.toast{position:fixed;left:50%;bottom:calc(var(--bar-h) + 18px);translate:-50% 20px;opacity:0;background:var(--ink);color:var(--paper);font:600 13px/1 var(--sans);padding:12px 16px;transition:.32s var(--ease-slide);z-index:40;pointer-events:none}
+.toast.is-on{opacity:1;translate:-50% 0}
+
+@media (prefers-reduced-motion: reduce){
+  .press{display:none}
+  .calwrap{transition:none}
+  .stamp .w{color:inherit}
+  .stamp.is-in .w::after,.cal.is-in .cal__d,.lead.is-in{animation:none}
+  .cal__d svg path{stroke-dashoffset:0}
+  .ink-in{color:var(--ink)}
+  .ink-in.is-in{animation:none;-webkit-text-fill-color:currentColor;background:none}
+  .bar .now.flip span{animation:none}
+}
+</style>
+</head>
+<body class="is-pressing">
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <filter id="mblur" x="-5%" y="-20%" width="110%" height="140%" color-interpolation-filters="sRGB">
+    <feGaussianBlur id="mblurG" stdDeviation="0 0"/>
+  </filter>
+</svg>
+
+<!-- PRESS RUN (intro) -->
+<div class="press" id="press" aria-hidden="true">
+  <div class="press__fx" id="pressFx">
+    <div class="press__cam">
+      <div class="bed" id="bed">
+        <div class="riser"></div>
+        <div class="bed__clip"><div class="strip" id="strip"></div></div>
+        <div class="roller"></div>
+        <div class="siderail" id="siderail"></div>
+      </div>
+    </div>
+  </div>
+  <div class="press__grain"></div>
+  <div class="press__vig"></div>
+  <button class="skip" id="skip" type="button">건너뛰기</button>
+</div>
+
+<main class="paper paper--front" id="paper">
+  <!-- PAGE 1 -->
+  <section class="front" id="front" data-page="1" data-name="일면" data-plate="var(--ink)" aria-label="1면">
+    <div class="calwrap" id="calwrap"><div>
+      <div class="cal cal--hidden" id="cal" aria-label="12월 달력, 26일 송년회"></div>
+      <div class="cal-cap" aria-hidden="true"><span>DECEMBER 2026</span><span>D-DAY 26</span></div>
+    </div></div>
+    <h1 class="mast"><small>HRA 2026</small>HRA-Warts</h1>
+    <div class="ears">
+      <div class="ear ear--l"><b>WEATHER</b><span class="big">맑음</span><p>제주. 별 많음.<br>눈 소식 없음.</p></div>
+      <div class="ear ear--r"><b>EDITION</b><p>무료. 펼쳐서<br>읽으세요.</p><span class="big">No.26</span></div>
+    </div>
+    <div class="dateline">2026년 12월 26일 토요일 · 송년 특별호<strong>송년회에 참석해주셔서 감사합니다</strong></div>
+    <h2 class="hed">HRA-Warts<span class="band">최종 안내서</span></h2>
+    <p class="deck">그날 밤의 모든 안내를 이곳에 담았습니다.</p>
+
+    <figure class="ht" id="ht1">
+      <div class="ht__plate" id="htPlate">
+        <canvas id="htCoarse" role="img" aria-label="망점으로 인쇄된 HRA 사진"></canvas>
+        <div class="ht__lens" id="htLens"><canvas id="htFine"></canvas></div>
+        <div class="ht__ring" id="htRing"></div>
+      </div>
+      <figcaption id="htCap">12월 26일, 그날 밤의 문. 사진은 망점으로 인쇄했습니다.</figcaption>
+    </figure>
+
+    <div class="label" style="--plate:var(--red)"><h2>사설</h2><span class="pg"><i></i>PAGE 1</span></div>
+    <h3 class="hed-2 ink-in">문이 활짝 열렸습니다</h3>
+    <p class="copy stamp"><span class="slug">제주, 12월.</span>마법 같은 연말의 밤, 기꺼이 초대에 응해주신 교수님과 선배님께 깊은 감사를 전합니다.</p>
+    <p class="copy stamp">여러분의 응답으로 HRA-Warts의 문이 활짝 열렸습니다. 잊지 못할 연말의 추억을 함께할 그날의 최종 안내서를 확인해 주세요.</p>
+    <a class="turn" href="#p2">2면에서 계속 ☞</a>
+    <div class="lead"></div>
+  </section>
+
+</main>
+
+<!-- FOLD: page 1 recedes, folds at the crease, lands on page 2 -->
+<div class="fold" id="fold">
+    <div class="fold__bg" id="foldBg"></div>
+    <div class="fold__cam">
+      <div class="sheet" id="sheet">
+        <div class="sheet__up" id="sheetUp"><div class="sheet__in">
+          <div class="index">
+            <h3>INDEX · 이번 호 목차</h3>
+            <ol>
+              <li>일시와 장소<b>2면</b></li>
+              <li>드레스코드<b>3면</b></li>
+              <li>타임테이블<b>4면</b></li>
+              <li>후원 계좌<b>5면</b></li>
+              <li>판권<b>끝면</b></li>
+            </ol>
+          </div>
+          <p class="ht figcaption" style="font:400 11px/1.4 var(--sans);color:var(--ink-2);margin:0">이 신문은 반으로 접혀 있습니다. 나머지 안내는 접힌 선 아래에 있습니다. 펼쳐서 읽어 주세요 ☟</p>
+          <div class="crease">FOLD</div>
+        </div></div>
+        <div class="sheet__down" id="sheetDown"><div class="sheet__in">
+          <section class="p2head" id="p2" data-page="2" data-name="일시·장소" data-plate="var(--cyan)" aria-label="2면">
+            <div class="kicker" style="--plate:var(--cyan)"><i></i>PAGE 2 · 일시와 장소</div>
+            <p class="giant">12월</p>
+            <p class="giant giant--band">26일 (토)</p>
+            <div class="stats">
+              <div class="stat"><b>18:30</b><span>문이 열리는<br>시각</span></div>
+              <div class="stat"><b>21:00</b><span>마지막 잔을<br>드는 시각</span></div>
+            </div>
+    <div class="place">
+              <h3 class="ink-in">더 블랭크 제주</h3>
+              <p>제주시 도남서길 22, 1층</p>
+              <div class="btns">
+                <a class="btn" href="https://map.naver.com/p/search/%EB%8D%94%20%EB%B8%94%EB%9E%AD%ED%81%AC%20%EC%A0%9C%EC%A3%BC" target="_blank" rel="noopener">네이버지도 ☞</a>
+                <a class="btn" href="https://map.kakao.com/link/search/%EB%8D%94%20%EB%B8%94%EB%9E%AD%ED%81%AC%20%EC%A0%9C%EC%A3%BC" target="_blank" rel="noopener">카카오맵 ☞</a>
+              </div>
+            </div>
+
+          </section></div>
+          <div class="sheet__shade" id="sheetShade"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<div class="paper paper--rest">
+  <!-- PAGE 2 (cont.) -->
+  <section data-page="2" data-name="일시·장소" data-plate="var(--cyan)" aria-label="2면 계속">
+    <p class="copy stamp" style="margin-top:16px"><span class="slug">일시.</span>12월 26일 토요일 저녁 6시 30분부터 9시까지. 문은 정시에 열립니다.</p>
+    <div class="lead"></div>
+  </section>
+
+  <!-- PAGE 3 -->
+  <section id="p3" data-page="3" data-name="드레스코드" data-plate="var(--magenta)" aria-label="3면">
+    <div class="label label--open" style="--plate:var(--magenta)"><h2 class="wavy">드레스코드</h2><span class="pg"><i></i>PAGE 3</span></div>
+    <h3 class="hed-2 ink-in">단정한 옷차림</h3>
+    <p class="copy stamp"><span class="slug">복장.</span>그날 밤의 드레스코드는 단정한 옷차림입니다. 연말의 마법이 어울리는 옷이면 충분합니다.</p>
+    <div class="lead"></div>
+  </section>
+
+  <!-- PAGE 4 -->
+  <section id="p4" data-page="4" data-name="타임테이블" data-plate="var(--yellow)" aria-label="4면">
+    <div class="label label--open" style="--plate:var(--yellow)"><h2>타임테이블</h2><span class="pg"><i></i>PAGE 4</span></div>
+    <h3 class="hed-2 ink-in">그날 밤의 순서</h3>
+    <div id="timetable"></div>
+    <div class="lead"></div>
+  </section>
+
+  <!-- PAGE 5 -->
+  <section id="p5" data-page="5" data-name="후원 계좌" data-plate="var(--navy)" aria-label="5면">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin:22px 0 10px">
+      <div class="cutpaste"><span>후원</span><span>과</span><span>계좌</span></div>
+      <span class="kicker" style="--plate:var(--navy);margin:0"><i></i>PAGE 5</span>
+    </div>
+    <div class="acct">
+      <span class="bank" id="acctBank">NH농협</span>
+      <span class="num" id="acctNum" translate="no">3522126817493</span>
+      <span class="holder" id="acctHolder">예금주 이은지</span><br>
+      <button class="btn" id="copyBtn" type="button">복사</button>
+    </div>
+  </section>
+
+  <!-- LAST -->
+  <section class="colophon" id="last" data-page="6" data-name="끝면" data-plate="var(--red)" aria-label="끝면">
+    <div class="endmark">끝면</div>
+    <p class="see" style="margin-top:34px"><em>2026.12.26_18:30</em>에<br>뵙겠습니다.</p>
+    <p class="sign">HRA</p>
+    <button class="btn" id="replay" type="button">처음부터 다시 보기</button>
+  </section>
+</div>
+
+<nav class="bar is-off" id="bar" aria-label="지면 안내">
+  <div><span id="who">HRA</span></div>
+  <div class="now" id="now"><i id="nowPlate"></i><span id="nowText">PAGE 1 <em>일면</em></span></div>
+  <div><span>12.26</span></div>
+</nav>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="../config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+<script>
+(function(){
+"use strict";
+var cfg = window.HRA_CONFIG || {};
+var $ = function(id){ return document.getElementById(id); };
+var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+var hasGsap = !!(window.gsap && window.ScrollTrigger);
+if (hasGsap) gsap.registerPlugin(ScrollTrigger);
+
+/* ── cohort (?g=12) ── */
+function getCohort(){
+  var g = null;
+  try { g = new URLSearchParams(location.search).get("g"); } catch(e){}
+  if (!g) { var m = location.hash.match(/^#g(\d{1,3})$/); if (m) g = m[1]; }
+  if (!g || !/^\d{1,3}$/.test(g)) return null;
+  g = String(parseInt(g,10));
+  var c = (cfg.cohorts || {})[g] || {};
+  return { id:g, label:c.label || (g + "기") };
+}
+var cohort = getCohort();
+if (cohort) $("who").textContent = "HRA " + cohort.label;
+
+/* ── calendar strip: 1–25 crossed off, 26 in red ── */
+(function(){
+  var cal = $("cal"), html = "";
+  for (var d = 1; d <= 26; d++) {
+    var at = ((d - 1) * 0.022).toFixed(3) + "s";
+    html += '<span class="cal__d' + (d === 26 ? ' is-26' : '') + '" style="--at:' + at + '">' + d +
+      (d < 26 ? '<svg viewBox="0 0 10 10" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M1.5 1.5 L8.5 8.5 M8.5 1.5 L1.5 8.5"/></svg>' : '') + '</span>';
+  }
+  cal.innerHTML = html;
+})();
+function showCalendar(){ $("calwrap").classList.add("is-open"); var c = $("cal"); c.classList.remove("cal--hidden"); c.classList.add("is-in"); }
+
+/* ── timetable + account from config ── */
+(function(){
+  var tt = cfg.timetable || [], box = $("timetable");
+  if (tt.length) {
+    var ul = document.createElement("ul"); ul.className = "tt";
+    tt.forEach(function(r){
+      var li = document.createElement("li"), t = document.createElement("time"), s = document.createElement("span");
+      t.textContent = r.time || ""; s.textContent = r.title || "";
+      li.appendChild(t); li.appendChild(s); ul.appendChild(li);
+    });
+    box.appendChild(ul);
+  } else {
+    box.innerHTML = '<p class="tt-empty">세부 순서는 곧 안내드릴게요.</p>';
+  }
+  var a = cfg.account || {};
+  if (a.bank) $("acctBank").textContent = a.bank;
+  if (a.number) $("acctNum").textContent = a.number;
+  if (a.holder) $("acctHolder").textContent = "예금주 " + a.holder;
+})();
+
+/* ── split .stamp paragraphs into words with CMYK plates ── */
+var PLATES = ["var(--cyan)","var(--magenta)","var(--yellow)","var(--ink)","var(--cyan)","var(--yellow)"];
+document.querySelectorAll(".stamp").forEach(function(p){
+  var i = 0;
+  (function walk(node){
+    Array.prototype.slice.call(node.childNodes).forEach(function(n){
+      if (n.nodeType === 3) {
+        var frag = document.createDocumentFragment();
+        n.textContent.split(/(\s+)/).forEach(function(part){
+          if (!part) return;
+          if (/^\s+$/.test(part)) { frag.appendChild(document.createTextNode(part)); return; }
+          var s = document.createElement("span"); s.className = "w"; s.textContent = part;
+          s.style.setProperty("--at", (i * 0.035).toFixed(3) + "s");
+          s.style.setProperty("--plate", PLATES[(i * 7 + (part.length % 3)) % PLATES.length]);
+          i++; frag.appendChild(s);
+        });
+        n.parentNode.replaceChild(frag, n);
+      } else if (n.nodeType === 1 && !n.classList.contains("w")) walk(n);
+    });
+  })(p);
+});
+
+/* ── reveal on enter ── */
+var io = ("IntersectionObserver" in window) ? new IntersectionObserver(function(es){
+  es.forEach(function(e){ if (e.isIntersecting) { e.target.classList.add("is-in"); io.unobserve(e.target); } });
+}, { rootMargin:"0px 0px -12% 0px" }) : null;
+function armReveals(){
+  document.querySelectorAll(".stamp,.ink-in,.lead").forEach(function(el){
+    if (io && !reduce) io.observe(el); else el.classList.add("is-in");
+  });
+}
+
+/* ── halftone figure ── */
+var ht = { src:null };
+function artCanvas(w, h){
+  var c = document.createElement("canvas"); c.width = w; c.height = h;
+  var g = c.getContext("2d");
+  var bg = g.createLinearGradient(0,0,0,h); bg.addColorStop(0,"#6f6f6f"); bg.addColorStop(1,"#3c3c3c");
+  g.fillStyle = bg; g.fillRect(0,0,w,h);
+  // floor
+  g.fillStyle = "#2a2a2a"; g.fillRect(0,h*.78,w,h*.22);
+  // door frame + open door (light spilling)
+  var dx = w*.36, dy = h*.14, dw = w*.27, dh = h*.64;
+  g.fillStyle = "#111"; g.fillRect(dx-10, dy-10, dw+20, dh+10);
+  var glow = g.createLinearGradient(dx,0,dx+dw,0); glow.addColorStop(0,"#fff"); glow.addColorStop(1,"#d9d9d9");
+  g.fillStyle = glow; g.fillRect(dx, dy, dw, dh);
+  // light on floor
+  g.beginPath(); g.moveTo(dx, h*.78); g.lineTo(dx+dw, h*.78); g.lineTo(dx+dw*1.9, h); g.lineTo(dx-dw*.7, h); g.closePath();
+  g.fillStyle = "rgba(255,255,255,.55)"; g.fill();
+  // the door leaf swung toward us
+  g.beginPath(); g.moveTo(dx, dy); g.lineTo(dx - dw*.55, dy - h*.04); g.lineTo(dx - dw*.55, dy + dh + h*.05); g.lineTo(dx, dy+dh); g.closePath();
+  g.fillStyle = "#1d1d1d"; g.fill();
+  g.fillStyle = "#9a9a9a"; g.beginPath(); g.arc(dx - dw*.45, dy + dh*.55, 5, 0, 7); g.fill();
+  // 26 plate on the leaf
+  g.fillStyle = "#e8e8e8"; g.font = "900 " + Math.round(h*.12) + "px 'Noto Serif KR', serif"; g.textAlign = "center";
+  g.fillText("26", dx - dw*.28, dy + dh*.36);
+  // silhouette of a garland across the top
+  g.strokeStyle = "#202020"; g.lineWidth = 9;
+  g.beginPath(); g.moveTo(0, h*.06); g.quadraticCurveTo(w*.5, h*.2, w, h*.06); g.stroke();
+  return c;
+}
+function photoCanvas(img, w, h){
+  var c = document.createElement("canvas"); c.width = w; c.height = h;
+  var g = c.getContext("2d"), r = Math.max(w / img.width, h / img.height);
+  var iw = img.width * r, ih = img.height * r;
+  g.drawImage(img, (w - iw) / 2, (h - ih) / 2, iw, ih);
+  return c;
+}
+function halftone(canvas, src, pitch, moon){
+  var rect = canvas.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1);
+  var W = Math.max(1, Math.round(rect.width * dpr)), H = Math.max(1, Math.round(rect.height * dpr));
+  canvas.width = W; canvas.height = H;
+  var g = canvas.getContext("2d");
+  var sw = src.width, sh = src.height, sd = src.getContext("2d").getImageData(0, 0, sw, sh).data;
+  g.fillStyle = "#eeeae3"; g.fillRect(0, 0, W, H);
+  var p = pitch * dpr, ang = Math.PI / 4, cos = Math.cos(ang), sin = Math.sin(ang), R = Math.hypot(W, H);
+  function lum(x, y){
+    var sx = Math.min(sw - 1, Math.max(0, Math.floor(x / W * sw))), sy = Math.min(sh - 1, Math.max(0, Math.floor(y / H * sh)));
+    var k = (sy * sw + sx) * 4; return (sd[k] * .299 + sd[k+1] * .587 + sd[k+2] * .114) / 255;
+  }
+  // yellow "moon" plate, overprinted
+  if (moon) {
+    var mx = W * .78, my = H * .42, mr = H * .36;
+    g.fillStyle = "#d4c14f";
+    for (var u = -R; u < R; u += p) for (var v = -R; v < R; v += p) {
+      var x = W/2 + u * cos - v * sin, y = H/2 + u * sin + v * cos;
+      if (x < -p || y < -p || x > W + p || y > H + p) continue;
+      var d = Math.hypot(x - mx, y - my) / mr; if (d > 1) continue;
+      var rr = p * .62 * Math.sqrt(1 - d * d * .6);
+      g.beginPath(); g.arc(x, y, rr, 0, 6.2832); g.fill();
+    }
+    g.globalCompositeOperation = "multiply";
+  }
+  g.fillStyle = "#2d2926";
+  for (var u2 = -R; u2 < R; u2 += p) for (var v2 = -R; v2 < R; v2 += p) {
+    var x2 = W/2 + u2 * cos - v2 * sin, y2 = H/2 + u2 * sin + v2 * cos;
+    if (x2 < -p || y2 < -p || x2 > W + p || y2 > H + p) continue;
+    var r2 = p * .56 * Math.sqrt(1 - lum(x2, y2));
+    if (r2 < .35) continue;
+    g.beginPath(); g.arc(x2, y2, r2, 0, 6.2832); g.fill();
+  }
+  g.globalCompositeOperation = "source-over";
+}
+function drawHalftones(){
+  if (!ht.src) return;
+  halftone($("htCoarse"), ht.src, 7, ht.moon);
+  halftone($("htFine"), ht.src, 3.4, ht.moon);
+}
+function setupHalftone(done){
+  ht.src = artCanvas(600, 400); ht.moon = true;
+  if (cohort) {
+    var ext = (cfg.photoExt || "jpg").replace(/[^a-z]/gi, ""), img = new Image();
+    img.onload = function(){ ht.src = photoCanvas(img, 600, 400); ht.moon = false; $("htCap").textContent = "HRA " + cohort.label + ". 그해 겨울의 한 장면을 망점으로 인쇄했습니다."; drawHalftones(); };
+    img.src = "../photos/" + cohort.id + "/main." + ext;
+  }
+  drawHalftones(); done && done();
+}
+// lens + tilt follow the scroll (rAF, scroll-linked)
+function htScroll(){
+  var plate = $("htPlate"), r = plate.getBoundingClientRect(), vh = window.innerHeight;
+  var p = Math.min(1, Math.max(0, (vh - r.top) / (vh + r.height)));  // 0 entering → 1 leaving
+  var tilt = (p - .5);
+  plate.style.transform = reduce ? "" : "rotateX(" + (tilt * 16).toFixed(2) + "deg) rotateY(" + (tilt * -10).toFixed(2) + "deg) translateZ(0)";
+  var lx = 12 + p * 76, ly = 62 - Math.sin(p * Math.PI) * 30;
+  $("htLens").style.clipPath = "circle(15.5% at " + lx + "% " + ly + "%)";
+  var ring = $("htRing"); ring.style.left = lx + "%"; ring.style.top = ly + "%";
+}
+
+/* ── bottom bar: current page ── */
+var curPage = null;
+function setPage(sec){
+  var n = sec.getAttribute("data-page"); if (n === curPage) return; curPage = n;
+  var now = $("now");
+  $("nowText").innerHTML = (n === "6" ? "" : "PAGE " + n + " ") + "<em>" + sec.getAttribute("data-name") + "</em>";
+  $("nowPlate").style.setProperty("--plate", sec.getAttribute("data-plate"));
+  now.classList.remove("flip"); void now.offsetWidth; now.classList.add("flip");
+}
+
+/* ── fold scene (scroll-scrubbed) ── */
+function buildFold(){
+  if (!hasGsap || reduce) {
+    // without motion: the sheet simply lies flat, page 2 under the crease
+    $("fold").style.height = "auto"; $("fold").style.overflow = "visible";
+    $("sheet").style.position = "relative";
+    return;
+  }
+  var up = $("sheetUp"), down = $("sheetDown");
+  var tl = gsap.timeline({
+    defaults:{ ease:"none" },
+    scrollTrigger:{ trigger:"#fold", start:"top top", end:"+=170%", pin:true, scrub:true, anticipatePin:1,
+      onUpdate:function(st){ setPage(st.progress < .55 ? $("front") : $("p2")); } }
+  });
+  // 1) the crease rises like normal reading, then the paper lifts away from the screen
+  tl.to("#sheet", { y:function(){ return -up.offsetHeight * .45; }, duration:.18 }, 0)
+    .to("#foldBg", { opacity:1, duration:.16 }, .1)
+    .to("#sheet", { scale:.56, rotationX:24, rotationZ:-4, x:30, y:function(){ return window.innerHeight * .07; }, duration:.34, ease:"power2.inOut" }, .14)
+    .to(down, { rotationX:-72, duration:.34, ease:"power2.inOut" }, .14)
+    .to("#sheetShade", { opacity:.3, duration:.34 }, .14)
+  // 2) it unfolds and the camera comes back down onto the lower half
+    .to(down, { rotationX:0, duration:.32, ease:"power2.inOut" }, .5)
+    .to("#sheetShade", { opacity:0, duration:.32 }, .5)
+    .to("#sheet", { scale:1, rotationX:0, rotationZ:0, x:0, y:function(){ return -up.offsetHeight; }, duration:.36, ease:"power3.inOut" }, .54)
+    .to("#foldBg", { opacity:0, duration:.06 }, .9)
+    .set({}, {}, 1);
+}
+
+function buildScroll(){
+  if (hasGsap) {
+    document.querySelectorAll("section[data-page]").forEach(function(sec){
+      ScrollTrigger.create({ trigger:sec, start:"top 55%", end:"bottom 55%",
+        onEnter:function(){ setPage(sec); }, onEnterBack:function(){ setPage(sec); } });
+    });
+    ScrollTrigger.create({ trigger:"#front", start:"top top", end:"bottom 55%", onEnterBack:function(){ setPage($("front")); } });
+  }
+  var ticking = false;
+  window.addEventListener("scroll", function(){ if (!ticking) { ticking = true; requestAnimationFrame(function(){ ticking = false; htScroll(); }); } }, { passive:true });
+  window.addEventListener("resize", function(){ drawHalftones(); htScroll(); });
+  htScroll();
+}
+
+/* ── PRESS RUN: the front page comes off the press (≈3.3 s) ── */
+var press = { raf:0, running:false };
+function smooth(t){ t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 * t); }
+function lerp(a, b, t){ return a + (b - a) * t; }
+// camera shots; hard cuts between them, small drift inside each
+var SHOTS = [
+  { t0:.07, t1:.57, a:[74,70], z:[330,400], y:[0,0],     r:[0,0],     x:[0,0],   roll:[1.25,1.05] },  // low behind the roller, craning up
+  { t0:.57, t1:1.18,a:[56,50], z:[200,250], y:[-40,-20], r:[-4,-3],   x:[40,28], roll:[1.15,0.95] },  // web dropping over the lip
+  { t0:1.18,t1:1.58,a:[28,24], z:[230,260], y:[-30,-20], r:[-3,-3],   x:[12,8],  roll:null },       // near top-down, keystone
+  { t0:1.58,t1:2.40,a:[11,6],  z:[80,40],   y:[0,0],     r:[-1.6,-.8],x:[4,2],   roll:null },       // almost flat, still racing
+  { t0:2.40,t1:3.17,a:[6,0],   z:[40,0],    y:[0,0],     r:[-.8,0],   x:[2,0],   roll:null }        // settling onto the page
+];
+var T_END = 3.17, T_TABS = 3.35;
+function buildStrip(){
+  var strip = $("strip"); strip.innerHTML = "";
+  var src = $("front"), h = src.offsetHeight;
+  var V = 4400, tail = V * (T_END - 2.37) / 3, dist = tail + V * (2.37 - .07);
+  var copies = Math.ceil(dist / h) + 2;
+  for (var i = 0; i < copies; i++) {
+    var wrap = document.createElement("div"); wrap.className = "paper";
+    var c = src.cloneNode(true); c.removeAttribute("id");
+    c.querySelectorAll("[id]").forEach(function(n){ n.removeAttribute("id"); });
+    c.querySelectorAll(".stamp,.ink-in,.lead").forEach(function(n){ n.classList.add("is-in"); n.style.animation = "none"; });
+    c.querySelectorAll(".w").forEach(function(n){ n.style.color = "inherit"; });
+    c.querySelectorAll("canvas").forEach(function(cv, k){
+      var orig = src.querySelectorAll("canvas")[k];
+      try { cv.width = orig.width; cv.height = orig.height; cv.getContext("2d").drawImage(orig, 0, 0); } catch(e){}
+    });
+    wrap.appendChild(c); strip.appendChild(wrap);
+  }
+  // copy 0 sits at the bottom 100vh of the bed (that is the screen once flat)
+  var bedH = $("bed").offsetHeight, vh = window.innerHeight;
+  strip.style.top = (bedH - vh) + "px";
+  return { pageH:h, V:V, tail:tail, bedH:bedH, vh:vh };
+}
+function placeRoller(geo, dist){ // dist: viewport heights from the bed bottom, null = far away
+  var top = dist == null ? 0 : Math.max(0, geo.bedH - dist * geo.vh);
+  var clip = document.querySelector(".bed__clip");
+  clip.style.clipPath = "inset(" + top + "px 0 0 0)";
+  document.querySelectorAll(".roller,.riser").forEach(function(el){ el.style.top = (top - 34) + "px"; });
+}
+function runPress(onDone){
+  if (reduce) { finishPress(onDone, true); return; }
+  document.body.classList.add("is-pressing"); window.scrollTo(0, 0);
+  $("press").classList.remove("is-done"); $("bar").classList.add("is-off");
+  $("cal").classList.add("cal--hidden"); $("cal").classList.remove("is-in"); $("calwrap").classList.remove("is-open");
+  var geo = buildStrip(), bed = $("bed"), strip = $("strip"), fx = $("pressFx"), G = $("mblurG");
+  fx.style.filter = "url(#mblur)";
+  var t0 = null, lastY = null, lastT = 0, barShown = false;
+  press.running = true;
+  function web(t){ // constant run, then a cubic ease-out landing at 0 on T_END
+    var tc = 2.37, T = T_END - tc;
+    if (t <= tc) return -(geo.tail + geo.V * (tc - Math.max(.07, t)));
+    var u = Math.min(1, (t - tc) / T);
+    return -geo.tail * Math.pow(1 - u, 3);
+  }
+  function frame(now){
+    if (!press.running) return;
+    if (t0 === null) t0 = now - 70;
+    var t = (now - t0) / 1000;
+    if (t >= .07 && !barShown) { barShown = true; $("bar").classList.remove("is-off"); }
+    var s = SHOTS[SHOTS.length - 1];
+    for (var i = 0; i < SHOTS.length; i++) if (t < SHOTS[i].t1) { s = SHOTS[i]; break; }
+    var k = Math.min(1, Math.max(0, (t - s.t0) / (s.t1 - s.t0)));
+    var kk = (s === SHOTS[SHOTS.length - 1]) ? .45 * k + .55 * smooth(k) : k;
+    var a = lerp(s.a[0], s.a[1], kk), z = lerp(s.z[0], s.z[1], kk), y = lerp(s.y[0], s.y[1], kk), r = lerp(s.r[0], s.r[1], kk), x = lerp(s.x[0], s.x[1], kk);
+    bed.style.transform = "translate3d(" + x.toFixed(1) + "px," + y.toFixed(1) + "px," + z.toFixed(1) + "px) rotateX(" + a.toFixed(2) + "deg) rotateZ(" + r.toFixed(2) + "deg)";
+    bed.style.opacity = t >= .07 ? 1 : 0;
+    placeRoller(geo, s.roll ? lerp(s.roll[0], s.roll[1], k) : null);
+    var wy = web(t);
+    strip.style.transform = "translate3d(0," + wy.toFixed(1) + "px,0)";
+    // motion blur follows the web speed, foreshortened by the camera angle
+    var v = lastY === null ? 0 : Math.abs(wy - lastY) / Math.max(.001, t - lastT);
+    lastY = wy; lastT = t;
+    var blur = Math.min(34, v / 300) * (1 - a / 160);
+    if (t > T_END - .05) blur = 0;
+    G.setAttribute("stdDeviation", "0 " + blur.toFixed(2));
+    $("siderail").style.opacity = s === SHOTS[1] || s === SHOTS[0] ? 1 : 0;
+    if (t < T_END) { press.raf = requestAnimationFrame(frame); return; }
+    finishPress(onDone, false);
+  }
+  var startAfterFonts = function(){ press.raf = requestAnimationFrame(frame); };
+  // fonts must be ready so the strip matches the real page when it lands
+  var started = false, go = function(){ if (!started) { started = true; geo = buildStrip(); startAfterFonts(); } };
+  if (document.fonts && document.fonts.ready) { document.fonts.ready.then(go); setTimeout(go, 1800); } else go();
+}
+function finishPress(onDone, instant){
+  press.running = false; cancelAnimationFrame(press.raf);
+  $("press").classList.add("is-done");
+  $("bed").style.opacity = 0;
+  $("mblurG").setAttribute("stdDeviation", "0 0");
+  document.body.classList.remove("is-pressing");
+  $("bar").classList.remove("is-off");
+  window.scrollTo(0, 0);
+  if (instant) { showCalendar(); } else { setTimeout(showCalendar, 90); }
+  if (hasGsap) ScrollTrigger.refresh();
+  onDone && onDone();
+}
+$("press").addEventListener("click", function(){ if (press.running) finishPress(null, false); });
+
+/* ── copy account / replay / toast ── */
+function toast(msg){ var t = $("toast"); t.textContent = msg; t.classList.add("is-on"); clearTimeout(toast.h); toast.h = setTimeout(function(){ t.classList.remove("is-on"); }, 1800); }
+$("copyBtn").addEventListener("click", function(){
+  var text = $("acctNum").textContent.replace(/\D/g, "");
+  function fallback(){
+    var ta = document.createElement("textarea"); ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select(); var ok = false; try { ok = document.execCommand("copy"); } catch(e){}
+    document.body.removeChild(ta); toast(ok ? "계좌번호를 복사했어요" : text);
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function(){ toast("계좌번호를 복사했어요"); }, fallback);
+  else fallback();
+});
+$("replay").addEventListener("click", function(){ curPage = null; setPage($("front")); runPress(); });
+
+/* ── boot ── */
+if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+setupHalftone();
+buildFold();
+buildScroll();
+armReveals();
+setPage($("front"));
+runPress();
+})();
+</script>
+</body>
+</html>
