@@ -3,7 +3,7 @@ import { pageLayout, monthGrid, memosFor, doorState } from "./calendar.js";
 
 export const INK = "#1c1a18";
 export const RED = "#a3202a";
-export const PAPER = "#f8f6f1";
+export const PAPER = "#fcfbf8";
 // Google Fonts splits Korean faces into unicode-range slices: ask for exactly the text we draw.
 const DIGITS = "0123456789";
 const BOOKS = Object.values(MEMOS).flat().join("");
