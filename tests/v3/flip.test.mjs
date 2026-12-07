@@ -38,3 +38,23 @@ test("the last page overshoots and settles", () => {
   const peak = Math.max(...[0.8, 0.85, 0.9].map(k => flipPose(k, { last: true }).hinge));
   assert.ok(peak > BACK + 0.02, "overshoot " + (peak - BACK));
 });
+
+import { sheetAngle } from "../../v3/js/flip.js";
+
+test("soft paper: the bend runs through the whole sheet, not just the edge", () => {
+  const pose = flipPose(0.3, { last: false });
+  const mid = sheetAngle(pose, 0.5, 0) - pose.hinge, tip = sheetAngle(pose, 1, 0) - pose.hinge;
+  assert.ok(Math.abs(tip) > 0.05);
+  assert.ok(Math.abs(mid) >= 0.45 * Math.abs(tip), `mid ${mid} vs tip ${tip}`);
+});
+
+test("one corner leads the other, like a page lifted by hand", () => {
+  const pose = flipPose(0.3, { last: false });
+  const left = sheetAngle(pose, 1, -1), right = sheetAngle(pose, 1, 1);
+  assert.ok(Math.abs(left - right) > 0.03, `left ${left} right ${right}`);
+});
+
+test("faster flips bend the paper more", () => {
+  const slow = flipPose(0.3, { last: false, speed: 0 }), fast = flipPose(0.3, { last: false, speed: 1 });
+  assert.ok(Math.abs(fast.curl) > Math.abs(slow.curl) * 1.15);
+});

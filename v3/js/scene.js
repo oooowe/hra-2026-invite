@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { drawMonthPage, PAPER } from "./paper.js";
 import { flipSchedule } from "./schedule.js";
-import { flipPose, rowAngles } from "./flip.js";
+import { flipPose, sheetAngle } from "./flip.js";
 
 const PAGE_W = 1, PAGE_H = 1.4;          // calendar page in world units
 const TILT = THREE.MathUtils.degToRad(17); // tent half-angle: front board leans back by this
@@ -36,19 +36,26 @@ function backdropTexture() {
  * phi(s) is the direction angle of the page at arc length s: 0 = straight down,
  * π/2 = toward the viewer, π = straight up. A flexible sheet lags at its free end.
  */
-function bendPage(geom, angles) {
-  const pos = geom.attributes.position;
-  const ds = PAGE_H / SEG_Y;
-  const col = new Float32Array((SEG_Y + 1) * 2); // y,z per row
-  let y = 0, z = 0;
-  for (let r = 0; r <= SEG_Y; r++) {
-    col[r * 2] = y; col[r * 2 + 1] = z;
-    const phi = angles[Math.min(r, angles.length - 1)];
-    y -= Math.cos(phi) * ds; z += Math.sin(phi) * ds;
+/** Shape one page: each column is integrated from the binding along its own angles (corners can differ). */
+function bendPage(geom, pose) {
+  const pos = geom.attributes.position, rest = geom.userData.rest;
+  const ds = PAGE_H / SEG_Y, cols = SEG_X + 1;
+  const yz = geom.userData.yz || (geom.userData.yz = new Float32Array(cols * (SEG_Y + 1) * 2));
+  for (let c = 0; c < cols; c++) {
+    const x = c / SEG_X * 2 - 1;
+    let y = 0, z = 0;
+    for (let r = 0; r <= SEG_Y; r++) {
+      const o = (c * (SEG_Y + 1) + r) * 2;
+      yz[o] = y; yz[o + 1] = z;
+      const phi = sheetAngle(pose, (r + 0.5) / SEG_Y, x, TILT);
+      y -= Math.cos(phi) * ds; z += Math.sin(phi) * ds;
+    }
   }
   for (let i = 0; i < pos.count; i++) {
-    const row = Math.round(-geom.userData.rest[i * 3 + 1] / ds);
-    pos.setY(i, col[row * 2]); pos.setZ(i, col[row * 2 + 1]);
+    const row = Math.round(-rest[i * 3 + 1] / ds);
+    const col = Math.round((rest[i * 3] / PAGE_W + 0.5) * SEG_X);
+    const o = (col * (SEG_Y + 1) + row) * 2;
+    pos.setY(i, yz[o]); pos.setZ(i, yz[o + 1]);
   }
   pos.needsUpdate = true; geom.computeVertexNormals();
 }
@@ -116,7 +123,7 @@ export async function createScene(canvas, { quality = "high" } = {}) {
 
   // pages: front face shows the month, back face is plain paper
   const maxAniso = renderer.capabilities.getMaxAnisotropy();
-  const backMat = new THREE.MeshStandardMaterial({ color: PAPER, roughness: 0.95, side: THREE.BackSide });
+  const backMat = new THREE.MeshStandardMaterial({ color: PAPER, roughness: 0.95, side: THREE.BackSide, emissive: "#5a554d" }); // thin paper: light shows through the back
   const pages = MONTH_ORDER.map((m, i) => {
     const c = document.createElement("canvas");
     [c.width, c.height] = FAST(m) ? [500, 700] : [1000, 1400];  // fast pages are seen for a blink: half resolution
@@ -130,7 +137,7 @@ export async function createScene(canvas, { quality = "high" } = {}) {
     holder.position.z = GAP * (MONTH_ORDER.length - i); // later months sit behind
     top.add(holder);
     const p = { month: m, geom, holder, canvas: c, tex, layout, phi: TILT };
-    bendPage(geom, rowAngles(flipPose(0), SEG_Y + 1, TILT));
+    bendPage(geom, flipPose(0));
     return p;
   });
 
@@ -224,9 +231,9 @@ export async function createScene(canvas, { quality = "high" } = {}) {
   }
   raf = requestAnimationFrame(frame);
 
-  function setPose(p, k, last = false) {
-    const pose = flipPose(k, { last });
-    p.phi = pose.hinge; bendPage(p.geom, rowAngles(pose, SEG_Y + 1, TILT));
+  function setPose(p, k, last = false, speed = 0) {
+    const pose = flipPose(k, { last, speed });
+    p.phi = pose.hinge; bendPage(p.geom, pose);
   }
   const restBack = 2 * Math.PI - TILT;
 
@@ -245,7 +252,7 @@ export async function createScene(canvas, { quality = "high" } = {}) {
           const t = now - t0;
           list.forEach((p, i) => {
             const k = Math.min(1, Math.max(0, (t - plan[i].start) / plan[i].dur));
-            setPose(p, k, i === list.length - 1);
+            setPose(p, k, i === list.length - 1, 1 - plan[i].dur / plan[0].dur);
             if (k >= 1) month = Math.max(month, p.month + 1);
             p.holder.position.z = k > 0.5 ? -GAP * (i + 1) : GAP * (MONTH_ORDER.length - MONTH_ORDER.indexOf(p.month));
           });
