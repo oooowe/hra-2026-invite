@@ -1,46 +1,36 @@
-// How a calendar page moves through one flip, built on classic animation principles:
-// anticipation (the bottom edge peels up first), slow in / slow out on the hinge,
-// arcs, follow-through (past the top the free edge trails, then flutters as it lands),
-// and for the last page an overshoot that settles.
-const TILT = 17 * Math.PI / 180, BACK = 2 * Math.PI - TILT, SPAN = BACK - TILT;
-const ANTIC = 0.14, TOP = 0.45;      // phase boundaries in flip progress k
-const LEAD = 0.45, TRAIL = 0.6, FLUTTER = 0.08;
+// A calendar page turned like real paper: the free edge peels up first, the curl rolls
+// toward the binding like a loop of paper, the page tips over the top and lays itself
+// down on the back from the edge inward. The sheet is always one smooth curve.
+//
+// Model: a roll front at arc position c (1 = free edge, 0 = binding) moves up the sheet.
+// Behind the front the paper still lies on its plane; past it the paper bends around a
+// cylinder of radius R, so its direction turns by (s − c) / R, until it lies on the back.
+
+const TILT = 17 * Math.PI / 180, BACK = 2 * Math.PI - TILT, TURN = BACK - TILT;
+export const ROLL_RADIUS = 0.42;   // in page lengths: a soft, generous curl
+const PEEL = 0.18;                 // the free edge lifts as soon as the hand takes it
+const CORNER = 0.07;               // one corner rolls ahead of the other
+const DRAG = 0.28;                 // a fast flip rolls tighter (air pushing on the sheet)
+const RIPPLE = 0.045;              // a faint wave running through the paper
 
 const clamp01 = x => Math.min(1, Math.max(0, x));
 const smooth = x => { x = clamp01(x); return x * x * (3 - 2 * x); };
-const inOutSine = u => (1 - Math.cos(Math.PI * u)) / 2;          // softer than cubic: no hard start or stop
-const outBack = (u, s = 1.25) => 1 + (s + 1) * Math.pow(u - 1, 3) + s * Math.pow(u - 1, 2);
+const inOutSine = u => (1 - Math.cos(Math.PI * u)) / 2;
+const outBack = (u, s = 1.2) => 1 + (s + 1) * Math.pow(u - 1, 3) + s * Math.pow(u - 1, 2);
 
-const BEND = 0.9;     // <1 spreads the bend through the whole sheet: soft paper, not a board
-const TWIST = 0.18;  // one corner leads the other, as when a page is lifted by hand
-const DRAG = 0.4;    // extra curl at full riffle speed (air pushing on the sheet)
-
-/** k in [0,1] → { hinge: angle at the binding, curl: extra angle at the free edge (+ leads, − trails) }.
- *  speed in [0,1]: how fast this flip is relative to the first one. */
-export function flipPose(k, { last = false, speed = 0 } = {}) {
+/**
+ * Direction of the sheet at flip progress k∈[0,1], arc position s∈[0,1] (binding → free edge)
+ * and across-position x∈[-1,1]. 0 = hanging down, π/2 = toward the viewer, π = straight up.
+ */
+export function sheetAngle(k, s, x = 0, { last = false, speed = 0 } = {}) {
   k = clamp01(k);
-  const u = clamp01((k - 0.06) / 0.94);
-  const hinge = TILT + SPAN * (last ? outBack(u) : inOutSine(u));
-  let curl;
-  if (k <= ANTIC) curl = LEAD * smooth(k / ANTIC);
-  else if (k <= TOP) curl = LEAD * (1 - smooth((k - ANTIC) / (TOP - ANTIC)));
-  else {
-    const v = (k - TOP) / (1 - TOP);
-    curl = -TRAIL * Math.sin(Math.PI * v) + FLUTTER * Math.sin(3 * Math.PI * v) * (1 - v);
-  }
-  return { hinge, curl: curl * (1 + DRAG * clamp01(speed)) };
-}
-
-/** Direction angle at arc position s∈[0,1] (binding→free edge) and across-position x∈[-1,1], kept off the stack. */
-export function sheetAngle({ hinge, curl }, s, x, tilt = TILT, back = BACK) {
-  const bend = Math.pow(s, BEND);
-  const a = hinge + curl * bend + TWIST * curl * x * s;
-  return Math.min(back + 0.15, Math.max(tilt, a));
-}
-
-/** Direction angle of each of n rows from the binding (row 0) to the free edge, kept off the stack. */
-export function rowAngles({ hinge, curl }, n, tilt = TILT, back = BACK) {
-  const out = new Array(n);
-  for (let r = 0; r < n; r++) out[r] = sheetAngle({ hinge, curl }, n === 1 ? 1 : r / (n - 1), 0, tilt, back);
-  return out;
+  const R = ROLL_RADIUS * (1 - DRAG * clamp01(speed));
+  const travel = 1 + TURN * R;
+  const e = last ? outBack(k) : inOutSine(k);
+  const wave = Math.sin(Math.PI * k);
+  const c = 1 - travel * e - PEEL * smooth(k / 0.15) * (1 - e) - CORNER * x * wave;
+  const cap = TURN + Math.max(0, e - 1) * 1.5;               // the last page may swing a little past
+  let turn = Math.min(cap, Math.max(0, (s - c) / R));
+  if (turn > 0 && turn < cap) turn += RIPPLE * wave * Math.sin(2 * Math.PI * (1.3 * s - 2 * k));
+  return TILT + Math.min(cap, Math.max(0, turn));
 }

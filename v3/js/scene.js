@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { drawMonthPage, PAPER } from "./paper.js";
 import { flipSchedule } from "./schedule.js";
-import { flipPose, sheetAngle } from "./flip.js";
+import { sheetAngle } from "./flip.js";
 
 const PAGE_W = 1, PAGE_H = 1.4;          // calendar page in world units
 const TILT = THREE.MathUtils.degToRad(17); // tent half-angle: front board leans back by this
@@ -37,7 +37,7 @@ function backdropTexture() {
  * π/2 = toward the viewer, π = straight up. A flexible sheet lags at its free end.
  */
 /** Shape one page: each column is integrated from the binding along its own angles (corners can differ). */
-function bendPage(geom, pose) {
+function bendPage(geom, k, opts = {}) {
   const pos = geom.attributes.position, rest = geom.userData.rest;
   const ds = PAGE_H / SEG_Y, cols = SEG_X + 1;
   const yz = geom.userData.yz || (geom.userData.yz = new Float32Array(cols * (SEG_Y + 1) * 2));
@@ -47,7 +47,7 @@ function bendPage(geom, pose) {
     for (let r = 0; r <= SEG_Y; r++) {
       const o = (c * (SEG_Y + 1) + r) * 2;
       yz[o] = y; yz[o + 1] = z;
-      const phi = sheetAngle(pose, (r + 0.5) / SEG_Y, x, TILT);
+      const phi = sheetAngle(k, (r + 0.5) / SEG_Y, x, opts);
       y -= Math.cos(phi) * ds; z += Math.sin(phi) * ds;
     }
   }
@@ -137,7 +137,7 @@ export async function createScene(canvas, { quality = "high" } = {}) {
     holder.position.z = GAP * (MONTH_ORDER.length - i); // later months sit behind
     top.add(holder);
     const p = { month: m, geom, holder, canvas: c, tex, layout, phi: TILT };
-    bendPage(geom, flipPose(0));
+    bendPage(geom, 0);
     return p;
   });
 
@@ -232,8 +232,8 @@ export async function createScene(canvas, { quality = "high" } = {}) {
   raf = requestAnimationFrame(frame);
 
   function setPose(p, k, last = false, speed = 0) {
-    const pose = flipPose(k, { last, speed });
-    p.phi = pose.hinge; bendPage(p.geom, pose);
+    const opts = { last, speed };
+    p.phi = sheetAngle(k, 0, 0, opts); bendPage(p.geom, k, opts);
   }
   const restBack = 2 * Math.PI - TILT;
 
