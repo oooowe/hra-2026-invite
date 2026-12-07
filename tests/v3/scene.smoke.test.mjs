@@ -40,3 +40,16 @@ test("skipToDecember jumps straight to month 12", async () => {
   assert.equal(await page.evaluate(() => window.__scene.month), 12);
   await page.close();
 });
+
+test("door 26 stays hidden until the November page has lifted away", async () => {
+  const page = await openScene();
+  assert.equal(await page.evaluate(() => window.__scene.doorVisible), false);
+  await page.evaluate(() => { window.__scene.debugBend(0, 1); window.__scene.debugBend(1, 1); });
+  await page.waitForTimeout(100);
+  assert.equal(await page.evaluate(() => window.__scene.doorVisible), false, "still hidden behind November");
+  await page.evaluate(() => window.__scene.skipToDecember());
+  await page.waitForTimeout(100);
+  assert.equal(await page.evaluate(() => window.__scene.doorVisible), true);
+  await page.close();
+});
+

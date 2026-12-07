@@ -22,7 +22,7 @@ function snowSprite() {
 function backdropTexture() {
   const c = document.createElement("canvas"); c.width = 8; c.height = 256;
   const g = c.getContext("2d"), l = g.createLinearGradient(0, 0, 0, 256);
-  l.addColorStop(0, "#a99f91"); l.addColorStop(0.6, "#c9c1b5"); l.addColorStop(1, "#d6cfc4");
+  l.addColorStop(0, "#b9b0a3"); l.addColorStop(0.7, "#d2cbbf"); l.addColorStop(1, "#d6cfc4");
   g.fillStyle = l; g.fillRect(0, 0, 8, 256);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
@@ -75,11 +75,11 @@ export async function createScene(canvas, { quality = "high" } = {}) {
 
   const scene = new THREE.Scene();
   scene.background = backdropTexture();
-  scene.fog = new THREE.Fog("#cfc7bb", 7, 16);
+  scene.fog = new THREE.Fog("#d4cdc2", 4.5, 10);
   const camera = new THREE.PerspectiveCamera(30, 1, 0.05, 50);
 
   // studio: a curved backdrop sweeping into the desk
-  const desk = new THREE.Mesh(new THREE.PlaneGeometry(30, 30), new THREE.MeshStandardMaterial({ color: "#d4ccbf", roughness: 1 }));
+  const desk = new THREE.Mesh(new THREE.PlaneGeometry(30, 30), new THREE.MeshStandardMaterial({ color: "#dcd5ca", roughness: 1 }));
   desk.rotation.x = -Math.PI / 2; desk.receiveShadow = true; scene.add(desk);
 
   scene.add(new THREE.HemisphereLight("#ffffff", "#d9cfc0", 1.15));
@@ -171,7 +171,7 @@ export async function createScene(canvas, { quality = "high" } = {}) {
     const w = canvas.clientWidth || window.innerWidth, h = canvas.clientHeight || window.innerHeight;
     renderer.setSize(w, h, false); camera.aspect = w / h;
     const vt = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
-    const fitH = (hingeY * 1.25) / (2 * vt), fitW = (boardW * 1.45) / (2 * vt * camera.aspect);
+    const fitH = (hingeY * 1.25) / (2 * vt), fitW = (boardW * 1.24) / (2 * vt * camera.aspect);
     dist = Math.max(fitH, fitW); camera.updateProjectionMatrix();
   }
   resize();
@@ -190,6 +190,7 @@ export async function createScene(canvas, { quality = "high" } = {}) {
     const dt = Math.min(0.05, (now - last) / 1000); last = now;
     if (flipping) flipping(now);
     pointer.sx += (pointer.x - pointer.sx) * Math.min(1, dt * 3); pointer.sy += (pointer.y - pointer.sy) * Math.min(1, dt * 3);
+    plane.visible = pages[pages.length - 2].phi > TILT + 0.9;   // door only once November is out of the way
     placeCamera();
     if (camOverride) camOverride(now);
     for (let i = 0; i < flakes; i++) {
@@ -209,6 +210,7 @@ export async function createScene(canvas, { quality = "high" } = {}) {
   Object.defineProperty(api, "month", { get: () => month, enumerable: true });
   Object.defineProperty(api, "distance", { get: () => dist, enumerable: true });
   Object.defineProperty(api, "doorOpen", { get: () => doorOpen, enumerable: true });
+  Object.defineProperty(api, "doorVisible", { get: () => plane.visible, enumerable: true });
   Object.assign(api, {
     THREE, scene, camera, renderer, top, pages, look, hingeY,
     flipThrough(from, to, { durationMs = 6000 } = {}) {

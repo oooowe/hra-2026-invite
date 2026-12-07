@@ -88,3 +88,4 @@ test("without WebGL the still page is used too", async () => {
   await waitPhase(page, "guide", 2000);
   await page.close();
 });
+
