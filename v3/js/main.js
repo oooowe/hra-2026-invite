@@ -3,6 +3,7 @@ import { getCohort } from "./calendar.js";
 import { ensureFonts, drawMonthPage } from "./paper.js";
 import { initGuide } from "./guide.js";
 import { shouldDegrade } from "./perf.js";
+import { tiltToPointer } from "./input.js";
 
 const $ = id => document.getElementById(id);
 const cfg = window.HRA_CONFIG || {};
@@ -88,7 +89,16 @@ async function run3D() {
 
   addEventListener("resize", () => scene.resize());
   stage.addEventListener("pointermove", e => scene.setPointer(e.clientX / innerWidth * 2 - 1, e.clientY / innerHeight * 2 - 1));
-  function onTilt(e) { if (e.gamma != null) scene.setPointer(e.gamma / 25, (e.beta - 45) / 25); }
+  // tilt: Android and desktop report it straight away; iOS asks once, inside the first tap
+  const tiltBase = {};
+  function onTilt(e) { const p = tiltToPointer(e, tiltBase); scene.setPointer(p.x, p.y); }
+  let tiltAsked = false;
+  function askTiltOnce() {
+    if (tiltAsked) return; tiltAsked = true;
+    requestTiltOnce().then(r => { if (r === "granted") addEventListener("deviceorientation", onTilt); });
+  }
+  const D = window.DeviceOrientationEvent;
+  if (D && typeof D.requestPermission !== "function") { tiltAsked = true; addEventListener("deviceorientation", onTilt); }
 
   let skip = null, hintTimer = 0, opening = false;
   const showHint = () => { $("hint").textContent = "26을 눌러 주세요"; $("hint").hidden = false; };
@@ -108,16 +118,20 @@ async function run3D() {
   }
 
   stage.addEventListener("click", async e => {
+    askTiltOnce();                                          // must run synchronously inside the tap
     if (state.phase === "flipping" && skip) { scene.skipToDecember(); skip(); return; }
     if (state.phase !== "december" || opening) return;
     if (!scene.hitDoor26(e.clientX, e.clientY)) { showHint(); return; }
     opening = true; clearTimeout(hintTimer); $("hint").hidden = true;
     setPhase("opening");
-    requestTiltOnce().then(r => { if (r === "granted") addEventListener("deviceorientation", onTilt); });
     await scene.openDoor26({ durationMs: 1100 });
     const rect = await scene.diveIn({ durationMs: 1200 });
+    const flash = $("flash"); flash.classList.add("is-on");            // the light fills the screen, then the guide
+    await new Promise(r => setTimeout(r, 260));
     scene.setRunning(false);
-    await enterGuide(rect);
+    const shown = enterGuide(rect);
+    flash.classList.remove("is-on");
+    await shown;
     opening = false;
   });
 

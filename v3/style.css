@@ -26,6 +26,9 @@ body.in-stage{overflow:hidden;height:100%;touch-action:none}
 .sr-open{position:absolute;left:50%;top:calc(16px + env(safe-area-inset-top,0px));translate:-50% 0;z-index:5;padding:12px 18px;border:1px solid var(--ink);background:var(--paper);color:var(--ink);font:700 14px/1 var(--sans);clip-path:inset(50%);opacity:0}
 .sr-open:focus-visible{clip-path:none;opacity:1;outline:2px solid var(--red);outline-offset:2px}
 
+.flash{position:fixed;inset:0;z-index:4;pointer-events:none;opacity:0;background:radial-gradient(70% 55% at 50% 50%,#fffdf6 0%,#fff1cf 45%,#f3d08c 100%);transition:opacity .55s var(--ease)}
+.flash.is-on{opacity:1;transition-duration:.26s}
+
 /* ── guide ── */
 .guide{position:relative;z-index:1;background:var(--paper)}
 .guide.is-opening{position:fixed;inset:0;z-index:3;overflow:hidden}
@@ -79,5 +82,5 @@ body.in-stage{overflow:hidden;height:100%;touch-action:none}
 @media (prefers-reduced-motion: reduce){
   .js-motion [data-ink]{-webkit-text-fill-color:currentColor;background:none}
   .js-motion [data-rise],.js-motion [data-rule]{clip-path:none;transform:none}
-  .hint,.skiphint,.toast{animation:none;transition:none}
+  .hint,.skiphint,.toast,.flash{animation:none;transition:none}
 }

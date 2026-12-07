@@ -74,3 +74,18 @@ test("a lifting page never dips behind the page under it (no early month swap)",
   assert.ok(worst > -0.002, "page dipped behind its rest plane by " + worst.toFixed(4));
   await page.close();
 });
+
+test("the December page is drawn at high resolution", async () => {
+  const page = await openScene();
+  assert.ok(await page.evaluate(() => window.__scene.pages[11].canvas.width) >= 2048);
+  await page.close();
+});
+
+test("lowering quality keeps text sharp on high-density screens", async () => {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
+  await page.goto(srv.url + "/v3/dev/scene.html");
+  await page.waitForFunction(() => window.__scene, null, { timeout: 20000 });
+  await page.evaluate(() => window.__scene.degrade());
+  assert.ok(await page.evaluate(() => window.__scene.renderer.getPixelRatio()) >= 1.5);
+  await page.close();
+});

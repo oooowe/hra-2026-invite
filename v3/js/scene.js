@@ -126,9 +126,10 @@ export async function createScene(canvas, { quality = "high" } = {}) {
   const backMat = new THREE.MeshStandardMaterial({ color: PAPER, roughness: 0.95, side: THREE.BackSide, emissive: "#5a554d" }); // thin paper: light shows through the back
   const pages = MONTH_ORDER.map((m, i) => {
     const c = document.createElement("canvas");
-    [c.width, c.height] = FAST(m) ? [500, 700] : [1000, 1400];  // fast pages are seen for a blink: half resolution
+    // pages seen at rest get the most pixels: December (read, tapped) and January (the opening shot)
+    [c.width, c.height] = m === 12 ? [2048, 2867] : m === 1 ? [1400, 1960] : FAST(m) ? [512, 717] : [1000, 1400];
     const layout = drawMonthPage(c, m, { doors: m === 12 });
-    const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = Math.min(8, maxAniso);
+    const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = maxAniso;
     const geom = pageGeometry();
     const front = new THREE.Mesh(geom, new THREE.MeshStandardMaterial({ map: tex, roughness: 0.92, side: THREE.FrontSide }));
     const back = new THREE.Mesh(geom, backMat);
@@ -144,9 +145,10 @@ export async function createScene(canvas, { quality = "high" } = {}) {
   // door 26: a gold leaf hinged on its left edge, a warm recess behind it
   const dec = pages[pages.length - 1];
   const cell = dec.layout.cells.find(c => c.day === 26);
-  const tx = v => (v / 1000 - 0.5) * PAGE_W, ty = v => -(v / 1400) * PAGE_H;
+  const CW = dec.canvas.width, CH = dec.canvas.height;
+  const tx = v => (v / CW - 0.5) * PAGE_W, ty = v => -(v / CH) * PAGE_H;
   const dx0 = cell.x + cell.w * 0.09, dy0 = cell.y + cell.h * 0.1, dw = cell.w * 0.82, dh = cell.h * 0.82;
-  const doorW = dw / 1000 * PAGE_W, doorH = dh / 1400 * PAGE_H;
+  const doorW = dw / CW * PAGE_W, doorH = dh / CH * PAGE_H;
   const plane = new THREE.Group(); plane.rotation.x = -TILT; dec.holder.add(plane);
   const faceCanvas = document.createElement("canvas"); faceCanvas.width = 256; faceCanvas.height = Math.round(256 * dh / dw);
   faceCanvas.getContext("2d").drawImage(dec.canvas, dx0, dy0, dw, dh, 0, 0, faceCanvas.width, faceCanvas.height);
@@ -165,6 +167,61 @@ export async function createScene(canvas, { quality = "high" } = {}) {
   glow.position.set(tx(dx0) + doorW / 2, ty(dy0 + dh / 2), 0.0015); plane.add(glow);
   const warm = new THREE.PointLight("#ffd28a", 0, 1.2, 2); warm.position.set(tx(dx0) + doorW / 2, ty(dy0 + dh / 2), 0.08); plane.add(warm);
   let doorOpen = false, camOverride = null;
+
+  // the door's light: slow-turning rays, a soft halo, and gold sparkles that drift out toward us
+  function raysTexture() {
+    const c = document.createElement("canvas"); c.width = c.height = 512;
+    const g = c.getContext("2d"), cx = 256;
+    for (let i = 0; i < 28; i++) {
+      const a = (i / 28) * Math.PI * 2, w = 0.035 + (i % 3) * 0.02;
+      const grad = g.createRadialGradient(cx, cx, 0, cx, cx, 256);
+      grad.addColorStop(0, "rgba(255,214,150,0.55)"); grad.addColorStop(0.35, "rgba(240,180,90,0.22)"); grad.addColorStop(1, "rgba(220,160,80,0)");
+      g.fillStyle = grad; g.beginPath(); g.moveTo(cx, cx); g.arc(cx, cx, 256, a - w, a + w); g.closePath(); g.fill();
+    }
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+  }
+  function softDot(inner, outer) {
+    const c = document.createElement("canvas"); c.width = c.height = 128;
+    const g = c.getContext("2d"), r = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+    r.addColorStop(0, inner); r.addColorStop(0.35, outer); r.addColorStop(1, "rgba(255,200,120,0)");
+    g.fillStyle = r; g.fillRect(0, 0, 128, 128);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+  }
+  const additive = map => new THREE.MeshBasicMaterial({ map, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false });
+  const doorCentre = new THREE.Vector3(tx(dx0) + doorW / 2, ty(dy0 + dh / 2), 0.006);
+  const rays = new THREE.Mesh(new THREE.PlaneGeometry(doorH * 9, doorH * 9), additive(raysTexture()));
+  rays.position.copy(doorCentre); plane.add(rays);
+  const halo = new THREE.Mesh(new THREE.PlaneGeometry(doorH * 4, doorH * 4), additive(softDot("rgba(255,232,180,0.85)", "rgba(240,186,100,0.35)")));
+  halo.position.copy(doorCentre).setZ(0.007); plane.add(halo);
+  const SPARK = low ? 70 : 160;
+  const sparkPos = new Float32Array(SPARK * 3), sparkVel = new Float32Array(SPARK * 3), sparkLife = new Float32Array(SPARK);
+  const sparkGeo = new THREE.BufferGeometry(); sparkGeo.setAttribute("position", new THREE.BufferAttribute(sparkPos, 3));
+  const sparks = new THREE.Points(sparkGeo, new THREE.PointsMaterial({ map: softDot("rgba(255,255,240,1)", "rgba(255,206,110,0.8)"), size: 0.03, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false, color: "#ffd98a" }));
+  sparks.frustumCulled = false; plane.add(sparks);
+  let emitting = 0, sparkAlive = 0;
+  const fx = { get rays() { return rays.material.opacity; }, get sparkles() { return sparkAlive; } };
+  function emit(n) {
+    for (let i = 0; i < SPARK && n > 0; i++) {
+      if (sparkLife[i] > 0) continue;
+      n--; sparkLife[i] = 1.4 + Math.random() * 1.2;
+      sparkPos[i * 3] = doorCentre.x + (Math.random() - 0.5) * doorW; sparkPos[i * 3 + 1] = doorCentre.y + (Math.random() - 0.5) * doorH; sparkPos[i * 3 + 2] = doorCentre.z;
+      const a = Math.random() * Math.PI * 2, sp = 0.08 + Math.random() * 0.22;
+      sparkVel[i * 3] = Math.cos(a) * sp; sparkVel[i * 3 + 1] = Math.sin(a) * sp + 0.05; sparkVel[i * 3 + 2] = 0.15 + Math.random() * 0.35;
+    }
+  }
+  function stepFx(now, dt) {
+    if (emitting > 0) emit(Math.ceil(emitting * dt * 60));
+    sparkAlive = 0;
+    for (let i = 0; i < SPARK; i++) {
+      if (sparkLife[i] <= 0) { sparkPos[i * 3 + 2] = -9; continue; }
+      sparkLife[i] -= dt; sparkAlive++;
+      sparkVel[i * 3 + 1] -= 0.04 * dt;                                  // a little gravity, so they float down like glitter
+      for (let j = 0; j < 3; j++) sparkPos[i * 3 + j] += sparkVel[i * 3 + j] * dt;
+    }
+    sparkGeo.attributes.position.needsUpdate = true;
+    rays.rotation.z += dt * 0.18;
+    halo.scale.setScalar(1 + 0.04 * Math.sin(now / 260));
+  }
 
   // fonts that arrive late (slow network, past ensureFonts' cap): redraw the pages once more
   function redrawPages() {
@@ -203,7 +260,8 @@ export async function createScene(canvas, { quality = "high" } = {}) {
   const api = {};
   let riffle = 0, kickAt = -1;
   function placeCamera(now = performance.now()) {
-    const yaw = pointer.sx * 0.05, pitch = 0.17 + pointer.sy * 0.04;
+    const yaw = pointer.sx * 0.12, pitch = 0.17 + pointer.sy * 0.08;
+    cal.rotation.y = pointer.sx * 0.05; cal.rotation.x = -pointer.sy * 0.025;
     const d = dist * (1 - 0.045 * riffle * riffle);                 // ease in closer as the pages speed up
     const since = kickAt < 0 ? 1e9 : (now - kickAt) / 1000;
     const settle = since < 1.2 ? 0.006 * Math.exp(-since * 5) * Math.sin(since * 26) : 0;  // the stop lands, then rests
@@ -225,6 +283,7 @@ export async function createScene(canvas, { quality = "high" } = {}) {
       if (sp[i * 3 + 1] < 0) sp[i * 3 + 1] = 4;
     }
     snowGeo.attributes.position.needsUpdate = true;
+    stepFx(now, dt);
     if (api.onFrame) api.onFrame(now, dt);
     renderer.render(scene, camera);
     raf = requestAnimationFrame(frame);
@@ -241,6 +300,7 @@ export async function createScene(canvas, { quality = "high" } = {}) {
   Object.defineProperty(api, "distance", { get: () => dist, enumerable: true });
   Object.defineProperty(api, "doorOpen", { get: () => doorOpen, enumerable: true });
   Object.defineProperty(api, "doorVisible", { get: () => plane.visible, enumerable: true });
+  api.fx = fx;
   Object.assign(api, {
     THREE, scene, camera, renderer, top, pages, look, hingeY,
     flipThrough(from, to, { durationMs = 4600 } = {}) {
@@ -301,6 +361,8 @@ export async function createScene(canvas, { quality = "high" } = {}) {
           const k = Math.min(1, (now - t0) / durationMs), e = ease.inOut(k);
           hinge.rotation.y = -THREE.MathUtils.degToRad(115) * e;
           warm.intensity = 2.2 * e;
+          rays.material.opacity = 0.7 * e; halo.material.opacity = 0.75 * e;
+          emitting = k < 1 ? 2.5 : 0.6;                                   // a burst as it opens, then a gentle stream
           if (k < 1) requestAnimationFrame(step); else resolve();
         };
         requestAnimationFrame(step);
@@ -317,6 +379,7 @@ export async function createScene(canvas, { quality = "high" } = {}) {
       return new Promise(resolve => {
         camOverride = now => {
           const k = Math.min(1, (now - t0) / durationMs), e = ease.inOut(k);
+          rays.material.opacity = 0.7 * (1 - e * 0.85); halo.material.opacity = 0.75 * (1 - e * 0.6);
           camera.position.lerpVectors(fromPos, toPos, e);
           camera.lookAt(new THREE.Vector3().lerpVectors(fromLook, centre, Math.min(1, e * 1.4)));
           if (k >= 1 && !api._dived) { api._dived = true; requestAnimationFrame(() => resolve(api.door26ScreenRect())); }
@@ -325,11 +388,16 @@ export async function createScene(canvas, { quality = "high" } = {}) {
     },
     setRunning(on) { running = !!on; },
     degrade() {
-      renderer.setPixelRatio(1); renderer.shadowMap.enabled = false;
+      // keep text sharp: drop shadows, not resolution (only cap very dense screens)
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5)); renderer.shadowMap.enabled = false;
       scene.traverse(o => { if (o.material) [].concat(o.material).forEach(m => { m.needsUpdate = true; }); });
       resize();
     },
-    resetDoors() { doorOpen = false; hinge.rotation.y = 0; warm.intensity = 0; camOverride = null; api._dived = false; placeCamera(); },
+    resetDoors() {
+      doorOpen = false; hinge.rotation.y = 0; warm.intensity = 0; camOverride = null; api._dived = false;
+      rays.material.opacity = 0; halo.material.opacity = 0; emitting = 0; sparkLife.fill(0);
+      placeCamera();
+    },
     debugBend(index, k) { // dev aid: pose one page at flip progress k
       setPose(pages[index], k);
     },

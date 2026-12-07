@@ -127,3 +127,15 @@ test("keyboard and screen-reader users can open the guide without the door", asy
   await waitPhase(page, "guide", 4000);
   await page.close();
 });
+
+test("the first tap asks for tilt permission on iOS-style browsers", async () => {
+  const { page } = await open({ init: () => {
+    window.__asked = 0;
+    window.DeviceOrientationEvent = window.DeviceOrientationEvent || function () {};
+    window.DeviceOrientationEvent.requestPermission = () => { window.__asked++; return Promise.resolve("granted"); };
+  } });
+  await waitPhase(page, "flipping", 15000);
+  await page.mouse.click(60, 120);
+  await page.waitForFunction(() => window.__asked > 0, null, { timeout: 2000 });
+  await page.close();
+});
