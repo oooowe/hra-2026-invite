@@ -51,3 +51,10 @@ test("the last page overshoots and settles", () => {
   const peak = Math.max(...[0.8, 0.85, 0.9, 0.95].map(k => sheetAngle(k, 0, 0, { last: true })));
   assert.ok(peak > BACK + 0.02, "overshoot " + (peak - BACK));
 });
+
+test("the last page starts as gently as the others (no jerk off the calendar)", () => {
+  for (const k of [0.04, 0.08]) {
+    const last = sheetAngle(k, 0.9, 0, { last: true }), other = sheetAngle(k, 0.9, 0);
+    assert.ok(last - TILT <= (other - TILT) * 1.5 + 1e-3, `k=${k}: last ${last.toFixed(3)} vs ${other.toFixed(3)}`);
+  }
+});
