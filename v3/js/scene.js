@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { drawMonthPage, PAPER } from "./paper.js";
 import { flipSchedule } from "./schedule.js";
+import { flipPose, rowAngles } from "./flip.js";
 
 const PAGE_W = 1, PAGE_H = 1.4;          // calendar page in world units
 const TILT = THREE.MathUtils.degToRad(17); // tent half-angle: front board leans back by this
@@ -35,15 +36,14 @@ function backdropTexture() {
  * phi(s) is the direction angle of the page at arc length s: 0 = straight down,
  * π/2 = toward the viewer, π = straight up. A flexible sheet lags at its free end.
  */
-function bendPage(geom, phiHinge, lag) {
+function bendPage(geom, angles) {
   const pos = geom.attributes.position;
   const ds = PAGE_H / SEG_Y;
   const col = new Float32Array((SEG_Y + 1) * 2); // y,z per row
   let y = 0, z = 0;
   for (let r = 0; r <= SEG_Y; r++) {
     col[r * 2] = y; col[r * 2 + 1] = z;
-    const s = (r + 0.5) * ds, k = Math.pow(s / PAGE_H, 1.35);
-    const phi = phiHinge - lag * k;
+    const phi = angles[Math.min(r, angles.length - 1)];
     y -= Math.cos(phi) * ds; z += Math.sin(phi) * ds;
   }
   for (let i = 0; i < pos.count; i++) {
@@ -130,7 +130,7 @@ export async function createScene(canvas, { quality = "high" } = {}) {
     holder.position.z = GAP * (MONTH_ORDER.length - i); // later months sit behind
     top.add(holder);
     const p = { month: m, geom, holder, canvas: c, tex, layout, phi: TILT };
-    bendPage(geom, TILT, 0);
+    bendPage(geom, rowAngles(flipPose(0), SEG_Y + 1, TILT));
     return p;
   });
 
@@ -194,9 +194,13 @@ export async function createScene(canvas, { quality = "high" } = {}) {
 
   let month = 1, flipping = null, last = performance.now(), raf = 0, alive = true;
   const api = {};
-  function placeCamera() {
+  let riffle = 0, kickAt = -1;
+  function placeCamera(now = performance.now()) {
     const yaw = pointer.sx * 0.05, pitch = 0.17 + pointer.sy * 0.04;
-    camera.position.set(Math.sin(yaw) * dist, look.y + Math.sin(pitch) * dist, Math.cos(yaw) * Math.cos(pitch) * dist);
+    const d = dist * (1 - 0.045 * riffle * riffle);                 // ease in closer as the pages speed up
+    const since = kickAt < 0 ? 1e9 : (now - kickAt) / 1000;
+    const settle = since < 1.2 ? 0.006 * Math.exp(-since * 5) * Math.sin(since * 26) : 0;  // the stop lands, then rests
+    camera.position.set(Math.sin(yaw) * d, look.y + Math.sin(pitch) * d + settle, Math.cos(yaw) * Math.cos(pitch) * d);
     camera.lookAt(look);
   }
   let running = true;
@@ -207,7 +211,7 @@ export async function createScene(canvas, { quality = "high" } = {}) {
     if (flipping) flipping(now);
     pointer.sx += (pointer.x - pointer.sx) * Math.min(1, dt * 3); pointer.sy += (pointer.y - pointer.sy) * Math.min(1, dt * 3);
     plane.visible = pages[pages.length - 2].phi > TILT + 0.9;   // door only once November is out of the way
-    placeCamera();
+    placeCamera(now);
     if (camOverride) camOverride(now);
     for (let i = 0; i < flakes; i++) {
       sp[i * 3 + 1] -= sv[i] * dt; sp[i * 3] += Math.sin(now / 1000 + i) * 0.02 * dt;
@@ -220,7 +224,10 @@ export async function createScene(canvas, { quality = "high" } = {}) {
   }
   raf = requestAnimationFrame(frame);
 
-  function setPage(p, phi, lag) { p.phi = phi; bendPage(p.geom, phi, lag); }
+  function setPose(p, k, last = false) {
+    const pose = flipPose(k, { last });
+    p.phi = pose.hinge; bendPage(p.geom, rowAngles(pose, SEG_Y + 1, TILT));
+  }
   const restBack = 2 * Math.PI - TILT;
 
   Object.defineProperty(api, "month", { get: () => month, enumerable: true });
@@ -238,24 +245,25 @@ export async function createScene(canvas, { quality = "high" } = {}) {
           const t = now - t0;
           list.forEach((p, i) => {
             const k = Math.min(1, Math.max(0, (t - plan[i].start) / plan[i].dur));
-            const last = i === list.length - 1;
-            const e = last ? ease.outBack(k, 1.1) : ease.inOut(k);
-            setPage(p, TILT + (restBack - TILT) * e, 0.95 * Math.sin(Math.PI * k));
+            setPose(p, k, i === list.length - 1);
             if (k >= 1) month = Math.max(month, p.month + 1);
             p.holder.position.z = k > 0.5 ? -GAP * (i + 1) : GAP * (MONTH_ORDER.length - MONTH_ORDER.indexOf(p.month));
           });
-          if (t >= durationMs) { flipping = null; month = to; resolve(); }
+          riffle = Math.min(1, t / durationMs);
+          if (t >= durationMs) { flipping = null; month = to; kickAt = now; resolve(); }
         };
       });
     },
     skipToDecember() {
       flipping = null;
-      pages.forEach((p, i) => { if (p.month < 12) { setPage(p, restBack, 0); p.holder.position.z = -GAP * (i + 1); } });
+      pages.forEach((p, i) => { if (p.month < 12) { setPose(p, 1); p.holder.position.z = -GAP * (i + 1); } });
+      riffle = 1;
       month = 12;
     },
     resetPages() {
       flipping = null;
-      pages.forEach((p, i) => { setPage(p, TILT, 0); p.holder.position.z = GAP * (MONTH_ORDER.length - i); });
+      pages.forEach((p, i) => { setPose(p, 0); p.holder.position.z = GAP * (MONTH_ORDER.length - i); });
+      riffle = 0; kickAt = -1;
       month = 1;
     },
     door26ScreenRect() {
@@ -316,8 +324,7 @@ export async function createScene(canvas, { quality = "high" } = {}) {
     },
     resetDoors() { doorOpen = false; hinge.rotation.y = 0; warm.intensity = 0; camOverride = null; api._dived = false; placeCamera(); },
     debugBend(index, k) { // dev aid: pose one page at flip progress k
-      const p = pages[index], e = ease.inOut(k);
-      setPage(p, TILT + (restBack - TILT) * e, 0.95 * Math.sin(Math.PI * k));
+      setPose(pages[index], k);
     },
     setPointer(nx, ny) { pointer.x = Math.max(-1, Math.min(1, nx)); pointer.y = Math.max(-1, Math.min(1, ny)); },
     resize,

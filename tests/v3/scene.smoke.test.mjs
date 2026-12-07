@@ -54,3 +54,23 @@ test("door 26 stays hidden until the November page has lifted away", async () =>
   await page.close();
 });
 
+
+test("a lifting page never dips behind the page under it (no early month swap)", async () => {
+  const page = await openScene();
+  const worst = await page.evaluate(() => {
+    const s = window.__scene, pg = s.pages[0], pos = pg.geom.attributes.position, rest = pg.geom.userData.rest;
+    const tilt = 17 * Math.PI / 180;
+    let worst = 0;
+    for (const k of [0.03, 0.08, 0.15, 0.25, 0.35]) {
+      s.debugBend(0, k);
+      for (let i = 0; i < pos.count; i++) {
+        const along = -rest[i * 3 + 1];                 // arc length from the hinge
+        const restZ = Math.sin(tilt) * along;          // where the page lies flat on the stack
+        worst = Math.min(worst, pos.getZ(i) - restZ);
+      }
+    }
+    return worst;
+  });
+  assert.ok(worst > -0.002, "page dipped behind its rest plane by " + worst.toFixed(4));
+  await page.close();
+});
