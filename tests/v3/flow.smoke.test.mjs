@@ -61,7 +61,7 @@ test("tapping door 26 opens the guide within 4s, and replay starts over", async 
   assert.equal(await page.evaluate(() => document.querySelector("#guide").hidden), false);
   await page.click("#replay");
   await waitPhase(page, "flipping", 3000);
-  assert.equal(await page.evaluate(() => window.__scene.month), 9);
+  assert.equal(await page.evaluate(() => window.__scene.month), 1);
   await page.mouse.click(60, 120);
   await waitPhase(page, "december", 2000);
   await tapDoor(page);

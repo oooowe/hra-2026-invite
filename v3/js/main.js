@@ -7,7 +7,7 @@ import { shouldDegrade } from "./perf.js";
 const $ = id => document.getElementById(id);
 const cfg = window.HRA_CONFIG || {};
 const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-const FLIP_MS = 7600, HINT_MS = 6000, SCENE_TIMEOUT_MS = 5000;
+const FLIP_MS = 8800, HINT_MS = 6000, SCENE_TIMEOUT_MS = 5000;
 const withTimeout = (promise, ms) => Promise.race([promise, new Promise((_, no) => setTimeout(() => no(new Error("timed out")), ms))]);
 
 const state = { phase: null };
@@ -98,7 +98,7 @@ async function run3D() {
     setPhase("flipping");
     const skipped = new Promise(r => { skip = r; });
     const skipHintT = setTimeout(() => { if (state.phase === "flipping") $("skiphint").hidden = false; }, 1600);
-    await Promise.race([scene.flipThrough(9, 12, { durationMs: FLIP_MS }), skipped]);
+    await Promise.race([scene.flipThrough(1, 12, { durationMs: FLIP_MS }), skipped]);
     clearTimeout(skipHintT); skip = null;
     if (state.phase !== "flipping") return;            // left early (e.g. "안내서 열기")
     if (scene.month !== 12) scene.skipToDecember();

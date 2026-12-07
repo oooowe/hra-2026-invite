@@ -16,11 +16,9 @@ export function monthGrid(year, month) {
   return weeks;
 }
 
-/** December page: what each date cell is. */
+/** December page: a plain calendar with one gold cell, the 26th. */
 export function doorState(day) {
-  if (day === 26) return "gold";
-  if (day > 26) return "printed";
-  return MEMOS["12/" + day] ? "open-books" : "open";
+  return day === 26 ? "gold" : "printed";
 }
 
 /** Memo lines for a month of 2026, in date order. */

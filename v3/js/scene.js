@@ -4,7 +4,9 @@ import { drawMonthPage, PAPER } from "./paper.js";
 const PAGE_W = 1, PAGE_H = 1.4;          // calendar page in world units
 const TILT = THREE.MathUtils.degToRad(17); // tent half-angle: front board leans back by this
 const SEG_X = 12, SEG_Y = 36;
-const MONTH_ORDER = [9, 10, 11, 12];
+const MONTH_ORDER = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
+const GAP = 0.0028;                          // spacing between stacked pages
+const FAST = m => m < 9;                     // months with no classes race past
 
 const ease = {
   inOut: t => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2,
@@ -115,7 +117,8 @@ export async function createScene(canvas, { quality = "high" } = {}) {
   const maxAniso = renderer.capabilities.getMaxAnisotropy();
   const backMat = new THREE.MeshStandardMaterial({ color: PAPER, roughness: 0.95, side: THREE.BackSide });
   const pages = MONTH_ORDER.map((m, i) => {
-    const c = document.createElement("canvas"); c.width = 1000; c.height = 1400;
+    const c = document.createElement("canvas");
+    [c.width, c.height] = FAST(m) ? [500, 700] : [1000, 1400];  // fast pages are seen for a blink: half resolution
     const layout = drawMonthPage(c, m, { doors: m === 12 });
     const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = Math.min(8, maxAniso);
     const geom = pageGeometry();
@@ -123,7 +126,7 @@ export async function createScene(canvas, { quality = "high" } = {}) {
     const back = new THREE.Mesh(geom, backMat);
     const holder = new THREE.Group(); holder.add(front, back);
     front.castShadow = !low; front.receiveShadow = true; back.receiveShadow = true;
-    holder.position.z = 0.004 * (MONTH_ORDER.length - i); // later months sit behind
+    holder.position.z = GAP * (MONTH_ORDER.length - i); // later months sit behind
     top.add(holder);
     const p = { month: m, geom, holder, canvas: c, tex, layout, phi: TILT };
     bendPage(geom, TILT, 0);
@@ -188,7 +191,7 @@ export async function createScene(canvas, { quality = "high" } = {}) {
   }
   resize();
 
-  let month = 9, flipping = null, last = performance.now(), raf = 0, alive = true;
+  let month = 1, flipping = null, last = performance.now(), raf = 0, alive = true;
   const api = {};
   function placeCamera() {
     const yaw = pointer.sx * 0.05, pitch = 0.17 + pointer.sy * 0.04;
@@ -227,7 +230,8 @@ export async function createScene(canvas, { quality = "high" } = {}) {
     THREE, scene, camera, renderer, top, pages, look, hingeY,
     flipThrough(from, to, { durationMs = 6000 } = {}) {
       const list = pages.filter(p => p.month >= from && p.month < to);
-      const weights = list.map((_, i) => 1.25 - i * 0.22);           // each flip quicker than the last
+      // Jan–Aug race past (and speed up), Sep–Nov slow down enough to read the books
+      const weights = list.map(p => FAST(p.month) ? 0.2 - (p.month - 1) * 0.008 : 1.25 - (p.month - 9) * 0.18);
       const total = weights.reduce((a, b) => a + b, 0);
       const t0 = performance.now();
       return new Promise(resolve => {
@@ -236,14 +240,14 @@ export async function createScene(canvas, { quality = "high" } = {}) {
           let acc = 0;
           list.forEach((p, i) => {
             const a = acc / total, b = (acc + weights[i]) / total; acc += weights[i];
-            const hold = a + (b - a) * 0.45;                              // read the page, then lift it
+            const hold = a + (b - a) * (FAST(p.month) ? 0.05 : 0.45);     // read the page, then lift it
             const k = Math.min(1, Math.max(0, (T - hold) / (b - hold)));
             const last = i === list.length - 1;
             const e = last ? ease.outBack(k, 1.1) : ease.inOut(k);
             const phi = TILT + (restBack - TILT) * e;
             setPage(p, phi, 0.95 * Math.sin(Math.PI * Math.min(1, k)));
             if (k >= 1) month = Math.max(month, p.month + 1);
-            p.holder.position.z = k > 0.5 ? -0.004 * (i + 1) : 0.004 * (MONTH_ORDER.length - MONTH_ORDER.indexOf(p.month));
+            p.holder.position.z = k > 0.5 ? -GAP * (i + 1) : GAP * (MONTH_ORDER.length - MONTH_ORDER.indexOf(p.month));
           });
           if (T >= 1) { flipping = null; month = to; resolve(); }
         };
@@ -251,13 +255,13 @@ export async function createScene(canvas, { quality = "high" } = {}) {
     },
     skipToDecember() {
       flipping = null;
-      pages.forEach((p, i) => { if (p.month < 12) { setPage(p, restBack, 0); p.holder.position.z = -0.004 * (i + 1); } });
+      pages.forEach((p, i) => { if (p.month < 12) { setPage(p, restBack, 0); p.holder.position.z = -GAP * (i + 1); } });
       month = 12;
     },
     resetPages() {
       flipping = null;
-      pages.forEach((p, i) => { setPage(p, TILT, 0); p.holder.position.z = 0.004 * (MONTH_ORDER.length - i); });
-      month = 9;
+      pages.forEach((p, i) => { setPage(p, TILT, 0); p.holder.position.z = GAP * (MONTH_ORDER.length - i); });
+      month = 1;
     },
     door26ScreenRect() {
       scene.updateMatrixWorld(); camera.updateMatrixWorld();

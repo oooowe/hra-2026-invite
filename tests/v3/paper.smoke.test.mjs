@@ -24,6 +24,20 @@ test("fonts load and the December 26 door is gold foil", async () => {
   await page.close();
 });
 
+test("December 5 is printed paper, not a door recess", async () => {
+  const page = await open("?m=12&doors=1");
+  const [r, g, b] = await px(page, 5);
+  assert.ok(r > 232 && g > 226 && b > 214, `plain paper expected, got ${r},${g},${b}`);
+  await page.close();
+});
+
+test("a fast January page draws its month numeral in red", async () => {
+  const page = await open("?m=1");
+  const ratio = await page.evaluate(() => window.__paper.inkRatio("header"));
+  assert.ok(ratio > 0.03, "header ink " + ratio);
+  await page.close();
+});
+
 test("December 27 is plain ivory paper", async () => {
   const page = await open("?m=12&doors=1");
   const [r, g, b] = await px(page, 27);

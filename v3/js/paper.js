@@ -11,13 +11,13 @@ const FACES = [
   ['800 64px "Bodoni Moda"', DIGITS],
   ['500 64px "Bodoni Moda"', DIGITS],
   ['800 40px "Nanum Myeongjo"', MONTHS.map(m => m.line).join("") + BOOKS],
-  ['700 30px "Noto Sans KR"', "일월화수목금토 이달의 책 SEPTEMBEROCTOBERNOVEMBERDECEMBER " + DIGITS],
+  ['700 30px "Noto Sans KR"', "일월화수목금토 이달의 책 " + Object.values({ a: "JANUARYFEBRUARYMARCHAPRILMAYJUNEJULYAUGUST", b: "SEPTEMBEROCTOBERNOVEMBERDECEMBER" }).join("") + " " + DIGITS],
   ['400 30px "Noto Sans KR"', "일월화수목금토"],
 ];
 const NUM = '"Bodoni Moda", "Times New Roman", serif';
 const KO_SERIF = '"Nanum Myeongjo", "Noto Serif KR", serif';
 const KO_SANS = '"Noto Sans KR", system-ui, sans-serif';
-const EN_MONTH = { 9: "SEPTEMBER", 10: "OCTOBER", 11: "NOVEMBER", 12: "DECEMBER" };
+const EN_MONTH = { 1: "JANUARY", 2: "FEBRUARY", 3: "MARCH", 4: "APRIL", 5: "MAY", 6: "JUNE", 7: "JULY", 8: "AUGUST", 9: "SEPTEMBER", 10: "OCTOBER", 11: "NOVEMBER", 12: "DECEMBER" };
 
 /** Load the three faces; resolves false if they are not all in within timeoutMs. */
 export async function ensureFonts(timeoutMs = 3000) {
@@ -62,26 +62,6 @@ function goldFoil(g, c, unit) {
   g.fillText("26", x + w * 0.1, y + h * 0.08);
 }
 
-function openDoor(g, c, books) {
-  const ix = c.x + c.w * 0.09, iy = c.y + c.h * 0.1, iw = c.w * 0.82, ih = c.h * 0.82;
-  // recess: inner page, shaded at the top and the hinge side
-  g.fillStyle = "#e9e1d1"; g.fillRect(ix, iy, iw, ih);
-  const sh = g.createLinearGradient(ix, iy, ix, iy + ih * 0.35);
-  sh.addColorStop(0, "rgba(60,40,20,0.28)"); sh.addColorStop(1, "rgba(60,40,20,0)");
-  g.fillStyle = sh; g.fillRect(ix, iy, iw, ih);
-  // the swung flap seen edge-on on the hinge (left) side
-  g.fillStyle = "#d9cfbd"; g.beginPath();
-  g.moveTo(ix, iy); g.lineTo(ix - c.w * 0.07, iy + ih * 0.04); g.lineTo(ix - c.w * 0.07, iy + ih * 0.96); g.lineTo(ix, iy + ih); g.closePath(); g.fill();
-  g.strokeStyle = "rgba(28,26,24,0.35)"; g.lineWidth = 1; g.strokeRect(ix, iy, iw, ih);
-  if (books) {
-    g.fillStyle = INK; g.textAlign = "left"; g.textBaseline = "top";
-    const fs = Math.min(c.h * 0.115, iw / 6.8);
-    g.font = `800 ${fs}px ${KO_SERIF}`;
-    let yy = iy + ih * 0.32;
-    books.forEach(t => { yy += wrapText(g, t, ix + iw * 0.08, yy, iw * 0.86, fs * 1.12, 2) * fs * 1.12 + fs * 0.45; });
-  }
-}
-
 function wrapText(g, text, x, y, maxW, lh, maxLines) {
   const words = text.split(" ");
   let line = "", n = 0;
@@ -110,8 +90,10 @@ export function drawMonthPage(canvas, month, opts = {}) {
   g.fillStyle = INK; g.font = `700 ${unit * 22}px ${KO_SANS}`;
   g.textBaseline = "top";
   g.fillText(`${EN_MONTH[month]} 2026`, L.header.x + numW + unit * 26, L.header.y + L.header.h * 0.3);
-  g.font = `800 ${unit * 44}px ${KO_SERIF}`;
-  wrapText(g, info.line, L.header.x + numW + unit * 26, L.header.y + L.header.h * 0.3 + unit * 38, L.header.w - numW - unit * 30, unit * 54, 2);
+  if (info.line) {
+    g.font = `800 ${unit * 44}px ${KO_SERIF}`;
+    wrapText(g, info.line, L.header.x + numW + unit * 26, L.header.y + L.header.h * 0.3 + unit * 38, L.header.w - numW - unit * 30, unit * 54, 2);
+  }
   g.fillStyle = INK; g.fillRect(L.header.x, L.grid.y - unit * 10, L.header.w, unit * 3);
 
   // weekday row
@@ -132,7 +114,6 @@ export function drawMonthPage(canvas, month, opts = {}) {
     const col = new Date(2026, month - 1, c.day).getDay();
     const state = opts.doors && month === 12 ? doorState(c.day) : "printed";
     if (state === "gold") { goldFoil(g, c, unit); continue; }
-    if (state === "open" || state === "open-books") openDoor(g, c, state === "open-books" ? memosFor(12).find(m => m.day === c.day).books : null);
     if (memoDays.has(c.day) && state === "printed") {
       const fsz = Math.min(c.h * 0.3, c.w * 0.32);
       g.font = `500 ${fsz}px ${NUM}`;
@@ -141,12 +122,12 @@ export function drawMonthPage(canvas, month, opts = {}) {
     }
     g.fillStyle = col === 0 ? RED : INK; g.textAlign = "left"; g.textBaseline = "top";
     g.font = `500 ${Math.min(c.h * 0.3, c.w * 0.32)}px ${NUM}`;
-    if (state === "open" || state === "open-books") { g.font = `500 ${c.h * 0.17}px ${NUM}`; g.fillStyle = "rgba(28,26,24,0.55)"; }
     g.fillText(String(c.day), c.x + c.w * 0.12, c.y + c.h * 0.12);
   }
 
-  // memo: one line per class Saturday
+  // memo: one line per class Saturday (months without classes keep a clean foot)
   const memos = memosFor(month);
+  if (!memos.length) return L;
   g.textBaseline = "top"; g.textAlign = "left";
   const lh = Math.min(L.memo.h / Math.max(memos.length, 4), unit * 44);
   g.fillStyle = INK; g.font = `700 ${unit * 18}px ${KO_SANS}`;

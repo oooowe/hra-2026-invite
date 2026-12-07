@@ -11,13 +11,9 @@ test("September 5, 2026 is a Saturday", () => {
   assert.equal(monthGrid(2026, 9)[0][6], 5);
 });
 
-test("December door states", () => {
-  for (const d of [5, 12, 19]) assert.equal(doorState(d), "open-books");
-  assert.equal(doorState(1), "open");
-  assert.equal(doorState(25), "open");
+test("December is a plain calendar except the gold 26", () => {
+  for (const d of [1, 5, 12, 19, 25, 27, 31]) assert.equal(doorState(d), "printed");
   assert.equal(doorState(26), "gold");
-  assert.equal(doorState(27), "printed");
-  assert.equal(doorState(31), "printed");
 });
 
 test("memos: 11/14 is the party planning day, 9/12 has one book, no memo on 12/26", () => {
@@ -30,8 +26,13 @@ test("memos: 11/14 is the party planning day, 9/12 has one book, no memo on 12/2
   assert.equal(Object.keys(MEMOS).length, 15);
 });
 
+test("the calendar runs January to December; only Sep–Dec carry a line", () => {
+  assert.deepEqual(MONTHS.map(m => m.month), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
+  assert.ok(MONTHS.slice(0, 8).every(m => m.line === ""));
+});
+
 test("month lines are exactly the approved copy", () => {
-  assert.deepEqual(MONTHS.map(m => [m.month, m.line]), [
+  assert.deepEqual(MONTHS.filter(m => m.line).map(m => [m.month, m.line]), [
     [9, "첫 장을 열다"],
     [10, "다윈에서 조르바까지"],
     [11, "그리고 이 밤을 기획하다"],
