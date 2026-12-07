@@ -70,17 +70,21 @@ body.in-stage{overflow:hidden;height:100%;touch-action:none}
 
 /* reveals, once, on entry */
 .js-motion [data-ink]{background:linear-gradient(var(--ink),var(--ink)) 0 0/0% 100% no-repeat,linear-gradient(#b9b1a6,#b9b1a6);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
-.js-motion [data-ink].is-in{animation:ink .9s cubic-bezier(.65,0,.2,1) .1s forwards}
+.js-motion [data-ink].is-in{animation:ink .9s cubic-bezier(.65,0,.2,1) calc(var(--d,0s) + .1s) forwards}
 @keyframes ink{to{background-size:100% 100%,100% 100%}}
 .js-motion [data-rise]{clip-path:inset(0 0 100% 0);transform:translateY(12%)}
-.js-motion [data-rise].is-in{animation:rise .9s var(--ease) forwards}
+.js-motion [data-rise].is-in{animation:rise 1.1s var(--ease) var(--d,0s) forwards}
 @keyframes rise{to{clip-path:inset(0 0 -10% 0);transform:none}}
 .js-motion [data-rule]{transform:scaleX(0)}
-.js-motion [data-rule].is-in{animation:rule .8s var(--ease) forwards}
+.js-motion [data-rule].is-in{animation:rule .8s var(--ease) var(--d,0s) forwards}
+.js-motion [data-fade]{opacity:0;transform:translateY(10px)}
+.js-motion [data-fade].is-in{animation:fade .8s var(--ease) var(--d,0s) forwards}
+@keyframes fade{to{opacity:1;transform:none}}
 @keyframes rule{to{transform:scaleX(1)}}
 
 @media (prefers-reduced-motion: reduce){
   .js-motion [data-ink]{-webkit-text-fill-color:currentColor;background:none}
   .js-motion [data-rise],.js-motion [data-rule]{clip-path:none;transform:none}
+  .js-motion [data-fade]{opacity:1;transform:none}
   .hint,.skiphint,.toast,.flash{animation:none;transition:none}
 }
