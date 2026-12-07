@@ -1,0 +1,90 @@
+import { test, before, after } from "node:test";
+import assert from "node:assert/strict";
+import { startServer } from "./server.mjs";
+import { chromium } from "./pw.mjs";
+
+let srv, browser;
+before(async () => { srv = await startServer(); browser = await chromium.launch(); });
+after(async () => { await browser.close(); await srv.close(); });
+
+async function open(opts = {}) {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: opts.reduce ? "reduce" : "no-preference" });
+  page.on("pageerror", e => console.error("pageerror", e.message));
+  if (opts.init) await page.addInitScript(opts.init);
+  const seen = [];
+  await page.exposeFunction("__phase", p => seen.push(p));
+  await page.addInitScript(() => { window.__onPhase = p => window.__phase(p); });
+  await page.goto(srv.url + "/v3/");
+  return { page, seen };
+}
+const phase = page => page.evaluate(() => window.__v3 && window.__v3.phase);
+const waitPhase = (page, p, ms) => page.waitForFunction(p => window.__v3 && window.__v3.phase === p, p, { timeout: ms });
+async function tapDoor(page) {
+  const r = await page.evaluate(() => window.__scene.door26ScreenRect());
+  await page.mouse.click(r.x + r.w / 2, r.y + r.h / 2);
+}
+
+test("loading → flipping → december, reaching December within 12s", async () => {
+  const { page, seen } = await open();
+  await waitPhase(page, "december", 12000);
+  assert.deepEqual(seen.slice(0, 3), ["loading", "flipping", "december"]);
+  await page.close();
+});
+
+test("a tap while flipping jumps to December within 1s", async () => {
+  const { page } = await open();
+  await waitPhase(page, "flipping", 15000);
+  await page.waitForTimeout(600);
+  await page.mouse.click(60, 120);
+  await waitPhase(page, "december", 1000);
+  assert.equal(await page.evaluate(() => window.__scene.month), 12);
+  await page.close();
+});
+
+test("an idle December shows the hint", async () => {
+  const { page } = await open();
+  await waitPhase(page, "flipping", 15000);
+  await page.mouse.click(60, 120);
+  await waitPhase(page, "december", 2000);
+  await page.waitForSelector("#hint:not([hidden])", { timeout: 7000 });
+  assert.equal((await page.textContent("#hint")).trim(), "26을 눌러 주세요");
+  await page.close();
+});
+
+test("tapping door 26 opens the guide within 4s, and replay starts over", async () => {
+  const { page } = await open();
+  await waitPhase(page, "flipping", 15000);
+  await page.mouse.click(60, 120);
+  await waitPhase(page, "december", 2000);
+  await tapDoor(page);
+  await waitPhase(page, "guide", 4000);
+  assert.equal(await page.evaluate(() => document.querySelector("#guide").hidden), false);
+  await page.click("#replay");
+  await waitPhase(page, "flipping", 3000);
+  assert.equal(await page.evaluate(() => window.__scene.month), 9);
+  await page.mouse.click(60, 120);
+  await waitPhase(page, "december", 2000);
+  await tapDoor(page);
+  await waitPhase(page, "guide", 4000);
+  await page.close();
+});
+
+test("reduced motion shows the still December page, then the guide on tap", async () => {
+  const { page } = await open({ reduce: true });
+  await waitPhase(page, "still", 8000);
+  assert.equal(await page.evaluate(() => document.querySelector("#still").hidden), false);
+  await page.mouse.click(195, 420);
+  await waitPhase(page, "guide", 2000);
+  await page.close();
+});
+
+test("without WebGL the still page is used too", async () => {
+  const { page } = await open({ init: () => {
+    const orig = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (t, ...a) { return /webgl/.test(t) ? null : orig.call(this, t, ...a); };
+  } });
+  await waitPhase(page, "still", 8000);
+  await page.mouse.click(195, 420);
+  await waitPhase(page, "guide", 2000);
+  await page.close();
+});

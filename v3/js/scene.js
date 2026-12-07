@@ -178,14 +178,19 @@ export async function createScene(canvas, { quality = "high" } = {}) {
 
   let month = 9, flipping = null, last = performance.now(), raf = 0, alive = true;
   const api = {};
-  function frame(now) {
-    if (!alive) return;
-    const dt = Math.min(0.05, (now - last) / 1000); last = now;
-    if (flipping) flipping(now);
-    pointer.sx += (pointer.x - pointer.sx) * Math.min(1, dt * 3); pointer.sy += (pointer.y - pointer.sy) * Math.min(1, dt * 3);
+  function placeCamera() {
     const yaw = pointer.sx * 0.05, pitch = 0.17 + pointer.sy * 0.04;
     camera.position.set(Math.sin(yaw) * dist, look.y + Math.sin(pitch) * dist, Math.cos(yaw) * Math.cos(pitch) * dist);
     camera.lookAt(look);
+  }
+  let running = true;
+  function frame(now) {
+    if (!alive) return;
+    if (!running) { last = now; raf = requestAnimationFrame(frame); return; }
+    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    if (flipping) flipping(now);
+    pointer.sx += (pointer.x - pointer.sx) * Math.min(1, dt * 3); pointer.sy += (pointer.y - pointer.sy) * Math.min(1, dt * 3);
+    placeCamera();
     if (camOverride) camOverride(now);
     for (let i = 0; i < flakes; i++) {
       sp[i * 3 + 1] -= sv[i] * dt; sp[i * 3] += Math.sin(now / 1000 + i) * 0.02 * dt;
@@ -290,7 +295,13 @@ export async function createScene(canvas, { quality = "high" } = {}) {
         };
       });
     },
-    resetDoors() { doorOpen = false; hinge.rotation.y = 0; warm.intensity = 0; camOverride = null; api._dived = false; },
+    setRunning(on) { running = !!on; },
+    degrade() {
+      renderer.setPixelRatio(1); renderer.shadowMap.enabled = false;
+      scene.traverse(o => { if (o.material) [].concat(o.material).forEach(m => { m.needsUpdate = true; }); });
+      resize();
+    },
+    resetDoors() { doorOpen = false; hinge.rotation.y = 0; warm.intensity = 0; camOverride = null; api._dived = false; placeCamera(); },
     debugBend(index, k) { // dev aid: pose one page at flip progress k
       const p = pages[index], e = ease.inOut(k);
       setPage(p, TILT + (restBack - TILT) * e, 0.95 * Math.sin(Math.PI * k));

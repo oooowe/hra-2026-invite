@@ -93,13 +93,6 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="../config.js"></script>
-<script type="module">
-// Task 5 boot: guide only. Replaced by main.js in Task 6.
-import { getCohort } from "./js/calendar.js";
-import { initGuide } from "./js/guide.js";
-const cfg = window.HRA_CONFIG || {};
-const g = initGuide(document.getElementById("guide"), cfg, getCohort(location.search, location.hash, cfg.cohorts));
-if (new URLSearchParams(location.search).get("skip") === "guide") { document.getElementById("stage").hidden = true; g.show(); }
-</script>
+<script type="module" src="js/main.js"></script>
 </body>
 </html>
