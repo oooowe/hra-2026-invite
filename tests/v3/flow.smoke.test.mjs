@@ -211,3 +211,18 @@ for (const fx of ["a", "b", "c"]) {
     await page.close();
   });
 }
+
+test("surroundings ?bg=a|b|c|d all load, reach the guide, and dark ones lighten the hint", async () => {
+  for (const [bg, dark] of [["a", false], ["b", true], ["c", true], ["d", false], ["zz", false]]) {
+    const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    const errors = []; page.on("pageerror", e => errors.push(e.message));
+    await page.goto(srv.url + "/v3/?bg=" + bg);
+    await waitPhase(page, "flipping", 30000);
+    await page.mouse.click(60, 120); await waitPhase(page, "december", 3000);
+    assert.equal(await page.evaluate(() => window.__scene.backdrop), bg === "zz" ? "a" : bg);
+    assert.equal(await page.evaluate(() => document.body.classList.contains("bg-dark")), dark, bg);
+    await tapDoor(page); await waitPhase(page, "guide", 5000);
+    assert.deepEqual(errors, [], bg);
+    await page.close();
+  }
+});
