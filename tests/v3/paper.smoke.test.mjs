@@ -76,3 +76,40 @@ test("every Korean string drawn on the pages has its real font loaded", async ()
   assert.deepEqual(missing, []);
   await page.close();
 });
+
+async function drawLog(q) {
+  const page = await browser.newPage({ viewport: { width: 600, height: 900 } });
+  await page.addInitScript(() => {
+    window.__draws = [];
+    const orig = CanvasRenderingContext2D.prototype.fillText;
+    CanvasRenderingContext2D.prototype.fillText = function (t, x, y, ...r) {
+      window.__draws.push({ t: String(t), x, y, font: this.font, align: this.textAlign });
+      return orig.call(this, t, x, y, ...r);
+    };
+  });
+  await page.goto(srv.url + "/v3/dev/paper.html" + q);
+  await page.waitForFunction(() => window.__paper && window.__paper.done, null, { timeout: 8000 });
+  return page;
+}
+
+test("date numerals use a sturdy face that survives being drawn small", async () => {
+  const page = await drawLog("?m=12&doors=1");
+  const fonts = await page.evaluate(() => window.__draws.filter(d => ["4", "14", "24"].includes(d.t)).map(d => d.font));
+  assert.ok(fonts.length >= 3);
+  for (const f of fonts) assert.ok(!/Bodoni/.test(f), "date drawn in " + f);
+  await page.close();
+});
+
+test("every date, including the gold 26, is centred in its cell", async () => {
+  const page = await drawLog("?m=12&doors=1");
+  const off = await page.evaluate(() => {
+    const L = window.__paper.layout;
+    return [5, 14, 26, 31].map(day => {
+      const c = L.cells.find(x => x.day === day);
+      const d = window.__draws.filter(x => x.t === String(day) && x.y >= c.y && x.y <= c.y + c.h).pop();
+      return { day, align: d.align, dx: Math.abs(d.x - (c.x + c.w / 2)) / c.w };
+    });
+  });
+  for (const o of off) { assert.equal(o.align, "center", JSON.stringify(o)); assert.ok(o.dx < 0.02, JSON.stringify(o)); }
+  await page.close();
+});
