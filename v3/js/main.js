@@ -8,7 +8,7 @@ import { tiltToPointer } from "./input.js";
 const $ = id => document.getElementById(id);
 const cfg = window.HRA_CONFIG || {};
 const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-const FLIP_MS = 4600, HINT_MS = 6000, SCENE_TIMEOUT_MS = 5000;
+const FLIP_MS = 5400, HINT_MS = 6000, SCENE_TIMEOUT_MS = 5000;
 const withTimeout = (promise, ms) => Promise.race([promise, new Promise((_, no) => setTimeout(() => no(new Error("timed out")), ms))]);
 
 const state = { phase: null };
@@ -73,7 +73,8 @@ async function run3D() {
   progress(0.5);
   // a CDN that hangs must not leave the bar stuck: fall back to the still page
   const { createScene, requestTiltOnce } = await withTimeout(import("./scene.js"), SCENE_TIMEOUT_MS);
-  const scene = await withTimeout(createScene($("scene"), { quality: pickQuality() }), SCENE_TIMEOUT_MS);
+  const fxParam = new URLSearchParams(location.search).get("fx") || "a";
+  const scene = await withTimeout(createScene($("scene"), { quality: pickQuality(), fx: fxParam }), SCENE_TIMEOUT_MS);
   window.__scene = scene;
   progress(1);
   setTimeout(() => $("loading").classList.add("is-done"), 300);
@@ -97,8 +98,11 @@ async function run3D() {
     if (tiltAsked) return; tiltAsked = true;
     requestTiltOnce().then(r => { if (r === "granted") addEventListener("deviceorientation", onTilt); });
   }
+  // only iOS gates tilt behind a tap; Chrome also has requestPermission but grants it without asking
+  const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   const D = window.DeviceOrientationEvent;
-  if (D && typeof D.requestPermission !== "function") { tiltAsked = true; addEventListener("deviceorientation", onTilt); }
+  const tiltNeedsTap = !!(D && typeof D.requestPermission === "function" && isIOS);
+  if (D && !tiltNeedsTap) { tiltAsked = true; addEventListener("deviceorientation", onTilt); }
 
   let skip = null, hintTimer = 0, opening = false;
   const showHint = () => { $("hint").textContent = "26을 눌러 주세요"; $("hint").hidden = false; };
@@ -125,13 +129,20 @@ async function run3D() {
     opening = true; clearTimeout(hintTimer); $("hint").hidden = true;
     setPhase("opening");
     await scene.openDoor26({ durationMs: 1100 });
-    const rect = await scene.diveIn({ durationMs: 1200 });
-    const flash = $("flash"); flash.classList.add("is-on");            // the light fills the screen, then the guide
-    await new Promise(r => setTimeout(r, 260));
-    scene.setRunning(false);
-    const shown = enterGuide(rect);
-    flash.classList.remove("is-on");
-    await shown;
+    if (scene.fxVariant === "b") {
+      // B: no dive — the guide unfolds straight out of the open door
+      await new Promise(r => setTimeout(r, 250));
+      const shown = enterGuide(scene.door26ScreenRect());
+      await shown; scene.setRunning(false);
+    } else {
+      const rect = await scene.diveIn({ durationMs: 1200 });
+      const flash = $("flash"); flash.classList.toggle("flash--gold", scene.fxVariant === "c"); flash.classList.add("is-on");
+      await new Promise(r => setTimeout(r, 260));
+      scene.setRunning(false);
+      const shown = enterGuide(rect);
+      flash.classList.remove("is-on");
+      await shown;
+    }
     opening = false;
   });
 
@@ -150,8 +161,17 @@ async function run3D() {
     playFromSeptember();
   });
 
-  await new Promise(r => setTimeout(r, 500));     // let the studio settle before the first page lifts
-  playFromSeptember();
+  if (tiltNeedsTap) {
+    setPhase("ready");
+    const start = $("start"); start.hidden = false;
+    start.addEventListener("click", e => {
+      e.stopPropagation(); askTiltOnce();              // inside the tap, as iOS requires
+      start.hidden = true; playFromSeptember();
+    }, { once: true });
+  } else {
+    await new Promise(r => setTimeout(r, 500));     // let the studio settle before the first page lifts
+    playFromSeptember();
+  }
 }
 
 if (new URLSearchParams(location.search).get("skip") === "guide") { stage.hidden = true; guide.show(); setPhase("guide"); }

@@ -75,7 +75,15 @@ export async function requestTiltOnce() {
   try { return (await D.requestPermission()) === "granted" ? "granted" : "denied"; } catch { return "denied"; }
 }
 
-export async function createScene(canvas, { quality = "high" } = {}) {
+// door transition looks to choose from (?fx=a|b|c)
+const FX = {
+  a: { rays: 0,    halo: 0.35, burst: 0.5, stream: 0.12, glow: ["#fffdf7", "#f6ecd6", "#e9d6ad"] },  // soft light, cream
+  b: { rays: 0,    halo: 0.3,  burst: 0.4, stream: 0.1,  glow: ["#fffdf7", "#f6ecd6", "#e9d6ad"] },  // guide unfolds from the door
+  c: { rays: 0.28, halo: 0.45, burst: 1.0, stream: 0.25, glow: ["#fff8e6", "#f2dca8", "#d9b06a"] },  // restrained gold
+};
+
+export async function createScene(canvas, { quality = "high", fx: fxName = "a" } = {}) {
+  const look_fx = FX[fxName] ? fxName : "a", STYLE = FX[look_fx];
   const low = quality === "low";
   // never trade resolution for speed: text on the calendar must stay sharp (iPhones report 4 cores and land in "low")
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
@@ -156,14 +164,15 @@ export async function createScene(canvas, { quality = "high" } = {}) {
   const faceCanvas = document.createElement("canvas"); faceCanvas.width = 256; faceCanvas.height = Math.round(256 * dh / dw);
   faceCanvas.getContext("2d").drawImage(dec.canvas, dx0, dy0, dw, dh, 0, 0, faceCanvas.width, faceCanvas.height);
   const faceTex = new THREE.CanvasTexture(faceCanvas); faceTex.colorSpace = THREE.SRGBColorSpace;
-  const gold = new THREE.MeshStandardMaterial({ map: faceTex, metalness: 0.75, roughness: 0.32, color: "#ffffff" });
-  const edge = new THREE.MeshStandardMaterial({ color: "#b48a34", metalness: 0.8, roughness: 0.35 });
+  // foil, not bar metal: little metalness (there is no environment to reflect), kept out of tone mapping like the page
+  const gold = new THREE.MeshStandardMaterial({ map: faceTex, metalness: 0.3, roughness: 0.38, color: "#ffffff", toneMapped: false });
+  const edge = new THREE.MeshStandardMaterial({ color: "#d9b35a", metalness: 0.35, roughness: 0.4 });
   const doorMesh = new THREE.Mesh(new THREE.BoxGeometry(doorW, doorH, 0.004), [edge, edge, edge, edge, gold, edge]);
   doorMesh.position.set(doorW / 2, 0, 0); doorMesh.castShadow = !low;
   const hinge = new THREE.Group(); hinge.position.set(tx(dx0), ty(dy0 + dh / 2), 0.003); hinge.add(doorMesh); plane.add(hinge);
   const glowC = document.createElement("canvas"); glowC.width = glowC.height = 128;
   const gg = glowC.getContext("2d"), gr = gg.createRadialGradient(64, 70, 4, 64, 64, 90);
-  gr.addColorStop(0, "#fffaf0"); gr.addColorStop(0.5, "#ffe3a8"); gr.addColorStop(1, "#d79a3c");
+  gr.addColorStop(0, STYLE.glow[0]); gr.addColorStop(0.55, STYLE.glow[1]); gr.addColorStop(1, STYLE.glow[2]);
   gg.fillStyle = gr; gg.fillRect(0, 0, 128, 128);
   const glowTex = new THREE.CanvasTexture(glowC); glowTex.colorSpace = THREE.SRGBColorSpace;
   const glow = new THREE.Mesh(new THREE.PlaneGeometry(doorW, doorH), new THREE.MeshBasicMaterial({ map: glowTex, toneMapped: false }));
@@ -199,7 +208,7 @@ export async function createScene(canvas, { quality = "high" } = {}) {
   const SPARK = low ? 70 : 160;
   const sparkPos = new Float32Array(SPARK * 3), sparkVel = new Float32Array(SPARK * 3), sparkLife = new Float32Array(SPARK);
   const sparkGeo = new THREE.BufferGeometry(); sparkGeo.setAttribute("position", new THREE.BufferAttribute(sparkPos, 3));
-  const sparks = new THREE.Points(sparkGeo, new THREE.PointsMaterial({ map: softDot("rgba(255,255,240,1)", "rgba(255,206,110,0.8)"), size: 0.03, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false, color: "#ffd98a" }));
+  const sparks = new THREE.Points(sparkGeo, new THREE.PointsMaterial({ map: softDot("rgba(255,255,240,1)", "rgba(255,206,110,0.8)"), size: 0.02, transparent: true, opacity: 0.8, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false, color: "#ffe2a3" }));
   sparks.frustumCulled = false; plane.add(sparks);
   let emitting = 0, sparkAlive = 0;
   const fx = { get rays() { return rays.material.opacity; }, get sparkles() { return sparkAlive; } };
@@ -208,7 +217,7 @@ export async function createScene(canvas, { quality = "high" } = {}) {
       if (sparkLife[i] > 0) continue;
       n--; sparkLife[i] = 1.4 + Math.random() * 1.2;
       sparkPos[i * 3] = doorCentre.x + (Math.random() - 0.5) * doorW; sparkPos[i * 3 + 1] = doorCentre.y + (Math.random() - 0.5) * doorH; sparkPos[i * 3 + 2] = doorCentre.z;
-      const a = Math.random() * Math.PI * 2, sp = 0.08 + Math.random() * 0.22;
+      const a = Math.random() * Math.PI * 2, sp = 0.05 + Math.random() * 0.12;   // slow, drifting, not a firework
       sparkVel[i * 3] = Math.cos(a) * sp; sparkVel[i * 3 + 1] = Math.sin(a) * sp + 0.05; sparkVel[i * 3 + 2] = 0.15 + Math.random() * 0.35;
     }
   }
@@ -306,6 +315,8 @@ export async function createScene(canvas, { quality = "high" } = {}) {
   Object.defineProperty(api, "doorOpen", { get: () => doorOpen, enumerable: true });
   Object.defineProperty(api, "doorVisible", { get: () => plane.visible, enumerable: true });
   api.fx = fx;
+  api.fxVariant = look_fx;
+  Object.defineProperty(api, "pointer", { get: () => ({ x: pointer.x, y: pointer.y }), enumerable: true });
   Object.assign(api, {
     THREE, scene, camera, renderer, top, pages, look, hingeY,
     flipThrough(from, to, { durationMs = 4600 } = {}) {
@@ -378,8 +389,8 @@ export async function createScene(canvas, { quality = "high" } = {}) {
           const k = Math.min(1, (now - t0) / durationMs), e = ease.inOut(k);
           hinge.rotation.y = -THREE.MathUtils.degToRad(115) * e;
           warm.intensity = 2.2 * e;
-          rays.material.opacity = 0.7 * e; halo.material.opacity = 0.75 * e;
-          emitting = k < 1 ? 2.5 : 0.6;                                   // a burst as it opens, then a gentle stream
+          rays.material.opacity = STYLE.rays * e; halo.material.opacity = STYLE.halo * e;
+          emitting = k < 1 ? STYLE.burst : STYLE.stream;                  // a few as it opens, then a gentle stream
           if (k < 1) requestAnimationFrame(step); else resolve();
         };
         requestAnimationFrame(step);
@@ -396,7 +407,7 @@ export async function createScene(canvas, { quality = "high" } = {}) {
       return new Promise(resolve => {
         camOverride = now => {
           const k = Math.min(1, (now - t0) / durationMs), e = ease.inOut(k);
-          rays.material.opacity = 0.7 * (1 - e * 0.85); halo.material.opacity = 0.75 * (1 - e * 0.6);
+          rays.material.opacity = STYLE.rays * (1 - e * 0.85); halo.material.opacity = STYLE.halo * (1 - e * 0.6);
           camera.position.lerpVectors(fromPos, toPos, e);
           camera.lookAt(new THREE.Vector3().lerpVectors(fromLook, centre, Math.min(1, e * 1.4)));
           if (k >= 1 && !api._dived) { api._dived = true; requestAnimationFrame(() => resolve(api.door26ScreenRect())); }

@@ -3,7 +3,7 @@ import { pageLayout, monthGrid, memosFor, doorState } from "./calendar.js";
 
 export const INK = "#1c1a18";
 export const RED = "#a3202a";
-export const PAPER = "#f4efe4";
+export const PAPER = "#f8f6f1";
 // Google Fonts splits Korean faces into unicode-range slices: ask for exactly the text we draw.
 const DIGITS = "0123456789";
 const BOOKS = Object.values(MEMOS).flat().join("");
@@ -43,7 +43,7 @@ function paperGround(g, w, h, seed) {
     g.fillRect(x, y, 1 + rnd() * 2, 1 + rnd() * 2);
   }
   const vig = g.createRadialGradient(w / 2, h * 0.45, h * 0.2, w / 2, h * 0.5, h * 0.8);
-  vig.addColorStop(0, "rgba(0,0,0,0)"); vig.addColorStop(1, "rgba(90,70,40,0.10)");
+  vig.addColorStop(0, "rgba(0,0,0,0)"); vig.addColorStop(1, "rgba(90,70,40,0.05)");
   g.fillStyle = vig; g.fillRect(0, 0, w, h);
 }
 
@@ -64,7 +64,7 @@ const dateSize = c => Math.min(c.h * 0.3, c.w * 0.3);
 function goldFoil(g, c, unit) {
   const { x, y, w, h } = goldRect(c);
   const grad = g.createLinearGradient(x, y, x + w, y + h);
-  grad.addColorStop(0, "#e2c46e"); grad.addColorStop(0.3, "#c8a24a"); grad.addColorStop(0.62, "#b8903a"); grad.addColorStop(0.84, "#efd690"); grad.addColorStop(1, "#b48a34");
+  grad.addColorStop(0, "#f5e3a1"); grad.addColorStop(0.3, "#e8c873"); grad.addColorStop(0.62, "#dcb862"); grad.addColorStop(0.84, "#f8ebbc"); grad.addColorStop(1, "#d6b25c");
   g.fillStyle = grad; g.fillRect(x, y, w, h);
   g.strokeStyle = "rgba(110,80,20,0.45)"; g.lineWidth = unit * 0.012; g.strokeRect(x + 1, y + 1, w - 2, h - 2);
   g.fillStyle = "rgba(255,248,220,0.35)"; g.fillRect(x, y, w, h * 0.08);
@@ -130,7 +130,8 @@ export function drawMonthPage(canvas, month, opts = {}) {
     // every date centred in its cell, in the same place on every page
     const fsz = dateSize(c), cx = c.x + c.w / 2, cy = c.y + c.h * 0.42;
     g.font = `500 ${fsz}px ${DATE}`;
-    if (memoDays.has(c.day) && state === "printed") stamp(g, cx, cy, Math.max(g.measureText(String(c.day)).width, fsz * 0.72) * 0.78, rnd);
+    // one ring size for every class day, sized to a two-digit date
+    if (memoDays.has(c.day) && state === "printed") stamp(g, cx, cy, Math.max(g.measureText("19").width, fsz * 0.72) * 0.78, rnd);
     g.fillStyle = col === 0 ? RED : INK; g.textAlign = "center"; g.textBaseline = "middle";
     g.fillText(String(c.day), cx, cy);
     g.textAlign = "left";

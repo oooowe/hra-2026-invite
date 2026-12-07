@@ -74,12 +74,11 @@ test("a refused tilt permission does not stop the door", async () => {
   await page.close();
 });
 
-test("opening the door releases gold sparkles and light rays", async () => {
+test("opening the door lets out a soft glow and a few slow sparkles, not a firework", async () => {
   const page = await december({ width: 390, height: 844 });
-  const before = await page.evaluate(() => ({ ...window.__scene.fx }));
-  assert.equal(before.rays, 0);
+  assert.equal((await page.evaluate(() => ({ ...window.__scene.fx }))).sparkles, 0);
   const after = await page.evaluate(async () => { await window.__scene.openDoor26({ durationMs: 600 }); return { ...window.__scene.fx }; });
-  assert.ok(after.rays > 0.5, "rays " + after.rays);
-  assert.ok(after.sparkles > 20, "sparkles " + after.sparkles);
+  assert.ok(after.sparkles >= 5 && after.sparkles <= 60, "sparkles " + after.sparkles);
+  assert.equal(after.rays, 0, "default look has no light rays");
   await page.close();
 });

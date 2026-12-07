@@ -113,3 +113,36 @@ test("every date, including the gold 26, is centred in its cell", async () => {
   for (const o of off) { assert.equal(o.align, "center", JSON.stringify(o)); assert.ok(o.dx < 0.02, JSON.stringify(o)); }
   await page.close();
 });
+
+test("class-day rings on 5, 12 and 19 are all the same size", async () => {
+  const page = await browser.newPage({ viewport: { width: 600, height: 900 } });
+  await page.addInitScript(() => {
+    window.__rings = [];
+    const orig = CanvasRenderingContext2D.prototype.ellipse;
+    CanvasRenderingContext2D.prototype.ellipse = function (x, y, rx, ...r) { window.__rings.push(rx); return orig.call(this, x, y, rx, ...r); };
+  });
+  await page.goto(srv.url + "/v3/dev/paper.html?m=12&doors=1");
+  await page.waitForFunction(() => window.__paper && window.__paper.done, null, { timeout: 8000 });
+  const r = await page.evaluate(() => window.__rings);
+  assert.equal(r.length, 3);
+  assert.ok(Math.max(...r) - Math.min(...r) < 0.5, JSON.stringify(r));
+  await page.close();
+});
+
+test("the paper is a clean near-white", async () => {
+  const page = await open("?m=12&doors=1");
+  const [r, g, b] = await px(page, 27);
+  assert.ok(r > 238 && g > 236 && b > 228, `white paper expected, got ${r},${g},${b}`);
+  await page.close();
+});
+
+test("the gold 26 is a bright, warm gold", async () => {
+  const page = await open("?m=12&doors=1");
+  const lum = await page.evaluate(() => {
+    const c = window.__paper.layout.cells.find(x => x.day === 26), g = document.getElementById("c").getContext("2d");
+    const d = g.getImageData(Math.round(c.x + c.w * 0.2), Math.round(c.y + c.h * 0.7), 6, 6).data;
+    let s = 0; for (let i = 0; i < d.length; i += 4) s += (d[i] + d[i + 1] + d[i + 2]) / 3; return s / (d.length / 4);
+  });
+  assert.ok(lum > 165, "gold luminance " + lum.toFixed(0));
+  await page.close();
+});
