@@ -140,16 +140,20 @@ export function drawMonthPage(canvas, month, opts = {}) {
   // memo: one line per class Saturday (months without classes keep a clean foot)
   const memos = memosFor(month);
   if (!memos.length) return L;
-  g.textBaseline = "top"; g.textAlign = "left";
+  // one shared baseline per row: day (right-aligned column) · weekday · titles
   const lh = Math.min(L.memo.h / Math.max(memos.length, 4), unit * 44);
-  g.fillStyle = INK; g.font = `700 ${unit * 18}px ${KO_SANS}`;
-  g.fillText("이달의 책", L.memo.x, L.memo.y - unit * 4);
+  const size = lh * 0.5, dayCol = L.memo.x + unit * 30, wdX = dayCol + unit * 14, titleX = wdX + unit * 34;
+  g.textBaseline = "alphabetic"; g.textAlign = "left";
+  g.fillStyle = "#6b655d"; g.font = `700 ${unit * 16}px ${KO_SANS}`;
+  g.fillText("이달의 책", L.memo.x, L.memo.y + unit * 18);
   memos.forEach((m, i) => {
-    const y = L.memo.y + unit * 26 + i * lh;
-    g.fillStyle = m.books[0] === "송년회 기획" ? RED : INK;
-    g.font = `500 ${lh * 0.56}px ${DATE}`; g.fillText(String(m.day), L.memo.x, y);
-    g.font = `400 ${lh * 0.5}px ${KO_SANS}`; g.fillText(m.weekday, L.memo.x + unit * 46, y + lh * 0.08);
-    g.font = `800 ${lh * 0.56}px ${KO_SERIF}`; g.fillText(m.books.join(" · "), L.memo.x + unit * 86, y + lh * 0.04);
+    const y = L.memo.y + unit * 32 + i * lh + size;
+    const ink = m.books[0] === "송년회 기획" ? RED : INK;
+    g.fillStyle = ink; g.textAlign = "right";
+    g.font = `500 ${size * 1.05}px ${DATE}`; g.fillText(String(m.day), dayCol, y);
+    g.textAlign = "left"; g.fillStyle = "#8a837a";
+    g.font = `400 ${size * 0.82}px ${KO_SANS}`; g.fillText(m.weekday, wdX, y);
+    g.fillStyle = ink; g.font = `800 ${size}px ${KO_SERIF}`; g.fillText(m.books.join(" · "), titleX, y);
   });
   return L;
 }

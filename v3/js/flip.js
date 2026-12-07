@@ -16,7 +16,7 @@ const RIPPLE = 0.045;              // a faint wave running through the paper
 const clamp01 = x => Math.min(1, Math.max(0, x));
 const smooth = x => { x = clamp01(x); return x * x * (3 - 2 * x); };
 const inOutSine = u => (1 - Math.cos(Math.PI * u)) / 2;
-const outBack = (u, s = 1.2) => 1 + (s + 1) * Math.pow(u - 1, 3) + s * Math.pow(u - 1, 2);
+const SWAY = 0.14;
 
 /**
  * Direction of the sheet at flip progress k∈[0,1], arc position s∈[0,1] (binding → free edge)
@@ -26,7 +26,7 @@ export function sheetAngle(k, s, x = 0, { last = false, speed = 0 } = {}) {
   k = clamp01(k);
   const R = ROLL_RADIUS * (1 - DRAG * clamp01(speed));
   const travel = 1 + TURN * R;
-  const e = last ? outBack(k) : inOutSine(k);
+  const e = inOutSine(k) + (last ? SWAY * Math.pow(Math.sin(Math.PI * clamp01((k - 0.55) / 0.45)), 2) : 0); // last page: eases in like the rest, then a small sway as it lands
   const wave = Math.sin(Math.PI * k);
   const c = 1 - travel * e - PEEL * smooth(k / 0.15) * (1 - e) - CORNER * x * wave;
   const cap = TURN + Math.max(0, e - 1) * 1.5;               // the last page may swing a little past
