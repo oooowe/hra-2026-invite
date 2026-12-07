@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>HRA 2026 송년회 · 최종 안내서</title>
+<meta name="description" content="HRA 2026 송년회 최종 안내서 — 12월 26일 (토) 18:30, 더 블랭크 제주">
+<meta property="og:title" content="HRA 2026 송년회 · 최종 안내서">
+<meta property="og:description" content="그날 밤의 모든 안내를 이곳에 담았습니다.">
+<meta property="og:image" content="../og.jpg">
+<meta name="theme-color" content="#d3ccc1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,500;6..96,800&family=Nanum+Myeongjo:wght@400;800&family=Noto+Sans+KR:wght@400;700&display=swap">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }</script>
+</head>
+<body>
+
+<!-- 3D studio -->
+<div class="stage" id="stage" aria-hidden="true">
+  <canvas id="scene"></canvas>
+  <canvas id="still" hidden></canvas>
+  <div class="loading" id="loading"><span class="loading__bar" id="loadingBar"></span></div>
+  <p class="hint" id="hint" hidden>26을 눌러 주세요</p>
+  <p class="skiphint" id="skiphint" hidden>화면을 누르면 12월로 넘어가요</p>
+</div>
+
+<!-- the final guide, revealed through door 26 -->
+<main class="guide" id="guide" hidden>
+  <section class="spread spread--cover" data-folio="01">
+    <header class="run"><span>HRA-Warts 최종 안내서</span><span data-who>HRA</span></header>
+    <div class="roof"><b>HRA 2026</b><span>송년회에 참석해주셔서 감사합니다</span></div>
+    <p class="giant" data-rise aria-hidden="true">26</p>
+    <h1 class="title" data-ink>HRA-Warts 최종 안내서</h1>
+    <p class="deck">그날 밤의 모든 안내를 이곳에 담았습니다.</p>
+    <hr class="rule" data-rule>
+    <div class="letter">
+      <p>마법 같은 연말의 밤, 기꺼이 초대에 응해주신 교수님과 선배님께 깊은 감사를 전합니다.</p>
+      <p>여러분의 응답으로 HRA-Warts의 문이 활짝 열렸습니다. 잊지 못할 연말의 추억을 함께할 그날의 최종 안내서를 확인해 주세요.</p>
+    </div>
+    <footer class="folio">01</footer>
+  </section>
+
+  <section class="spread" data-folio="02">
+    <header class="run"><span>일시와 장소</span><span>02</span></header>
+    <p class="kicker">일시</p>
+    <h2 class="h2" data-ink>12월 26일 (토)</h2>
+    <p class="time" data-rise><b>18:30</b> – 21:00</p>
+    <hr class="rule" data-rule>
+    <p class="kicker">장소</p>
+    <h2 class="h2" data-ink>더 블랭크 제주</h2>
+    <p class="addr">제주시 도남서길 22, 1층</p>
+    <div class="btns">
+      <a class="btn" data-map href="https://map.naver.com/p/search/%EB%8D%94%20%EB%B8%94%EB%9E%AD%ED%81%AC%20%EC%A0%9C%EC%A3%BC" target="_blank" rel="noopener">네이버지도</a>
+      <a class="btn" data-map href="https://map.kakao.com/link/search/%EB%8D%94%20%EB%B8%94%EB%9E%AD%ED%81%AC%20%EC%A0%9C%EC%A3%BC" target="_blank" rel="noopener">카카오맵</a>
+    </div>
+    <footer class="folio">02</footer>
+  </section>
+
+  <section class="spread" data-folio="03">
+    <header class="run"><span>드레스코드</span><span>03</span></header>
+    <p class="kicker">드레스코드</p>
+    <h2 class="poster" data-ink>단정한 옷차림</h2>
+    <footer class="folio">03</footer>
+  </section>
+
+  <section class="spread" data-folio="04">
+    <header class="run"><span>타임테이블</span><span>04</span></header>
+    <p class="kicker">타임테이블</p>
+    <h2 class="h2" data-ink>그날 밤의 순서</h2>
+    <div id="timetable"></div>
+    <footer class="folio">04</footer>
+  </section>
+
+  <section class="spread" data-folio="05">
+    <header class="run"><span>후원 계좌</span><span>05</span></header>
+    <p class="kicker">후원 계좌</p>
+    <p class="bank" id="acctBank">NH농협</p>
+    <p class="acct" data-rise><span id="acctNum" translate="no">3522126817493</span></p>
+    <p class="holder" id="acctHolder">예금주 이은지</p>
+    <div class="btns"><button class="btn" id="copyBtn" type="button">복사</button></div>
+    <footer class="folio">05</footer>
+  </section>
+
+  <section class="spread spread--end" data-folio="06">
+    <header class="run"><span>끝면</span><span>06</span></header>
+    <p class="see" data-ink>2026.12.26_18:30에 뵙겠습니다.</p>
+    <p class="sign" data-who>HRA</p>
+    <div class="btns"><button class="btn btn--ink" id="replay" type="button">처음부터 다시 보기</button></div>
+  </section>
+</main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="../config.js"></script>
+<script type="module">
+// Task 5 boot: guide only. Replaced by main.js in Task 6.
+import { getCohort } from "./js/calendar.js";
+import { initGuide } from "./js/guide.js";
+const cfg = window.HRA_CONFIG || {};
+const g = initGuide(document.getElementById("guide"), cfg, getCohort(location.search, location.hash, cfg.cohorts));
+if (new URLSearchParams(location.search).get("skip") === "guide") { document.getElementById("stage").hidden = true; g.show(); }
+</script>
+</body>
+</html>
