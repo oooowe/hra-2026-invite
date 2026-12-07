@@ -128,18 +128,6 @@ test("keyboard and screen-reader users can open the guide without the door", asy
   await page.close();
 });
 
-test("the first tap asks for tilt permission on iOS-style browsers", async () => {
-  const { page } = await open({ init: () => {
-    window.__asked = 0;
-    window.DeviceOrientationEvent = window.DeviceOrientationEvent || function () {};
-    window.DeviceOrientationEvent.requestPermission = () => { window.__asked++; return Promise.resolve("granted"); };
-  } });
-  await waitPhase(page, "flipping", 15000);
-  await page.mouse.click(60, 120);
-  await page.waitForFunction(() => window.__asked > 0, null, { timeout: 2000 });
-  await page.close();
-});
-
 test("on an iPhone-class screen the 3D scene renders at full sharpness", async () => {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 3 });
   await page.goto(srv.url + "/v3/");
@@ -172,7 +160,9 @@ test("the cover's entrance starts only once the guide is fully open (iPhone)", a
     })).observe(document, { attributes: true, subtree: true, attributeFilter: ["class"] });
   });
   await page.goto(srv.url + "/v3/");
-  await waitPhase(page, "flipping", 20000);
+  await waitPhase(page, "ready", 20000);                 // iPhone: the tap-to-open screen first
+  await page.tap("#start");
+  await waitPhase(page, "flipping", 3000);
   await page.mouse.click(60, 120);
   await waitPhase(page, "december", 2000);
   await tapDoor(page);
@@ -181,3 +171,43 @@ test("the cover's entrance starts only once the guide is fully open (iPhone)", a
   assert.ok(t.giant >= t.open - 5, `26 started ${Math.round(t.open - t.giant)}ms before the guide was fully open`);
   await page.close();
 });
+
+test("on iPhone a tap-to-open screen asks for tilt before the riffle", async () => {
+  const page = await browser.newPage({ ...devices["iPhone 13"] });
+  await page.addInitScript(() => {
+    window.__asked = 0;
+    window.DeviceOrientationEvent = window.DeviceOrientationEvent || function () {};
+    window.DeviceOrientationEvent.requestPermission = () => { window.__asked++; return Promise.resolve("granted"); };
+  });
+  await page.goto(srv.url + "/v3/");
+  await waitPhase(page, "ready", 20000);
+  assert.equal(await page.evaluate(() => window.__v3.phase), "ready");
+  await page.tap("#start");
+  await waitPhase(page, "flipping", 3000);
+  assert.equal(await page.evaluate(() => window.__asked), 1);
+  await page.close();
+});
+
+test("dragging a finger leans the calendar like a mouse does", async () => {
+  const { page } = await open();
+  await waitPhase(page, "flipping", 15000);
+  await page.mouse.move(195, 420); await page.mouse.move(360, 200, { steps: 4 });
+  await page.waitForTimeout(400);
+  const p = await page.evaluate(() => window.__scene.pointer);
+  assert.ok(p.x > 0.3 && p.y < -0.2, JSON.stringify(p));
+  await page.close();
+});
+
+for (const fx of ["a", "b", "c"]) {
+  test(`door transition variant ${fx} reaches the guide`, async () => {
+    const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    await page.goto(srv.url + "/v3/?fx=" + fx);
+    await waitPhase(page, "flipping", 20000);
+    await page.mouse.click(60, 120);
+    await waitPhase(page, "december", 2000);
+    await tapDoor(page);
+    await waitPhase(page, "guide", 5000);
+    assert.equal(await page.evaluate(() => window.__scene.fxVariant), fx);
+    await page.close();
+  });
+}
