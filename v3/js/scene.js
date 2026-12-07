@@ -1,12 +1,13 @@
 import * as THREE from "three";
 import { drawMonthPage, PAPER } from "./paper.js";
+import { flipSchedule } from "./schedule.js";
 
 const PAGE_W = 1, PAGE_H = 1.4;          // calendar page in world units
 const TILT = THREE.MathUtils.degToRad(17); // tent half-angle: front board leans back by this
 const SEG_X = 12, SEG_Y = 36;
 const MONTH_ORDER = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
 const GAP = 0.0028;                          // spacing between stacked pages
-const FAST = m => m < 9;                     // months with no classes race past
+const FAST = m => m < 9;                     // months with no classes: lighter textures
 
 const ease = {
   inOut: t => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2,
@@ -228,28 +229,22 @@ export async function createScene(canvas, { quality = "high" } = {}) {
   Object.defineProperty(api, "doorVisible", { get: () => plane.visible, enumerable: true });
   Object.assign(api, {
     THREE, scene, camera, renderer, top, pages, look, hingeY,
-    flipThrough(from, to, { durationMs = 6000 } = {}) {
+    flipThrough(from, to, { durationMs = 4600 } = {}) {
       const list = pages.filter(p => p.month >= from && p.month < to);
-      // Jan–Aug race past (and speed up), Sep–Nov slow down enough to read the books
-      const weights = list.map(p => FAST(p.month) ? 0.2 - (p.month - 1) * 0.008 : 1.25 - (p.month - 9) * 0.18);
-      const total = weights.reduce((a, b) => a + b, 0);
+      const plan = flipSchedule(list.length, durationMs);
       const t0 = performance.now();
       return new Promise(resolve => {
         flipping = now => {
-          const T = (now - t0) / durationMs;
-          let acc = 0;
+          const t = now - t0;
           list.forEach((p, i) => {
-            const a = acc / total, b = (acc + weights[i]) / total; acc += weights[i];
-            const hold = a + (b - a) * (FAST(p.month) ? 0.05 : 0.45);     // read the page, then lift it
-            const k = Math.min(1, Math.max(0, (T - hold) / (b - hold)));
+            const k = Math.min(1, Math.max(0, (t - plan[i].start) / plan[i].dur));
             const last = i === list.length - 1;
             const e = last ? ease.outBack(k, 1.1) : ease.inOut(k);
-            const phi = TILT + (restBack - TILT) * e;
-            setPage(p, phi, 0.95 * Math.sin(Math.PI * Math.min(1, k)));
+            setPage(p, TILT + (restBack - TILT) * e, 0.95 * Math.sin(Math.PI * k));
             if (k >= 1) month = Math.max(month, p.month + 1);
             p.holder.position.z = k > 0.5 ? -GAP * (i + 1) : GAP * (MONTH_ORDER.length - MONTH_ORDER.indexOf(p.month));
           });
-          if (T >= 1) { flipping = null; month = to; resolve(); }
+          if (t >= durationMs) { flipping = null; month = to; resolve(); }
         };
       });
     },
