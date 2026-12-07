@@ -89,3 +89,41 @@ test("without WebGL the still page is used too", async () => {
   await page.close();
 });
 
+
+test("a hanging three.js CDN falls back to the still page", async () => {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  await page.route("**/cdn.jsdelivr.net/**", () => { /* never answer */ });
+  await page.goto(srv.url + "/v3/");
+  await page.waitForFunction(() => window.__v3 && window.__v3.phase === "still", null, { timeout: 10000 });
+  await page.close();
+});
+
+test("after the CDN fallback, replay returns to the still page", async () => {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  await page.route("**/cdn.jsdelivr.net/**", r => r.abort());
+  await page.goto(srv.url + "/v3/");
+  await waitPhase(page, "still", 10000);
+  await page.mouse.click(195, 420);
+  await waitPhase(page, "guide", 3000);
+  await page.click("#replay");
+  await waitPhase(page, "still", 3000);
+  await page.close();
+});
+
+test("the share preview image is an absolute URL", async () => {
+  const page = await browser.newPage();
+  await page.goto(srv.url + "/v3/?skip=guide");
+  const og = await page.getAttribute('meta[property="og:image"]', "content");
+  assert.equal(og, "https://oooowe.github.io/hra-2026-invite/og.jpg");
+  await page.close();
+});
+
+test("keyboard and screen-reader users can open the guide without the door", async () => {
+  const { page } = await open();
+  await waitPhase(page, "flipping", 15000);
+  const btn = page.getByRole("button", { name: "안내서 열기" });
+  await btn.focus();
+  await page.keyboard.press("Enter");
+  await waitPhase(page, "guide", 4000);
+  await page.close();
+});

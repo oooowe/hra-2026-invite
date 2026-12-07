@@ -47,3 +47,18 @@ test("blocked fonts fall back within the timeout and still draw", async () => {
   assert.ok(ratio > 0.01);
   await page.close();
 });
+
+test("every Korean string drawn on the pages has its real font loaded", async () => {
+  const page = await open("?m=12&doors=1");
+  const missing = await page.evaluate(async () => {
+    const { MONTHS, MEMOS } = await import("/v3/js/data.js");
+    const need = [];
+    for (const m of MONTHS) need.push(['800 44px "Nanum Myeongjo"', m.line]);
+    for (const books of Object.values(MEMOS)) for (const b of books) need.push(['800 30px "Nanum Myeongjo"', b]);
+    need.push(['700 20px "Noto Sans KR"', "일월화수목금토 이달의 책"]);
+    need.push(['400 20px "Noto Sans KR"', "토"]);
+    return need.filter(([f, t]) => !document.fonts.check(f, t)).map(([, t]) => t);
+  });
+  assert.deepEqual(missing, []);
+  await page.close();
+});

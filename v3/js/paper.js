@@ -1,10 +1,19 @@
-import { MONTHS } from "./data.js";
+import { MONTHS, MEMOS } from "./data.js";
 import { pageLayout, monthGrid, memosFor, doorState } from "./calendar.js";
 
 export const INK = "#1c1a18";
 export const RED = "#a3202a";
 export const PAPER = "#f4efe4";
-const FACES = ['800 64px "Bodoni Moda"', '500 64px "Bodoni Moda"', '800 40px "Nanum Myeongjo"', '400 30px "Noto Sans KR"', '700 30px "Noto Sans KR"'];
+// Google Fonts splits Korean faces into unicode-range slices: ask for exactly the text we draw.
+const DIGITS = "0123456789";
+const BOOKS = Object.values(MEMOS).flat().join("");
+const FACES = [
+  ['800 64px "Bodoni Moda"', DIGITS],
+  ['500 64px "Bodoni Moda"', DIGITS],
+  ['800 40px "Nanum Myeongjo"', MONTHS.map(m => m.line).join("") + BOOKS],
+  ['700 30px "Noto Sans KR"', "일월화수목금토 이달의 책 SEPTEMBEROCTOBERNOVEMBERDECEMBER " + DIGITS],
+  ['400 30px "Noto Sans KR"', "일월화수목금토"],
+];
 const NUM = '"Bodoni Moda", "Times New Roman", serif';
 const KO_SERIF = '"Nanum Myeongjo", "Noto Serif KR", serif';
 const KO_SANS = '"Noto Sans KR", system-ui, sans-serif';
@@ -13,7 +22,7 @@ const EN_MONTH = { 9: "SEPTEMBER", 10: "OCTOBER", 11: "NOVEMBER", 12: "DECEMBER"
 /** Load the three faces; resolves false if they are not all in within timeoutMs. */
 export async function ensureFonts(timeoutMs = 3000) {
   if (!document.fonts || !document.fonts.load) return false;
-  const all = Promise.all(FACES.map(f => document.fonts.load(f, "가나다 0123"))).then(
+  const all = Promise.all(FACES.map(([f, text]) => document.fonts.load(f, text))).then(
     list => list.every(faces => faces.length > 0), () => false);
   const timer = new Promise(r => setTimeout(() => r(false), timeoutMs));
   return Promise.race([all, timer]);

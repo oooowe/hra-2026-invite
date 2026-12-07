@@ -2,11 +2,13 @@
 import { getCohort } from "./calendar.js";
 import { ensureFonts, drawMonthPage } from "./paper.js";
 import { initGuide } from "./guide.js";
+import { shouldDegrade } from "./perf.js";
 
 const $ = id => document.getElementById(id);
 const cfg = window.HRA_CONFIG || {};
 const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-const FLIP_MS = 7600, HINT_MS = 6000;
+const FLIP_MS = 7600, HINT_MS = 6000, SCENE_TIMEOUT_MS = 5000;
+const withTimeout = (promise, ms) => Promise.race([promise, new Promise((_, no) => setTimeout(() => no(new Error("timed out")), ms))]);
 
 const state = { phase: null };
 window.__v3 = state;
@@ -57,6 +59,8 @@ let stillTapBound = false;
 function bindStillTap() {
   if (stillTapBound) return; stillTapBound = true;
   stage.addEventListener("click", () => { if (state.phase === "still") enterGuide(null); });
+  $("openGuide").addEventListener("click", e => { e.stopPropagation(); if (state.phase === "still") enterGuide(null); });
+  $("replay").addEventListener("click", () => { if (state.phase === "guide") { $("hint").hidden = true; runStill(); } });
 }
 
 /* ── 3D path ── */
@@ -66,18 +70,20 @@ async function run3D() {
   progress(0.15);
   await ensureFonts(3000);
   progress(0.5);
-  const { createScene, requestTiltOnce } = await import("./scene.js");
-  const scene = await createScene($("scene"), { quality: pickQuality() });
+  // a CDN that hangs must not leave the bar stuck: fall back to the still page
+  const { createScene, requestTiltOnce } = await withTimeout(import("./scene.js"), SCENE_TIMEOUT_MS);
+  const scene = await withTimeout(createScene($("scene"), { quality: pickQuality() }), SCENE_TIMEOUT_MS);
   window.__scene = scene;
   progress(1);
   setTimeout(() => $("loading").classList.add("is-done"), 300);
 
   // slow device: lower quality once, after the first 30 frames
-  let frames = 0, t0 = 0, degraded = false;
-  scene.onFrame = now => {
-    if (degraded) return;
-    if (frames === 0) t0 = now;
-    if (++frames === 31) { degraded = true; if ((now - t0) / 30 > 24) scene.degrade(); }
+  const times = []; let decided = false;
+  scene.onFrame = (now, dt) => {
+    if (decided) return;
+    times.push(dt * 1000);
+    const verdict = shouldDegrade(times);
+    if (verdict !== null) { decided = true; if (verdict) scene.degrade(); }
   };
 
   addEventListener("resize", () => scene.resize());
@@ -94,6 +100,7 @@ async function run3D() {
     const skipHintT = setTimeout(() => { if (state.phase === "flipping") $("skiphint").hidden = false; }, 1600);
     await Promise.race([scene.flipThrough(9, 12, { durationMs: FLIP_MS }), skipped]);
     clearTimeout(skipHintT); skip = null;
+    if (state.phase !== "flipping") return;            // left early (e.g. "안내서 열기")
     if (scene.month !== 12) scene.skipToDecember();
     $("skiphint").hidden = true;
     setPhase("december");
@@ -114,6 +121,15 @@ async function run3D() {
     opening = false;
   });
 
+  $("openGuide").addEventListener("click", e => {
+    e.stopPropagation();
+    if (state.phase === "guide" || opening) return;
+    clearTimeout(hintTimer); $("hint").hidden = true; $("skiphint").hidden = true;
+    if (skip) skip();
+    scene.setRunning(false);
+    enterGuide(null);
+  });
+
   $("replay").addEventListener("click", () => {
     scene.resetDoors(); scene.resetPages(); scene.setRunning(true);
     enterStage(); window.scrollTo(0, 0);
@@ -127,6 +143,5 @@ async function run3D() {
 if (new URLSearchParams(location.search).get("skip") === "guide") { stage.hidden = true; guide.show(); setPhase("guide"); }
 else if (reduce || !hasWebGL()) {
   bindStillTap(); runStill();
-  $("replay").addEventListener("click", () => { $("hint").hidden = true; runStill(); });
 }
 else run3D().catch(err => { console.error(err); bindStillTap(); runStill(); });

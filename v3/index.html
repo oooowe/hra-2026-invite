@@ -7,7 +7,7 @@
 <meta name="description" content="HRA 2026 송년회 최종 안내서 — 12월 26일 (토) 18:30, 더 블랭크 제주">
 <meta property="og:title" content="HRA 2026 송년회 · 최종 안내서">
 <meta property="og:description" content="그날 밤의 모든 안내를 이곳에 담았습니다.">
-<meta property="og:image" content="../og.jpg">
+<meta property="og:image" content="https://oooowe.github.io/hra-2026-invite/og.jpg">
 <meta name="theme-color" content="#d3ccc1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -18,9 +18,10 @@
 <body>
 
 <!-- 3D studio -->
-<div class="stage" id="stage" aria-hidden="true">
-  <canvas id="scene"></canvas>
-  <canvas id="still" hidden></canvas>
+<div class="stage" id="stage">
+  <canvas id="scene" aria-hidden="true"></canvas>
+  <canvas id="still" aria-hidden="true" hidden></canvas>
+  <button class="sr-open" id="openGuide" type="button">안내서 열기</button>
   <div class="loading" id="loading"><span class="loading__bar" id="loadingBar"></span></div>
   <p class="hint" id="hint" hidden>26을 눌러 주세요</p>
   <p class="skiphint" id="skiphint" hidden>화면을 누르면 12월로 넘어가요</p>

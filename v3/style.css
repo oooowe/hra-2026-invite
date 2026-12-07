@@ -23,6 +23,9 @@ body.in-stage{overflow:hidden;height:100%;touch-action:none}
 .skiphint{font-size:12px;color:var(--ink2)}
 @keyframes hint-in{from{opacity:0;transform:translateY(6px)}}
 
+.sr-open{position:absolute;left:50%;top:calc(16px + env(safe-area-inset-top,0px));translate:-50% 0;z-index:5;padding:12px 18px;border:1px solid var(--ink);background:var(--paper);color:var(--ink);font:700 14px/1 var(--sans);clip-path:inset(50%);opacity:0}
+.sr-open:focus-visible{clip-path:none;opacity:1;outline:2px solid var(--red);outline-offset:2px}
+
 /* ── guide ── */
 .guide{position:relative;z-index:1;background:var(--paper)}
 .guide.is-opening{position:fixed;inset:0;z-index:3;overflow:hidden}

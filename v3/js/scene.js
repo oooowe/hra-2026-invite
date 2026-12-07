@@ -155,6 +155,18 @@ export async function createScene(canvas, { quality = "high" } = {}) {
   const warm = new THREE.PointLight("#ffd28a", 0, 1.2, 2); warm.position.set(tx(dx0) + doorW / 2, ty(dy0 + dh / 2), 0.08); plane.add(warm);
   let doorOpen = false, camOverride = null;
 
+  // fonts that arrive late (slow network, past ensureFonts' cap): redraw the pages once more
+  function redrawPages() {
+    for (const p of pages) { p.layout = drawMonthPage(p.canvas, p.month, { doors: p.month === 12 }); p.tex.needsUpdate = true; }
+    faceCanvas.getContext("2d").drawImage(dec.canvas, dx0, dy0, dw, dh, 0, 0, faceCanvas.width, faceCanvas.height);
+    faceTex.needsUpdate = true;
+  }
+  if (document.fonts && document.fonts.addEventListener) {
+    const onFonts = () => redrawPages();
+    document.fonts.addEventListener("loadingdone", onFonts);
+    setTimeout(() => document.fonts.removeEventListener("loadingdone", onFonts), 15000);
+  }
+
   // snow
   const flakes = low ? 120 : 300;
   const snowGeo = new THREE.BufferGeometry(), sp = new Float32Array(flakes * 3), sv = new Float32Array(flakes);
