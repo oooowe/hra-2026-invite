@@ -57,6 +57,14 @@ function pageGeometry() {
   return g;
 }
 
+/** Ask for device tilt once, from inside a tap. Never throws. */
+export async function requestTiltOnce() {
+  const D = window.DeviceOrientationEvent;
+  if (!D) return "unsupported";
+  if (typeof D.requestPermission !== "function") return "granted";
+  try { return (await D.requestPermission()) === "granted" ? "granted" : "denied"; } catch { return "denied"; }
+}
+
 export async function createScene(canvas, { quality = "high" } = {}) {
   const low = quality === "low";
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: !low, powerPreference: "high-performance" });
@@ -122,6 +130,31 @@ export async function createScene(canvas, { quality = "high" } = {}) {
     return p;
   });
 
+  // door 26: a gold leaf hinged on its left edge, a warm recess behind it
+  const dec = pages[pages.length - 1];
+  const cell = dec.layout.cells.find(c => c.day === 26);
+  const tx = v => (v / 1000 - 0.5) * PAGE_W, ty = v => -(v / 1400) * PAGE_H;
+  const dx0 = cell.x + cell.w * 0.09, dy0 = cell.y + cell.h * 0.1, dw = cell.w * 0.82, dh = cell.h * 0.82;
+  const doorW = dw / 1000 * PAGE_W, doorH = dh / 1400 * PAGE_H;
+  const plane = new THREE.Group(); plane.rotation.x = -TILT; dec.holder.add(plane);
+  const faceCanvas = document.createElement("canvas"); faceCanvas.width = 256; faceCanvas.height = Math.round(256 * dh / dw);
+  faceCanvas.getContext("2d").drawImage(dec.canvas, dx0, dy0, dw, dh, 0, 0, faceCanvas.width, faceCanvas.height);
+  const faceTex = new THREE.CanvasTexture(faceCanvas); faceTex.colorSpace = THREE.SRGBColorSpace;
+  const gold = new THREE.MeshStandardMaterial({ map: faceTex, metalness: 0.75, roughness: 0.32, color: "#ffffff" });
+  const edge = new THREE.MeshStandardMaterial({ color: "#b48a34", metalness: 0.8, roughness: 0.35 });
+  const doorMesh = new THREE.Mesh(new THREE.BoxGeometry(doorW, doorH, 0.004), [edge, edge, edge, edge, gold, edge]);
+  doorMesh.position.set(doorW / 2, 0, 0); doorMesh.castShadow = !low;
+  const hinge = new THREE.Group(); hinge.position.set(tx(dx0), ty(dy0 + dh / 2), 0.003); hinge.add(doorMesh); plane.add(hinge);
+  const glowC = document.createElement("canvas"); glowC.width = glowC.height = 128;
+  const gg = glowC.getContext("2d"), gr = gg.createRadialGradient(64, 70, 4, 64, 64, 90);
+  gr.addColorStop(0, "#fffaf0"); gr.addColorStop(0.5, "#ffe3a8"); gr.addColorStop(1, "#d79a3c");
+  gg.fillStyle = gr; gg.fillRect(0, 0, 128, 128);
+  const glowTex = new THREE.CanvasTexture(glowC); glowTex.colorSpace = THREE.SRGBColorSpace;
+  const glow = new THREE.Mesh(new THREE.PlaneGeometry(doorW, doorH), new THREE.MeshBasicMaterial({ map: glowTex, toneMapped: false }));
+  glow.position.set(tx(dx0) + doorW / 2, ty(dy0 + dh / 2), 0.0015); plane.add(glow);
+  const warm = new THREE.PointLight("#ffd28a", 0, 1.2, 2); warm.position.set(tx(dx0) + doorW / 2, ty(dy0 + dh / 2), 0.08); plane.add(warm);
+  let doorOpen = false, camOverride = null;
+
   // snow
   const flakes = low ? 120 : 300;
   const snowGeo = new THREE.BufferGeometry(), sp = new Float32Array(flakes * 3), sv = new Float32Array(flakes);
@@ -153,6 +186,7 @@ export async function createScene(canvas, { quality = "high" } = {}) {
     const yaw = pointer.sx * 0.05, pitch = 0.17 + pointer.sy * 0.04;
     camera.position.set(Math.sin(yaw) * dist, look.y + Math.sin(pitch) * dist, Math.cos(yaw) * Math.cos(pitch) * dist);
     camera.lookAt(look);
+    if (camOverride) camOverride(now);
     for (let i = 0; i < flakes; i++) {
       sp[i * 3 + 1] -= sv[i] * dt; sp[i * 3] += Math.sin(now / 1000 + i) * 0.02 * dt;
       if (sp[i * 3 + 1] < 0) sp[i * 3 + 1] = 4;
@@ -169,6 +203,7 @@ export async function createScene(canvas, { quality = "high" } = {}) {
 
   Object.defineProperty(api, "month", { get: () => month, enumerable: true });
   Object.defineProperty(api, "distance", { get: () => dist, enumerable: true });
+  Object.defineProperty(api, "doorOpen", { get: () => doorOpen, enumerable: true });
   Object.assign(api, {
     THREE, scene, camera, renderer, top, pages, look, hingeY,
     flipThrough(from, to, { durationMs = 6000 } = {}) {
@@ -205,6 +240,57 @@ export async function createScene(canvas, { quality = "high" } = {}) {
       pages.forEach((p, i) => { setPage(p, TILT, 0); p.holder.position.z = 0.004 * (MONTH_ORDER.length - i); });
       month = 9;
     },
+    door26ScreenRect() {
+      scene.updateMatrixWorld(); camera.updateMatrixWorld();
+      const w = canvas.clientWidth || innerWidth, h = canvas.clientHeight || innerHeight;
+      const r = canvas.getBoundingClientRect();
+      let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+      for (const [cx, cy] of [[0, -0.5], [1, -0.5], [0, 0.5], [1, 0.5]]) {
+        const v = new THREE.Vector3(cx * doorW, cy * doorH, 0); hinge.localToWorld(v); v.project(camera);
+        const sx = r.left + (v.x + 1) / 2 * w, sy = r.top + (1 - v.y) / 2 * h;
+        x0 = Math.min(x0, sx); y0 = Math.min(y0, sy); x1 = Math.max(x1, sx); y1 = Math.max(y1, sy);
+      }
+      return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
+    },
+    hitDoor26(clientX, clientY) {
+      const r = canvas.getBoundingClientRect();
+      const ndc = new THREE.Vector2((clientX - r.left) / r.width * 2 - 1, -((clientY - r.top) / r.height) * 2 + 1);
+      const ray = new THREE.Raycaster(); ray.setFromCamera(ndc, camera);
+      if (ray.intersectObjects([doorMesh, glow], false).length) return true;
+      const q = api.door26ScreenRect(), pad = 10;                 // forgiving margin for small fingers
+      return clientX >= q.x - pad && clientX <= q.x + q.w + pad && clientY >= q.y - pad && clientY <= q.y + q.h + pad;
+    },
+    openDoor26({ durationMs = 1200 } = {}) {
+      doorOpen = true;
+      const t0 = performance.now();
+      return new Promise(resolve => {
+        const step = now => {
+          const k = Math.min(1, (now - t0) / durationMs), e = ease.inOut(k);
+          hinge.rotation.y = -THREE.MathUtils.degToRad(115) * e;
+          warm.intensity = 2.2 * e;
+          if (k < 1) requestAnimationFrame(step); else resolve();
+        };
+        requestAnimationFrame(step);
+      });
+    },
+    diveIn({ durationMs = 1300 } = {}) {
+      const centre = new THREE.Vector3(); glow.getWorldPosition(centre);
+      const normal = new THREE.Vector3(0, 0, 1).applyQuaternion(glow.getWorldQuaternion(new THREE.Quaternion()));
+      const vt = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+      const endDist = Math.min(doorW / (2 * vt * camera.aspect), doorH / (2 * vt)) * 0.96;
+      const fromPos = camera.position.clone(), fromLook = look.clone();
+      const toPos = centre.clone().addScaledVector(normal, endDist);
+      const t0 = performance.now();
+      return new Promise(resolve => {
+        camOverride = now => {
+          const k = Math.min(1, (now - t0) / durationMs), e = ease.inOut(k);
+          camera.position.lerpVectors(fromPos, toPos, e);
+          camera.lookAt(new THREE.Vector3().lerpVectors(fromLook, centre, Math.min(1, e * 1.4)));
+          if (k >= 1 && !api._dived) { api._dived = true; requestAnimationFrame(() => resolve(api.door26ScreenRect())); }
+        };
+      });
+    },
+    resetDoors() { doorOpen = false; hinge.rotation.y = 0; warm.intensity = 0; camOverride = null; api._dived = false; },
     debugBend(index, k) { // dev aid: pose one page at flip progress k
       const p = pages[index], e = ease.inOut(k);
       setPage(p, TILT + (restBack - TILT) * e, 0.95 * Math.sin(Math.PI * k));
