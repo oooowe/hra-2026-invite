@@ -89,3 +89,17 @@ test("lowering quality keeps text sharp on high-density screens", async () => {
   assert.ok(await page.evaluate(() => window.__scene.renderer.getPixelRatio()) >= 1.5);
   await page.close();
 });
+
+test("December paper reads as white on screen, not beige", async () => {
+  const page = await openScene();
+  await page.evaluate(() => window.__scene.skipToDecember());
+  await page.waitForTimeout(300);
+  const buf = await page.screenshot({ clip: { x: 190, y: 555, width: 4, height: 4 } });
+  const px = await page.evaluate(async b64 => {
+    const img = new Image(); img.src = "data:image/png;base64," + b64; await img.decode();
+    const c = document.createElement("canvas"); c.width = 4; c.height = 4; const g = c.getContext("2d"); g.drawImage(img, 0, 0);
+    return [...g.getImageData(1, 1, 1, 1).data];
+  }, buf.toString("base64"));
+  assert.ok(px[0] > 245 && px[1] > 242 && px[2] > 234, "paper " + px);
+  await page.close();
+});

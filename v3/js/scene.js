@@ -142,7 +142,7 @@ export async function createScene(canvas, { quality = "high", fx: fxName = "a" }
     const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = maxAniso;
     const geom = pageGeometry();
     // printed ink stays ink-dark: the page is kept out of tone mapping
-    const front = new THREE.Mesh(geom, new THREE.MeshStandardMaterial({ map: tex, roughness: 0.92, side: THREE.FrontSide, toneMapped: false }));
+    const front = new THREE.Mesh(geom, new THREE.MeshStandardMaterial({ map: tex, emissiveMap: tex, emissive: "#eef2ff", emissiveIntensity: 0.28, roughness: 0.92, side: THREE.FrontSide, toneMapped: false }));
     const back = new THREE.Mesh(geom, backMat);
     const holder = new THREE.Group(); holder.add(front, back);
     front.castShadow = !low; front.receiveShadow = true; back.receiveShadow = true;
@@ -165,7 +165,7 @@ export async function createScene(canvas, { quality = "high", fx: fxName = "a" }
   faceCanvas.getContext("2d").drawImage(dec.canvas, dx0, dy0, dw, dh, 0, 0, faceCanvas.width, faceCanvas.height);
   const faceTex = new THREE.CanvasTexture(faceCanvas); faceTex.colorSpace = THREE.SRGBColorSpace;
   // foil, not bar metal: little metalness (there is no environment to reflect), kept out of tone mapping like the page
-  const gold = new THREE.MeshStandardMaterial({ map: faceTex, metalness: 0.3, roughness: 0.38, color: "#ffffff", toneMapped: false });
+  const gold = new THREE.MeshStandardMaterial({ map: faceTex, emissiveMap: faceTex, emissive: "#ffffff", emissiveIntensity: 0.3, metalness: 0.2, roughness: 0.4, color: "#ffffff", toneMapped: false });
   const edge = new THREE.MeshStandardMaterial({ color: "#d9b35a", metalness: 0.35, roughness: 0.4 });
   const doorMesh = new THREE.Mesh(new THREE.BoxGeometry(doorW, doorH, 0.004), [edge, edge, edge, edge, gold, edge]);
   doorMesh.position.set(doorW / 2, 0, 0); doorMesh.castShadow = !low;
