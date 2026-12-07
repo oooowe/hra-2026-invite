@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>v3 dev · scene</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,500;6..96,800&family=Nanum+Myeongjo:wght@800&family=Noto+Sans+KR:wght@400;700&display=swap">
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }</script>
+<style>html,body{margin:0;height:100%;background:#ebe6de}canvas{display:block;width:100%;height:100%}</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script type="module">
+import { ensureFonts } from "../js/paper.js";
+import { createScene } from "../js/scene.js";
+await ensureFonts(3000);
+const q = new URLSearchParams(location.search);
+const s = await createScene(document.getElementById("c"), { quality: q.get("q") || "high" });
+addEventListener("resize", s.resize);
+addEventListener("pointermove", e => s.setPointer(e.clientX / innerWidth * 2 - 1, e.clientY / innerHeight * 2 - 1));
+window.__scene = s;
+</script>
+</body>
+</html>
