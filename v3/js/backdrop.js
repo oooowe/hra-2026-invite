@@ -48,7 +48,7 @@ function christmasNight() {
   for (let i = 0; i < 50; i++) bokeh(g, rnd() * 1600, 300 + rnd() * 560, 6 + rnd() * 18, "255,214,150", 0.08 + rnd() * 0.14);
   return {
     wall: tex(c), desk: tex(wood("#5b3c2a", "#2a170e"), { repeat: 6 }), deskTint: "#ffffff",
-    fog: null, hemi: ["#c9d3ff", "#3b2a1f", 0.75], key: ["#ffe3bb", 2.3], rim: ["#ffcf8f", 0.8], dark: true,
+    fog: null, hemi: ["#f4f3ff", "#7a6656", 1.1], key: ["#fff3e2", 2.5], rim: ["#ffcf8f", 0.7], dark: true,
   };
 }
 

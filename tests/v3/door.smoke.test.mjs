@@ -58,22 +58,6 @@ test("opening and diving in fills the screen within 3s", async () => {
   await page.close();
 });
 
-test("a refused tilt permission does not stop the door", async () => {
-  const page = await december({ width: 390, height: 844 }, () => {
-    window.DeviceOrientationEvent = window.DeviceOrientationEvent || function () {};
-    window.DeviceOrientationEvent.requestPermission = () => Promise.reject(new Error("denied"));
-  });
-  const res = await page.evaluate(async () => {
-    const { requestTiltOnce } = await import("/v3/js/scene.js");
-    const tilt = await requestTiltOnce();
-    await window.__scene.openDoor26();
-    return { tilt, open: window.__scene.doorOpen };
-  });
-  assert.equal(res.tilt, "denied");
-  assert.equal(res.open, true);
-  await page.close();
-});
-
 test("opening the door lets out a soft glow and a few slow sparkles, not a firework", async () => {
   const page = await december({ width: 390, height: 844 });
   assert.equal((await page.evaluate(() => ({ ...window.__scene.fx }))).sparkles, 0);

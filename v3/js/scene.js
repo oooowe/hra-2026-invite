@@ -68,14 +68,6 @@ function pageGeometry() {
   return g;
 }
 
-/** Ask for device tilt once, from inside a tap. Never throws. */
-export async function requestTiltOnce() {
-  const D = window.DeviceOrientationEvent;
-  if (!D) return "unsupported";
-  if (typeof D.requestPermission !== "function") return "granted";
-  try { return (await D.requestPermission()) === "granted" ? "granted" : "denied"; } catch { return "denied"; }
-}
-
 // door transition looks to choose from (?fx=a|b|c)
 const FX = {
   a: { rays: 0,    halo: 0.35, burst: 0.5, stream: 0.12, glow: ["#fffdf7", "#f6ecd6", "#e9d6ad"] },  // soft light, cream
