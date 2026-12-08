@@ -54,15 +54,16 @@ test("cohort label: HRA 20기 by default, a ?g= link still names its own cohort"
   await page.close();
 });
 
-test("마법사의 밤 TIME TABLE: a magazine-style list, in order, with durations", async () => {
+test("마법사의 밤 TIME TABLE: a magazine-style list, in order, ending at 21:00", async () => {
   const page = await guide();
   assert.equal(await page.$eval("#guide .ttl", el => el.innerText.replace(/\s+/g, " ").trim()), "마법사의 밤 TIME TABLE");
   assert.equal(await page.evaluate(() => document.querySelector("#guide").innerText.includes("그날 밤의 순서")), false);
-  const rows = await page.$$eval("#guide .mz__row", li => li.map(l => [l.querySelector(".mz__no").textContent, l.querySelector(".mz__time b").textContent, l.querySelector(".mz__time span").textContent.trim(), l.querySelector(".mz__title").textContent, l.querySelector(".mz__time em").textContent]));
+  const rows = await page.$$eval("#guide .mz__row", li => li.map(l => [l.querySelector(".mz__no").textContent, l.querySelector(".mz__time b").textContent, l.querySelector(".mz__time span").textContent.trim(), l.querySelector(".mz__title").textContent]));
   assert.deepEqual(rows, [
-    ["01", "18:00", "– 18:20", "오프닝", "20분"], ["02", "18:20", "– 19:20", "식사", "60분"], ["03", "19:20", "– 20:00", "마법 모자의 시험", "40분"],
-    ["04", "20:00", "– 20:10", "쉬는 시간", "10분"], ["05", "20:10", "– 20:30", "세이렌의 멜로디", "20분"], ["06", "20:30", "– 20:40", "마무리", "10분"],
+    ["01", "18:00", "– 18:20", "오프닝"], ["02", "18:20", "– 19:20", "식사"], ["03", "19:20", "– 20:10", "마법 모자의 시험"],
+    ["04", "20:10", "– 20:20", "쉬는 시간"], ["05", "20:20", "– 20:50", "세이렌의 멜로디"], ["06", "20:50", "– 21:00", "마무리"],
   ]);
+  assert.equal(await page.$$eval("#guide .mz__time em", e => e.length), 0, "no minutes on the right");
   const size = await page.$eval("#guide .mz__title", el => parseFloat(getComputedStyle(el).fontSize));
   assert.ok(size >= 20, "titles big enough to read: " + size);
   // the running number never runs into the time
@@ -108,7 +109,7 @@ test("the guide turns one full page at a time", async () => {
     align: [...document.querySelectorAll("#guide .spread")].map(s => getComputedStyle(s).scrollSnapAlign),
   }));
   assert.match(r.snap, /y mandatory/);
-  assert.ok(r.align.length === 6 && r.align.every(a => a.includes("start")), JSON.stringify(r.align));
+  assert.ok(r.align.length === 5 && r.align.every(a => a.includes("start")), JSON.stringify(r.align));
   await page.close();
 });
 
@@ -193,15 +194,24 @@ test("the pointing hand is a tall pixel cursor, like a mouse hand", async () => 
   await page.close();
 });
 
-test("the 26 samples (?num=1..6) change the cover 26 together with HRA 2026 and HRA 20기", async () => {
-  const seen = new Set();
-  for (const v of ["", "1", "2", "3", "4", "5", "6"]) {
-    const page = await guide(v ? "&num=" + v : "");
-    const f = await page.evaluate(() => ["#guide .giant", "#guide .roof b", "#guide .sign"].map(q => getComputedStyle(document.querySelector(q)).fontFamily));
-    assert.ok(f[0] === f[1] && f[1] === f[2], "one face for all three: " + f);
-    assert.ok(!/^"?Bodoni/.test(f[0]), f[0]);
-    seen.add(f[0] + (v === "6" ? "+gold" : ""));
+test("the cover 26, HRA 2026 and HRA 20기 share one sturdy face (Fraunces)", async () => {
+  const page = await guide();
+  const f = await page.evaluate(() => ["#guide .giant", "#guide .roof b", "#guide .sign"].map(q => getComputedStyle(document.querySelector(q)).fontFamily));
+  assert.ok(f.every(x => /^"?Fraunces/.test(x)), String(f));
+  await page.close();
+});
+
+test("the last page: the farewell on top, the account and QR below, all on one screen", async () => {
+  for (const vp of [{ width: 390, height: 844 }, { width: 375, height: 667 }]) {
+    const page = await guide("", { viewport: vp });
+    const r = await page.evaluate(() => {
+      const last = [...document.querySelectorAll("#guide .spread")].pop(), y = q => last.querySelector(q).getBoundingClientRect().top + scrollY;
+      return { n: document.querySelectorAll("#guide .spread").length, h: last.getBoundingClientRect().height,
+        see: y(".see"), sign: y(".sign"), acct: y(".acct"), qr: y(".qr"), replay: y("#replay"), vh: innerHeight };
+    });
+    assert.equal(r.n, 5, "account and closing merged into one page");
+    assert.ok(r.see < r.sign && r.sign < r.acct && r.acct < r.qr && r.qr < r.replay, "order: farewell, HRA 20기, account, QR, replay " + JSON.stringify(r));
+    assert.ok(r.h <= r.vh, `fits one screen at ${vp.width}x${vp.height}: ${r.h}`);
     await page.close();
   }
-  assert.ok(seen.size >= 6, "six distinct samples: " + [...seen]);
 });
