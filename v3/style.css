@@ -17,6 +17,10 @@ body{margin:0;color:var(--ink);font:16px/1.6 var(--sans);overflow-x:clip;-webkit
 body.in-stage{overflow:hidden;height:100%;touch-action:none}
 [hidden]{display:none!important}
 html.guide-snap{scroll-snap-type:y mandatory}
+/* phones: pages are one small-viewport tall (toolbar showing). When the toolbar folds away the viewport grows, and
+   without extra room below, the last page could never reach the top: the snap kept pulling back to the page before.
+   This spacer is exactly that difference (0 on desktop). */
+.guide::after{content:"";display:block;height:calc(100lvh - 100svh)}
 
 /* ── stage ── */
 .stage{position:fixed;inset:0;z-index:2;background:var(--studio)}
