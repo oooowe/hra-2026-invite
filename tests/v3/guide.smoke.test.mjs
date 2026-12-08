@@ -223,7 +223,7 @@ test("body text is set in Pretendard; headings stay in 명조", async () => {
   await page.evaluate(() => document.fonts.ready);
   const r = await page.evaluate(() => {
     const ff = q => getComputedStyle(document.querySelector(q)).fontFamily;
-    return { body: ["#guide .mz__title", "#guide .letter p", "#guide .deck", "#guide .roof span", "#guide .addr", "#guide .holder", "#guide .btn", "#guide .kicker"].map(ff),
+    return { body: ["#guide .letter p", "#guide .deck", "#guide .roof span", "#guide .addr", "#guide .holder", "#guide .btn", "#guide .kicker"].map(ff),
       heads: ["#guide .title__main", "#guide .h2", "#guide .farewell .see"].map(ff),
       loaded: document.fonts.check('500 16px "Pretendard Variable"', "마법 같은 연말의 밤") };
   });
@@ -233,10 +233,10 @@ test("body text is set in Pretendard; headings stay in 명조", async () => {
   await page.close();
 });
 
-test("timetable items are medium-weight Pretendard; ?font=all sets everything in Pretendard", async () => {
+test("timetable items in 명조; ?font=all sets everything in Pretendard", async () => {
   const page = await guide();
-  const w = await page.$eval("#guide .mz__title", e => getComputedStyle(e).fontWeight);
-  assert.ok(+w >= 400 && +w <= 600, "regular-to-medium, not heavy: " + w);
+  const t = await page.$eval("#guide .mz__title", e => getComputedStyle(e).fontFamily);
+  assert.match(t, /Nanum Myeongjo/, "timetable items back in 명조: " + t);
   await page.close();
   const all = await guide("&font=all");
   const fams = await all.evaluate(() => ["#guide .giant", "#guide .title__main", "#guide .h2", "#guide .ttl__en", "#guide .mz__no", "#guide .farewell .see", "#guide .acct"].map(q => getComputedStyle(document.querySelector(q)).fontFamily));
@@ -250,5 +250,15 @@ test("v3 has its own link thumbnail (1200x630)", async () => {
   assert.equal(og, "https://oooowe.github.io/hra-2026-invite/v3/og.jpg");
   const r = await page.evaluate(async () => { const i = new Image(); i.src = "og.jpg"; await i.decode(); return [i.naturalWidth, i.naturalHeight]; });
   assert.deepEqual(r, [1200, 630]);
+  await page.close();
+});
+
+test("the farewell line rises in like TIME TABLE", async () => {
+  const page = await guide();
+  const r = await page.evaluate(() => [document.querySelector("#guide .farewell .see"), document.querySelector("#guide .ttl__en")].map(e => [e.hasAttribute("data-rise"), e.hasAttribute("data-ink")]));
+  assert.deepEqual(r[0], r[1], "same reveal as TIME TABLE");
+  await page.evaluate(() => document.querySelectorAll("#guide .spread")[4].scrollIntoView({ behavior: "instant" }));
+  await page.waitForFunction(() => document.querySelector("#guide .farewell .see").classList.contains("is-in"));
+  assert.equal(await page.$eval("#guide .farewell .see", e => getComputedStyle(e).animationName), "rise");
   await page.close();
 });
