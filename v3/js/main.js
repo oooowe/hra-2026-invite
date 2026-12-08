@@ -18,6 +18,9 @@ function setPhase(p) {
   if (typeof window.__onPhase === "function") window.__onPhase(p);
 }
 
+// sample: everything in Pretendard (?font=all)
+if (new URLSearchParams(location.search).get("font") === "all") document.documentElement.dataset.font = "all";
+
 const guide = initGuide($("guide"), cfg, getCohort(location.search, location.hash, cfg.cohorts) || getCohort("?g=" + DEFAULT_COHORT, "", cfg.cohorts));
 const stage = $("stage");
 

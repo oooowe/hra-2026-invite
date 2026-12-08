@@ -223,7 +223,7 @@ test("body text is set in Pretendard; headings stay in 명조", async () => {
   await page.evaluate(() => document.fonts.ready);
   const r = await page.evaluate(() => {
     const ff = q => getComputedStyle(document.querySelector(q)).fontFamily;
-    return { body: ["#guide .letter p", "#guide .deck", "#guide .roof span", "#guide .addr", "#guide .holder", "#guide .btn", "#guide .kicker"].map(ff),
+    return { body: ["#guide .mz__title", "#guide .letter p", "#guide .deck", "#guide .roof span", "#guide .addr", "#guide .holder", "#guide .btn", "#guide .kicker"].map(ff),
       heads: ["#guide .title__main", "#guide .h2", "#guide .farewell .see"].map(ff),
       loaded: document.fonts.check('500 16px "Pretendard Variable"', "마법 같은 연말의 밤") };
   });
@@ -231,4 +231,15 @@ test("body text is set in Pretendard; headings stay in 명조", async () => {
   r.heads.forEach(f => assert.match(f, /Nanum Myeongjo/, f));
   assert.ok(r.loaded, "Pretendard loaded");
   await page.close();
+});
+
+test("timetable items are bold Pretendard; ?font=all sets everything in Pretendard", async () => {
+  const page = await guide();
+  const w = await page.$eval("#guide .mz__title", e => getComputedStyle(e).fontWeight);
+  assert.ok(+w >= 700, "bold: " + w);
+  await page.close();
+  const all = await guide("&font=all");
+  const fams = await all.evaluate(() => ["#guide .giant", "#guide .title__main", "#guide .h2", "#guide .ttl__en", "#guide .mz__no", "#guide .farewell .see", "#guide .acct"].map(q => getComputedStyle(document.querySelector(q)).fontFamily));
+  fams.forEach(f => assert.match(f, /^"?Pretendard/, f));
+  await all.close();
 });

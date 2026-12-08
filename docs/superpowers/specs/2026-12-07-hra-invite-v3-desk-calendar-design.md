@@ -340,3 +340,7 @@
 ## 35. 변경 (12/08 · 21차)
 - 본문 글꼴 Pretendard(가변, jsdelivr pretendard@1.3.9 dynamic subset): 인사말 문단, 한 줄 소개, 지붕 문구, 주소, 예금주, 안내 문구, 버튼, 키커, 머리글. 제목류(표지 제목, h2, 끝면 인사, 타임테이블 항목)는 나눔명조 유지.
 - Pretendard CSS는 비차단(media=print → onload all)으로 불러 CDN이 느려도 화면이 멈추지 않음.
+
+## 36. 변경 (12/08 · 22차)
+- 타임테이블 항목 이름(오프닝 ~ 마무리): Pretendard 800.
+- 시안: `?font=all` 이면 제목·숫자까지 전부 Pretendard(비교용, 기본은 그대로).
