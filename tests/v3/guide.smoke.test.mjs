@@ -247,8 +247,8 @@ test("timetable items in 명조; ?font=all sets everything in Pretendard", async
 test("v3 has its own link thumbnail (1200x630)", async () => {
   const page = await guide();
   const og = await page.$eval('meta[property="og:image"]', m => m.content);
-  assert.equal(og, "https://oooowe.github.io/hra-2026-invite/v3/og.jpg");
-  const r = await page.evaluate(async () => { const i = new Image(); i.src = "og.jpg"; await i.decode(); return [i.naturalWidth, i.naturalHeight]; });
+  assert.equal(og, "https://oooowe.github.io/hra-2026-invite/v3/og-cover.jpg");
+  const r = await page.evaluate(async () => { const i = new Image(); i.src = "og-cover.jpg"; await i.decode(); return [i.naturalWidth, i.naturalHeight]; });
   assert.deepEqual(r, [1200, 630]);
   await page.close();
 });
@@ -277,4 +277,44 @@ test("the last page can always reach the top on phones (room for the toolbar fol
   assert.ok(Math.abs(r.spacer - r.gap) < 1, "spacer equals the toolbar difference");
   assert.ok(r.maxScroll >= r.lastTop - 1, "last page can scroll to the top: " + JSON.stringify(r));
   await page.close();
+});
+
+test("big type never spills or breaks on PC windows (wide, tall-narrow) or phones", async () => {
+  for (const vp of [{ width: 470, height: 1000 }, { width: 450, height: 1200 }, { width: 530, height: 1300 }, { width: 530, height: 950 }, { width: 1280, height: 800 }, { width: 1920, height: 1080 }, { width: 768, height: 1024 }, { width: 390, height: 844 }, { width: 320, height: 568 }]) {
+    const page = await guide("", { viewport: vp });
+    await page.evaluate(() => document.fonts.ready);
+    const r = await page.evaluate(() => {
+      const ink = el => {   // real glyph extent of an element's text, from the canvas text metrics
+        const c = document.createElement("canvas").getContext("2d"), cs = getComputedStyle(el);
+        c.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`; c.letterSpacing = cs.letterSpacing;
+        const m = c.measureText(el.textContent.trim()), b = el.getBoundingClientRect();
+        return { left: b.left + parseFloat(cs.marginLeft < 0 ? 0 : 0) - m.actualBoundingBoxLeft, right: b.left + m.actualBoundingBoxRight };
+      };
+      const col = q => { const sp = document.querySelector(q).closest(".spread"), b = sp.getBoundingClientRect(), cs = getComputedStyle(sp); return { l: b.left + parseFloat(cs.paddingLeft), r: b.right - parseFloat(cs.paddingRight) }; };
+      const giant = document.querySelector("#guide .giant"), gi = ink(giant), gc = col("#guide .giant");
+      const lines = q => { const e = document.querySelector(q); return Math.round(e.getBoundingClientRect().height / parseFloat(getComputedStyle(e).lineHeight)); };
+      return { giantRight: gi.right, colRight: gc.r, title: lines("#guide .title__main"), ttl: lines("#guide .ttl__en"), time: lines("#guide .time"), poster: lines("#guide .poster"), acct: lines("#guide .acct"),
+        sideways: document.documentElement.scrollWidth > innerWidth };
+    });
+    const tag = vp.width + "x" + vp.height;
+    assert.ok(r.giantRight <= r.colRight + 2, `${tag}: the 26 spills past the column (${Math.round(r.giantRight)} > ${Math.round(r.colRight)})`);
+    for (const k of ["title", "ttl", "time", "poster", "acct"]) assert.equal(r[k], 1, `${tag}: ${k} breaks onto ${r[k]} lines`);
+    assert.equal(r.sideways, false, tag + " scrolls sideways");
+    await page.close();
+  }
+});
+
+test("on a PC (mouse pointer) the 26 and the title keep a safety margin from the column edge", async () => {
+  for (const vp of [{ width: 470, height: 1000 }, { width: 530, height: 1300 }, { width: 1280, height: 800 }]) {
+    const page = await guide("", { viewport: vp });   // desktop Chromium reports pointer:fine
+    const r = await page.evaluate(() => {
+      const sp = document.querySelector("#guide .spread"), cs = getComputedStyle(sp), col = sp.getBoundingClientRect().width - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+      const w = q => { const e = document.querySelector(q), r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect().width; };
+      return { fine: matchMedia("(pointer:fine)").matches, giant: w("#guide .giant") / col, title: w("#guide .title__main") / col };
+    });
+    assert.ok(r.fine, "desktop test browser should report a fine pointer");
+    assert.ok(r.giant <= 0.8, `${vp.width}x${vp.height}: 26 uses ${(r.giant * 100).toFixed(0)}% of the column`);
+    assert.ok(r.title <= 0.8, `${vp.width}x${vp.height}: title uses ${(r.title * 100).toFixed(0)}% of the column`);
+    await page.close();
+  }
 });
