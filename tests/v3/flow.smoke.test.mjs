@@ -95,7 +95,7 @@ test("without WebGL the still page is used too", async () => {
 test("a hanging three.js CDN falls back to the still page", async () => {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
   await page.route("**/cdn.jsdelivr.net/**", () => { /* never answer */ });
-  await page.goto(srv.url + "/v3/");
+  await page.goto(srv.url + "/v3/", { waitUntil: "domcontentloaded" });
   await page.waitForFunction(() => window.__v3 && window.__v3.phase === "still", null, { timeout: 10000 });
   await page.close();
 });
@@ -103,7 +103,7 @@ test("a hanging three.js CDN falls back to the still page", async () => {
 test("after the CDN fallback, replay returns to the still page", async () => {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
   await page.route("**/cdn.jsdelivr.net/**", r => r.abort());
-  await page.goto(srv.url + "/v3/");
+  await page.goto(srv.url + "/v3/", { waitUntil: "domcontentloaded" });
   await waitPhase(page, "still", 10000);
   await page.mouse.click(195, 420);
   await waitPhase(page, "guide", 3000);
