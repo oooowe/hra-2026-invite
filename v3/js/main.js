@@ -1,5 +1,6 @@
 // v3 flow: loading → flipping → december → opening → guide (or "still" without motion/WebGL).
 import { getCohort } from "./calendar.js";
+import { DEFAULT_COHORT } from "./data.js";
 import { ensureFonts, drawMonthPage } from "./paper.js";
 import { initGuide } from "./guide.js";
 import { shouldDegrade } from "./perf.js";
@@ -7,7 +8,7 @@ import { shouldDegrade } from "./perf.js";
 const $ = id => document.getElementById(id);
 const cfg = window.HRA_CONFIG || {};
 const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-const FLIP_MS = 5400, HINT_MS = 6000, SCENE_TIMEOUT_MS = 5000;
+const FLIP_MS = 5400, FOCUS_MS = 3000, SCENE_TIMEOUT_MS = 5000;
 const withTimeout = (promise, ms) => Promise.race([promise, new Promise((_, no) => setTimeout(() => no(new Error("timed out")), ms))]);
 
 const state = { phase: null };
@@ -17,7 +18,7 @@ function setPhase(p) {
   if (typeof window.__onPhase === "function") window.__onPhase(p);
 }
 
-const guide = initGuide($("guide"), cfg, getCohort(location.search, location.hash, cfg.cohorts));
+const guide = initGuide($("guide"), cfg, getCohort(location.search, location.hash, cfg.cohorts) || getCohort("?g=" + DEFAULT_COHORT, "", cfg.cohorts));
 const stage = $("stage");
 
 function hasWebGL() {
@@ -119,13 +120,22 @@ async function run3D() {
     if (scene.month !== 12) scene.skipToDecember();
     $("skiphint").hidden = true;
     setPhase("december");
-    clearTimeout(hintTimer); hintTimer = setTimeout(() => { if (state.phase === "december") showHint(); }, HINT_MS);
+    clearTimeout(hintTimer); hintTimer = setTimeout(focusOnDoor, FOCUS_MS);
+  }
+  // a beat on the whole December page, then glide in to the 26th and invite the tap
+  let focused = false;
+  async function focusOnDoor() {
+    clearTimeout(hintTimer);
+    if (state.phase !== "december" || focused || opening) return;
+    focused = true;
+    await scene.focusDoor({ durationMs: 1600 });
+    if (state.phase === "december" && !opening) showHint();
   }
 
   stage.addEventListener("click", async e => {
     if (state.phase === "flipping" && skip) { scene.skipToDecember(); skip(); return; }
     if (state.phase !== "december" || opening) return;
-    if (!scene.hitDoor26(e.clientX, e.clientY)) { showHint(); return; }
+    if (!scene.hitDoor26(e.clientX, e.clientY)) { if (focused) showHint(); else focusOnDoor(); return; }
     opening = true; clearTimeout(hintTimer); $("hint").hidden = true;
     setPhase("opening");
     await scene.openDoor26({ durationMs: 1100 });
@@ -156,7 +166,7 @@ async function run3D() {
   });
 
   $("replay").addEventListener("click", () => {
-    scene.resetDoors(); scene.resetPages(); scene.setRunning(true);
+    scene.resetDoors(); scene.resetPages(); scene.setRunning(true); focused = false;
     enterStage(); window.scrollTo(0, 0);
     playFromSeptember();
   });

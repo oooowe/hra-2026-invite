@@ -270,12 +270,24 @@ export async function createScene(canvas, { quality = "high", fx: fxName = "a", 
   function placeCamera(now = performance.now()) {
     const yaw = pointer.sx * 0.12, pitch = 0.17 + pointer.sy * 0.08;
     cal.rotation.y = pointer.sx * 0.03; cal.rotation.x = -pointer.sy * 0.015;
-    const d = dist * (1 - 0.045 * riffle * riffle);                 // ease in closer as the pages speed up
+    let d = dist * (1 - 0.045 * riffle * riffle);                   // ease in closer as the pages speed up
     const since = kickAt < 0 ? 1e9 : (now - kickAt) / 1000;
     const settle = since < 1.2 ? 0.006 * Math.exp(-since * 5) * Math.sin(since * 26) : 0;  // the stop lands, then rests
-    camera.position.set(Math.sin(yaw) * d, look.y + Math.sin(pitch) * d + settle, Math.cos(yaw) * Math.cos(pitch) * d);
-    camera.lookAt(look);
+    // focus: glide in toward the 26th (keeps the parallax, just closer and centred on the door)
+    if (focusAnim) { const k = Math.min(1, (now - focusAnim.t0) / focusAnim.ms); focus = focusAnim.from + (focusAnim.to - focusAnim.from) * ease.inOut(k); if (k >= 1) { const r = focusAnim.resolve; focusAnim = null; r(); } }
+    const target = look.clone();
+    if (focus > 0) {
+      const c = new THREE.Vector3(); glow.getWorldPosition(c);
+      c.x *= camera.aspect < 1 ? 0.88 : 0.55;                          // lean toward the page's middle (less on narrow screens, so the door stays whole)
+      const vt = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+      // the door fills about an eighth of the height (or a quarter of a narrow screen's width): the wreath and neighbours stay in view
+      const dF = Math.max(doorH / (2 * vt * 0.13), doorW / (2 * vt * camera.aspect * 0.24));
+      target.lerp(c, focus); d += (dF - d) * focus;
+    }
+    camera.position.set(target.x + Math.sin(yaw) * d, target.y + Math.sin(pitch) * d + settle, target.z + Math.cos(yaw) * Math.cos(pitch) * d);
+    camera.lookAt(target);
   }
+  let focus = 0, focusAnim = null;
   let running = true;
   function frame(now) {
     if (!alive) return;
@@ -306,6 +318,7 @@ export async function createScene(canvas, { quality = "high", fx: fxName = "a", 
 
   Object.defineProperty(api, "month", { get: () => month, enumerable: true });
   Object.defineProperty(api, "distance", { get: () => dist, enumerable: true });
+  Object.defineProperty(api, "focus", { get: () => focus, enumerable: true });
   Object.defineProperty(api, "doorOpen", { get: () => doorOpen, enumerable: true });
   Object.defineProperty(api, "doorVisible", { get: () => plane.visible, enumerable: true });
   api.fx = fx;
@@ -410,6 +423,11 @@ export async function createScene(canvas, { quality = "high", fx: fxName = "a", 
         };
       });
     },
+    /** Glide the camera in toward door 26 (to = 1) or back out (to = 0). */
+    focusDoor({ durationMs = 1600, to = 1 } = {}) {
+      if (focusAnim) focusAnim.resolve();
+      return new Promise(resolve => { focusAnim = { t0: performance.now(), ms: durationMs, from: focus, to, resolve }; });
+    },
     setRunning(on) { running = !!on; },
     degrade() {
       // keep text sharp: drop shadows, not resolution (only cap very dense screens)
@@ -419,6 +437,7 @@ export async function createScene(canvas, { quality = "high", fx: fxName = "a", 
     },
     resetDoors() {
       doorOpen = false; hinge.rotation.y = 0; warm.intensity = 0; camOverride = null; api._dived = false;
+      focus = 0; if (focusAnim) { const r = focusAnim.resolve; focusAnim = null; r(); }
       rays.material.opacity = 0; halo.material.opacity = 0; emitting = 0; sparkLife.fill(0);
       placeCamera();
     },
