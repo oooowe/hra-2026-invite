@@ -25,12 +25,12 @@ html.guide-snap{scroll-snap-type:y mandatory}
 .hint{left:50%;right:auto;translate:-50% 0;width:max-content;max-width:calc(100% - 32px);padding:11px 18px;border-radius:999px;background:rgba(20,18,16,.78);color:#fbf7ef;font:700 15px/1.2 var(--sans);box-shadow:0 6px 20px rgba(0,0,0,.25)}
 .skiphint{font-size:12px;color:var(--ink2)}
 @keyframes hint-in{from{opacity:0;transform:translateY(6px)}}
-/* the pointing hand: its box origin is the fingertip; it leans in from the bottom-left and taps */
-.tap-hand{position:absolute;left:0;top:0;width:0;height:0;z-index:4;pointer-events:none;transform:rotate(36deg);animation:hand-in .7s var(--ease) both}
-.tap-hand svg{position:absolute;left:calc(var(--hand,84px) * -.55);top:calc(var(--hand,84px) * -.1);width:var(--hand,84px);height:auto;overflow:visible;filter:drop-shadow(0 8px 10px rgba(0,0,0,.3))}
-.tap-hand__h{animation:hand-tap 1.5s cubic-bezier(.4,0,.2,1) .7s infinite;transform-box:view-box;transform-origin:66px 2px}
+/* the pointing hand (a pixel cursor): its box origin is the fingertip; it leans in from the bottom-left and taps */
+.tap-hand{position:absolute;left:0;top:0;width:0;height:0;z-index:4;pointer-events:none;transform:rotate(40deg);animation:hand-in .7s var(--ease) both}
+.tap-hand svg{position:absolute;left:calc(var(--hand,84px) * -13 / 21);top:calc(var(--hand,84px) * -1 / 21);width:var(--hand,84px);height:auto;overflow:visible;filter:drop-shadow(0 6px 8px rgba(0,0,0,.28))}
+.tap-hand__h{animation:hand-tap 1.3s cubic-bezier(.4,0,.2,1) .7s infinite}
 @keyframes hand-in{from{opacity:0;translate:-18px 26px}}
-@keyframes hand-tap{0%,100%{transform:translateY(16px)}35%{transform:translateY(0) scale(.97)}50%{transform:translateY(0) scale(.97)}}
+@keyframes hand-tap{0%,100%{transform:translateY(3px)}40%,55%{transform:translateY(-1px)}}
 @media (prefers-reduced-motion: reduce){.tap-hand,.tap-hand__h{animation:none}}
 
 .sr-open{position:absolute;left:50%;top:calc(16px + env(safe-area-inset-top,0px));translate:-50% 0;z-index:5;padding:12px 18px;border:1px solid var(--ink);background:var(--paper);color:var(--ink);font:700 14px/1 var(--sans);clip-path:inset(50%);opacity:0}
@@ -75,28 +75,26 @@ html.guide-snap{scroll-snap-type:y mandatory}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 20px;border:1px solid var(--ink);background:transparent;color:var(--ink);font:700 14px/1 var(--sans);text-decoration:none;cursor:pointer;border-radius:0}
 .btn:active,.btn:focus-visible{background:var(--ink);color:var(--paper);outline:none}
 .btn--ink{background:var(--ink);color:var(--paper)}
-.tl{list-style:none;margin:20px 0 0;padding:0;position:relative;--tx:78px}
-.tl::before{content:"";position:absolute;left:calc(var(--tx) + 11px);top:22px;bottom:22px;width:2px;background:linear-gradient(var(--red),#c9a24a);transform-origin:top}
-.tl__row{display:grid;grid-template-columns:var(--tx) 24px minmax(0,1fr);align-items:center;column-gap:10px;padding:7px 0}
-.tl__time{display:flex;flex-direction:column;align-items:flex-end;line-height:1.1;font-family:var(--fig);font-variant-numeric:tabular-nums}
-.tl__time b{font-weight:700;font-size:clamp(19px,5.4vw,23px);color:var(--ink)}
-.tl__time span{font-weight:600;font-size:12.5px;color:var(--ink2);margin-top:3px}
-.tl__dot{position:relative;z-index:1;justify-self:center;width:14px;height:14px;border-radius:50%;background:var(--paper);border:3px solid var(--red);box-shadow:0 0 0 4px var(--paper)}
-.tl__what{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#fbf8f2;border:1px solid rgba(20,18,16,.12);border-radius:12px;padding:clamp(11px,1.9vh,15px) 14px;box-shadow:0 2px 0 rgba(20,18,16,.04),0 8px 18px rgba(20,18,16,.06)}
-.tl__what strong{font:800 clamp(17px,4.9vw,21px)/1.3 var(--serif);letter-spacing:-.02em;word-break:keep-all}
-.tl__what em{flex:none;font:700 12px/1 var(--sans);font-style:normal;color:var(--red);background:rgba(163,32,42,.08);border-radius:999px;padding:6px 9px}
-/* the line draws down, each dot pops, each card slides in after it */
-.js-motion [data-tl]::before{transform:scaleY(0)}
-.js-motion [data-tl] .tl__dot{transform:scale(0)}
-.js-motion [data-tl] .tl__what,.js-motion [data-tl] .tl__time{opacity:0}
-.js-motion [data-tl].is-in::before{animation:tl-line 1.3s cubic-bezier(.6,0,.2,1) .1s forwards}
-.js-motion [data-tl].is-in .tl__dot{animation:tl-dot .45s cubic-bezier(.2,1.6,.4,1) calc(.2s + var(--i) * .17s) forwards}
-.js-motion [data-tl].is-in .tl__time{animation:tl-time .6s var(--ease) calc(.22s + var(--i) * .17s) forwards}
-.js-motion [data-tl].is-in .tl__what{animation:tl-card .7s var(--ease) calc(.26s + var(--i) * .17s) forwards}
-@keyframes tl-line{to{transform:scaleY(1)}}
-@keyframes tl-dot{to{transform:scale(1)}}
-@keyframes tl-time{from{opacity:0;transform:translateX(-10px)}to{opacity:1;transform:none}}
-@keyframes tl-card{from{opacity:0;transform:translateX(22px)}to{opacity:1;transform:none}}
+.ttl{margin:0 0 4px;line-height:1}
+.ttl__ko{display:block;font:800 clamp(20px,5.6vw,26px)/1.2 var(--serif);letter-spacing:-.02em;color:var(--red);margin-bottom:4px}
+.ttl__en{display:block;font:800 clamp(46px,14.6vw,86px)/.92 var(--num);letter-spacing:-.035em;white-space:nowrap}
+/* magazine contents: thick rule on top, hairlines that draw in, big running numbers */
+.mz{list-style:none;margin:clamp(12px,2.4vh,22px) 0 0;padding:0;border-top:3px solid var(--ink)}
+.mz__row{position:relative;display:grid;grid-template-columns:clamp(46px,12.5vw,60px) minmax(0,1fr);column-gap:10px;align-items:start;padding:clamp(9px,1.7vh,14px) 0}
+.mz__row::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:rgba(20,18,16,.3);transform-origin:left}
+.mz__no{font:800 italic clamp(28px,8.4vw,40px)/.95 var(--num);color:var(--red);letter-spacing:-.04em}
+.mz__time{display:flex;align-items:baseline;gap:6px;margin:2px 0 3px;font:600 13px/1.2 var(--fig);color:var(--ink2);font-variant-numeric:tabular-nums}
+.mz__time b{font-weight:700;font-size:15.5px;color:var(--ink)}
+.mz__time em{margin-left:auto;font:700 11px/1 var(--sans);font-style:normal;letter-spacing:.08em;color:var(--red)}
+.mz__title{display:block;font:800 clamp(21px,6.2vw,28px)/1.2 var(--serif);letter-spacing:-.035em;word-break:keep-all}
+/* in: the hairlines draw left to right, then each entry rises */
+.js-motion [data-tl] .mz__row::after{transform:scaleX(0)}
+.js-motion [data-tl] .mz__no,.js-motion [data-tl] .mz__body{opacity:0}
+.js-motion [data-tl].is-in .mz__row::after{animation:rule .7s var(--ease) calc(.15s + var(--i) * .13s) forwards}
+.js-motion [data-tl].is-in .mz__no{animation:mz-no .7s var(--ease) calc(.2s + var(--i) * .13s) forwards}
+.js-motion [data-tl].is-in .mz__body{animation:mz-in .8s var(--ease) calc(.28s + var(--i) * .13s) forwards}
+@keyframes mz-no{from{opacity:0;transform:translateY(60%)}to{opacity:1;transform:none}}
+@keyframes mz-in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 .tt-empty{font:400 18px/1.7 var(--serif);color:var(--ink2);margin:18px 0 0;padding:18px 0;border-top:1px solid var(--rule);border-bottom:1px solid rgba(28,26,24,.25)}
 .bank{font:700 14px/1 var(--sans);margin:12px 0 10px}
 .acct{font:700 clamp(30px,9.6vw,54px)/1 var(--fig);letter-spacing:-.01em;font-variant-numeric:lining-nums;margin:0 0 10px;overflow-wrap:anywhere}
@@ -128,8 +126,8 @@ html.guide-snap{scroll-snap-type:y mandatory}
   .js-motion [data-ink]{-webkit-text-fill-color:currentColor;background:none}
   .js-motion [data-rise],.js-motion [data-rule]{clip-path:none;transform:none}
   .js-motion [data-fade]{opacity:1;transform:none}
-  .js-motion [data-tl]::before,.js-motion [data-tl] .tl__dot{transform:none}
-  .js-motion [data-tl] .tl__what,.js-motion [data-tl] .tl__time{opacity:1}
+  .js-motion [data-tl] .mz__row::after{transform:none}
+  .js-motion [data-tl] .mz__no,.js-motion [data-tl] .mz__body{opacity:1}
   .hint,.skiphint,.toast,.flash{animation:none;transition:none}
 }
 /* dark surroundings (?bg=b|c): overlay text goes light */

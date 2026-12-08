@@ -54,15 +54,20 @@ test("cohort label: HRA 20기 by default, a ?g= link still names its own cohort"
   await page.close();
 });
 
-test("the night's timetable is a timeline of cards, in order, with durations", async () => {
+test("마법사의 밤 TIME TABLE: a magazine-style list, in order, with durations", async () => {
   const page = await guide();
-  const rows = await page.$$eval("#guide .tl__row", li => li.map(l => [l.querySelector(".tl__time b").textContent, l.querySelector(".tl__time span").textContent, l.querySelector(".tl__what strong").textContent, l.querySelector(".tl__what em").textContent]));
+  assert.equal(await page.$eval("#guide .ttl", el => el.innerText.replace(/\s+/g, " ").trim()), "마법사의 밤 TIME TABLE");
+  assert.equal(await page.evaluate(() => document.querySelector("#guide").innerText.includes("그날 밤의 순서")), false);
+  const rows = await page.$$eval("#guide .mz__row", li => li.map(l => [l.querySelector(".mz__no").textContent, l.querySelector(".mz__time b").textContent, l.querySelector(".mz__time span").textContent.trim(), l.querySelector(".mz__title").textContent, l.querySelector(".mz__time em").textContent]));
   assert.deepEqual(rows, [
-    ["18:00", "– 18:20", "오프닝", "20분"], ["18:20", "– 19:20", "식사", "60분"], ["19:20", "– 20:00", "퀴즈", "40분"],
-    ["20:00", "– 20:10", "쉬는 시간", "10분"], ["20:10", "– 20:30", "세이렌의 멜로디", "20분"], ["20:30", "– 20:40", "마무리", "10분"],
+    ["01", "18:00", "– 18:20", "오프닝", "20분"], ["02", "18:20", "– 19:20", "식사", "60분"], ["03", "19:20", "– 20:00", "퀴즈", "40분"],
+    ["04", "20:00", "– 20:10", "쉬는 시간", "10분"], ["05", "20:10", "– 20:30", "세이렌의 멜로디", "20분"], ["06", "20:30", "– 20:40", "마무리", "10분"],
   ]);
-  const size = await page.$eval("#guide .tl__what strong", el => parseFloat(getComputedStyle(el).fontSize));
-  assert.ok(size >= 17, "titles big enough to read: " + size);
+  const size = await page.$eval("#guide .mz__title", el => parseFloat(getComputedStyle(el).fontSize));
+  assert.ok(size >= 20, "titles big enough to read: " + size);
+  // the running number never runs into the time
+  const gap = await page.$eval("#guide .mz__row", r => r.querySelector(".mz__time").getBoundingClientRect().left - r.querySelector(".mz__no").getBoundingClientRect().right);
+  assert.ok(gap >= 2, "number/time overlap: " + gap);
   await page.close();
 });
 
@@ -84,11 +89,13 @@ test("dress code shows its picture; the account page shows the Toss QR, edge to 
     const c = document.createElement("canvas"); c.width = img.naturalWidth; c.height = img.naturalHeight;
     const g = c.getContext("2d"); g.drawImage(img, 0, 0);
     const corner = Array.from(g.getImageData(1, 1, 1, 1).data.slice(0, 3));
+    const lightAlpha = g.getImageData(Math.round(img.naturalWidth * 7.5 / 25), Math.round(img.naturalWidth * 1 / 25), 1, 1).data[3];
     const b = img.getBoundingClientRect();
-    return { nw: img.naturalWidth, nh: img.naturalHeight, corner, w: b.width, href: img.closest("a").getAttribute("href") };
+    return { nw: img.naturalWidth, nh: img.naturalHeight, corner, lightAlpha, w: b.width, href: img.closest("a").getAttribute("href") };
   });
   assert.equal(qr.nw, qr.nh);
   assert.ok(qr.corner.every(v => v < 60), "QR starts at its finder pattern (no white margin): " + qr.corner);
+  assert.equal(qr.lightAlpha, 0, "light modules are transparent, so the page colour shows through");
   assert.ok(qr.w >= 140, "QR big enough to scan: " + qr.w);
   assert.ok(qr.href.includes("accountNo=3522126817493"));
   await page.close();
@@ -107,7 +114,7 @@ test("the guide turns one full page at a time", async () => {
 
 test("numbers in the guide use a sturdy face, not hairline Bodoni", async () => {
   const page = await guide();
-  const faces = await page.evaluate(() => ["#guide .time b", "#guide .acct", "#guide .tl__time b"].map(q => getComputedStyle(document.querySelector(q)).fontFamily));
+  const faces = await page.evaluate(() => ["#guide .time b", "#guide .acct", "#guide .mz__time b"].map(q => getComputedStyle(document.querySelector(q)).fontFamily));
   for (const f of faces) assert.ok(!/^"?Bodoni/.test(f), f);
   await page.close();
 });
@@ -144,14 +151,14 @@ test("the cover leads with the night's name; HRA-Warts is the subtitle", async (
   await page.close();
 });
 
-test("timetable animates: the line draws, dots pop and cards slide in one after another", async () => {
+test("timetable animates: hairlines draw in and each entry rises, one after another", async () => {
   const page = await guide();
   await page.evaluate(() => document.querySelectorAll("#guide .spread")[3].scrollIntoView({ behavior: "instant" }));
   await page.waitForFunction(() => document.querySelector("#guide [data-tl]").classList.contains("is-in"));
-  const a = await page.$$eval("#guide .tl__what", els => els.map(e => [getComputedStyle(e).animationName, parseFloat(getComputedStyle(e).animationDelay)]));
+  const a = await page.$$eval("#guide .mz__body", els => els.map(e => [getComputedStyle(e).animationName, parseFloat(getComputedStyle(e).animationDelay)]));
   assert.equal(a.length, 6);
-  a.forEach(([name, delay], i) => { assert.equal(name, "tl-card"); if (i) assert.ok(delay > a[i - 1][1], "staggered"); });
-  assert.equal(await page.$eval("#guide [data-tl]", el => getComputedStyle(el, "::before").animationName), "tl-line");
+  a.forEach(([name, delay], i) => { assert.equal(name, "mz-in"); if (i) assert.ok(delay > a[i - 1][1], "staggered"); });
+  assert.equal(await page.$eval("#guide .mz__row", el => getComputedStyle(el, "::after").animationName), "rule");
   await page.close();
 });
 
