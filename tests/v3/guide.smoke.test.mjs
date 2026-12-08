@@ -262,3 +262,19 @@ test("the farewell line rises in like TIME TABLE", async () => {
   assert.equal(await page.$eval("#guide .farewell .see", e => getComputedStyle(e).animationName), "rise");
   await page.close();
 });
+
+test("the last page can always reach the top on phones (room for the toolbar folding away)", async () => {
+  const page = await guide("", { viewport: { width: 390, height: 844 } });
+  const r = await page.evaluate(() => {
+    const g = document.querySelector("#guide"), after = getComputedStyle(g, "::after");
+    // simulate the toolbar folding: the large viewport is 80px taller than the small one
+    const probe = document.createElement("div"); probe.style.cssText = "position:absolute;height:calc(100lvh - 100svh)"; document.body.append(probe);
+    const gap = probe.getBoundingClientRect().height; probe.remove();
+    const last = [...g.querySelectorAll(".spread")].pop();
+    return { content: after.content, spacer: parseFloat(after.height), gap, lastTop: last.offsetTop, maxScroll: document.documentElement.scrollHeight - innerHeight };
+  });
+  assert.equal(r.content, '""', "spacer after the last page");
+  assert.ok(Math.abs(r.spacer - r.gap) < 1, "spacer equals the toolbar difference");
+  assert.ok(r.maxScroll >= r.lastTop - 1, "last page can scroll to the top: " + JSON.stringify(r));
+  await page.close();
+});
