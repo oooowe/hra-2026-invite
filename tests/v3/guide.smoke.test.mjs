@@ -233,13 +233,22 @@ test("body text is set in Pretendard; headings stay in 명조", async () => {
   await page.close();
 });
 
-test("timetable items are bold Pretendard; ?font=all sets everything in Pretendard", async () => {
+test("timetable items are medium-weight Pretendard; ?font=all sets everything in Pretendard", async () => {
   const page = await guide();
   const w = await page.$eval("#guide .mz__title", e => getComputedStyle(e).fontWeight);
-  assert.ok(+w >= 700, "bold: " + w);
+  assert.ok(+w >= 400 && +w <= 600, "regular-to-medium, not heavy: " + w);
   await page.close();
   const all = await guide("&font=all");
   const fams = await all.evaluate(() => ["#guide .giant", "#guide .title__main", "#guide .h2", "#guide .ttl__en", "#guide .mz__no", "#guide .farewell .see", "#guide .acct"].map(q => getComputedStyle(document.querySelector(q)).fontFamily));
   fams.forEach(f => assert.match(f, /^"?Pretendard/, f));
   await all.close();
+});
+
+test("v3 has its own link thumbnail (1200x630)", async () => {
+  const page = await guide();
+  const og = await page.$eval('meta[property="og:image"]', m => m.content);
+  assert.equal(og, "https://oooowe.github.io/hra-2026-invite/v3/og.jpg");
+  const r = await page.evaluate(async () => { const i = new Image(); i.src = "og.jpg"; await i.decode(); return [i.naturalWidth, i.naturalHeight]; });
+  assert.deepEqual(r, [1200, 630]);
+  await page.close();
 });
