@@ -60,7 +60,7 @@ test("마법사의 밤 TIME TABLE: a magazine-style list, in order, with duratio
   assert.equal(await page.evaluate(() => document.querySelector("#guide").innerText.includes("그날 밤의 순서")), false);
   const rows = await page.$$eval("#guide .mz__row", li => li.map(l => [l.querySelector(".mz__no").textContent, l.querySelector(".mz__time b").textContent, l.querySelector(".mz__time span").textContent.trim(), l.querySelector(".mz__title").textContent, l.querySelector(".mz__time em").textContent]));
   assert.deepEqual(rows, [
-    ["01", "18:00", "– 18:20", "오프닝", "20분"], ["02", "18:20", "– 19:20", "식사", "60분"], ["03", "19:20", "– 20:00", "퀴즈", "40분"],
+    ["01", "18:00", "– 18:20", "오프닝", "20분"], ["02", "18:20", "– 19:20", "식사", "60분"], ["03", "19:20", "– 20:00", "마법 모자의 시험", "40분"],
     ["04", "20:00", "– 20:10", "쉬는 시간", "10분"], ["05", "20:10", "– 20:30", "세이렌의 멜로디", "20분"], ["06", "20:30", "– 20:40", "마무리", "10분"],
   ]);
   const size = await page.$eval("#guide .mz__title", el => parseFloat(getComputedStyle(el).fontSize));
@@ -114,7 +114,7 @@ test("the guide turns one full page at a time", async () => {
 
 test("numbers in the guide use a sturdy face, not hairline Bodoni", async () => {
   const page = await guide();
-  const faces = await page.evaluate(() => ["#guide .time b", "#guide .acct", "#guide .mz__time b"].map(q => getComputedStyle(document.querySelector(q)).fontFamily));
+  const faces = await page.evaluate(() => ["#guide .time b", "#guide .acct", "#guide .mz__time b", "#guide .giant", "#guide .ttl__en", "#guide .mz__no"].map(q => getComputedStyle(document.querySelector(q)).fontFamily));
   for (const f of faces) assert.ok(!/^"?Bodoni/.test(f), f);
   await page.close();
 });
@@ -172,27 +172,17 @@ test("text plays in again every time its page scrolls back into view", async () 
   await page.close();
 });
 
-test("dress code: neat clothes hanging on a rail that runs edge to edge", async () => {
-  const page = await guide();
-  const r = await page.$eval("#guide .rack svg", el => { const b = el.getBoundingClientRect(); return { l: b.left, w: b.width, vw: innerWidth, items: el.querySelectorAll(".rack__item").length }; });
-  assert.ok(r.l <= 0.5 && Math.abs(r.w - r.vw) < 1, "full width: " + JSON.stringify(r));
-  assert.ok(r.items >= 5, "several garments");
-  await page.close();
-});
-
-test("layout samples ?look=a|b|c: each page fits one phone screen; without a look the extras stay hidden", async () => {
-  for (const look of ["", "a", "b", "c"]) {
-    const page = await guide(look ? "&look=" + look : "");
-    const r = await page.evaluate(() => ({
-      heights: [...document.querySelectorAll("#guide .spread")].map(s => Math.round(s.getBoundingClientRect().height)),
-      extras: [...document.querySelectorAll("#guide .x")].filter(e => getComputedStyle(e).display !== "none").length,
-      stats: getComputedStyle(document.querySelector("#guide .stats")).display,
-      wide: document.documentElement.scrollWidth <= innerWidth,
-    }));
-    assert.ok(r.heights.every(h => h <= 844), (look || "default") + " overflows: " + r.heights);
-    assert.ok(r.wide, (look || "default") + " scrolls sideways");
-    if (!look) assert.equal(r.extras, 0, "default look shows no extras");
-    else { assert.ok(r.extras > 0, look + " shows its extras"); if (look !== "") assert.equal(r.stats, "grid", look + ": stats strip laid out as a row"); }
+test("dress code: four drawings to choose from (?dress=1..4), one shown at a time, no backdrop", async () => {
+  for (const v of ["", "1", "2", "3", "4"]) {
+    const page = await guide(v ? "&dress=" + v : "");
+    const r = await page.evaluate(() => {
+      const shown = [...document.querySelectorAll("#guide .dress__v")].filter(e => getComputedStyle(e).display !== "none");
+      const svg = shown[0] && shown[0].querySelector("svg"), b = svg && svg.getBoundingClientRect();
+      return { shown: shown.map(e => e.dataset.v), w: b && b.width, vw: innerWidth, backdrop: svg && [...svg.children].some(c => c.tagName === "rect" && +c.getAttribute("width") >= 700 && +c.getAttribute("height") >= 300) };
+    });
+    assert.deepEqual(r.shown, [v || "1"]);
+    assert.ok(Math.abs(r.w - r.vw) < 1, "drawing spans the screen: " + r.w);
+    assert.equal(r.backdrop, false, "no backdrop panel");
     await page.close();
   }
 });

@@ -30,7 +30,7 @@ export const MEMOS = {
 export const TIMETABLE = [
   { time: "18:00 – 18:20", title: "오프닝" },
   { time: "18:20 – 19:20", title: "식사" },
-  { time: "19:20 – 20:00", title: "퀴즈" },
+  { time: "19:20 – 20:00", title: "마법 모자의 시험" },
   { time: "20:00 – 20:10", title: "쉬는 시간" },
   { time: "20:10 – 20:30", title: "세이렌의 멜로디" },
   { time: "20:30 – 20:40", title: "마무리" },
