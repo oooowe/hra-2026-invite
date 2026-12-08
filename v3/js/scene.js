@@ -70,7 +70,7 @@ function pageGeometry() {
 
 // door transition looks to choose from (?fx=a|b|c)
 const FX = {
-  a: { rays: 0,    halo: 0.35, burst: 0.5, stream: 0.12, glow: ["#fffdf7", "#f6ecd6", "#e9d6ad"] },  // soft light, cream
+  a: { rays: 0,    halo: 0.1,  burst: 0.5, stream: 0.12, glow: ["#fffdf7", "#f6ecd6", "#e9d6ad"] },  // soft light, cream
   b: { rays: 0,    halo: 0.3,  burst: 0.4, stream: 0.1,  glow: ["#fffdf7", "#f6ecd6", "#e9d6ad"] },  // guide unfolds from the door
   c: { rays: 0.28, halo: 0.45, burst: 1.0, stream: 0.25, glow: ["#fff8e6", "#f2dca8", "#d9b06a"] },  // restrained gold
 };
@@ -174,28 +174,11 @@ export async function createScene(canvas, { quality = "high", fx: fxName = "a", 
   const warm = new THREE.PointLight("#ffd28a", 0, 1.2, 2); warm.position.set(tx(dx0) + doorW / 2, ty(dy0 + dh / 2), 0.08); plane.add(warm);
   let doorOpen = false, camOverride = null;
 
-  // "tap me": gold rings pulse out from the 26th and the door peeks open a crack, light leaking out
-  function ringTexture() {
-    const W = 256, H = Math.round(256 * doorH / doorW), c = document.createElement("canvas"); c.width = W; c.height = H;
-    const g = c.getContext("2d"), m = W * 0.12;
-    g.shadowColor = "rgba(230,170,60,.9)"; g.shadowBlur = W * 0.05;
-    g.strokeStyle = "#e0ae45"; g.lineWidth = W * 0.035;
-    g.beginPath(); g.roundRect(m, m * H / W, W - 2 * m, H - 2 * m * H / W, W * 0.06); g.stroke();
-    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
-  }
-  const ringTex = ringTexture();
-  const rings = [0, 1].map(() => {
-    const r = new THREE.Mesh(new THREE.PlaneGeometry(doorW / 0.76, doorH / 0.76), new THREE.MeshBasicMaterial({ map: ringTex, transparent: true, opacity: 0, depthWrite: false, toneMapped: false }));
-    r.position.set(tx(dx0) + doorW / 2, ty(dy0 + dh / 2), 0.005); plane.add(r); return r;
-  });
+  // "tap me": the door peeks open a crack now and then (the pointing hand is drawn by the page)
   let inviting = false, inviteT0 = 0;
   function stepInvite(now) {
-    if (!inviting || doorOpen) { rings.forEach(r => { r.material.opacity = 0; }); return; }
+    if (!inviting || doorOpen) return;
     const t = (now - inviteT0) / 1000;
-    rings.forEach((r, i) => {
-      const p = ((t / 1.7) + i * 0.5) % 1;
-      r.scale.setScalar(1 + 0.42 * p); r.material.opacity = 0.9 * Math.pow(1 - p, 1.6);
-    });
     const cyc = (t % 2.6) / 2.6, peek = cyc < 0.42 ? Math.sin(cyc / 0.42 * Math.PI) : 0;
     hinge.rotation.y = -0.38 * peek * peek;
     warm.intensity = 0;                                              // light only leaks through the crack (the glow behind), never washes the page
@@ -296,6 +279,7 @@ export async function createScene(canvas, { quality = "high", fx: fxName = "a", 
   let month = 1, flipping = null, last = performance.now(), raf = 0, alive = true;
   const api = {};
   let riffle = 0, kickAt = -1;
+  const lookingAt = new THREE.Vector3();
   function placeCamera(now = performance.now()) {
     const yaw = pointer.sx * 0.12, pitch = 0.17 + pointer.sy * 0.08;
     cal.rotation.y = pointer.sx * 0.03; cal.rotation.x = -pointer.sy * 0.015;
@@ -314,7 +298,7 @@ export async function createScene(canvas, { quality = "high", fx: fxName = "a", 
       target.lerp(c, focus); d += (dF - d) * focus;
     }
     camera.position.set(target.x + Math.sin(yaw) * d, target.y + Math.sin(pitch) * d + settle, target.z + Math.cos(yaw) * Math.cos(pitch) * d);
-    camera.lookAt(target);
+    camera.lookAt(target); lookingAt.copy(target);
   }
   let focus = 0, focusAnim = null;
   let running = true;
@@ -412,6 +396,13 @@ export async function createScene(canvas, { quality = "high", fx: fxName = "a", 
       }
       return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
     },
+    /** Where the door's opening (not the swinging leaf) sits on screen, in CSS px. */
+    openingScreenPoint() {
+      camera.updateMatrixWorld();                                     // mid-frame lookAt can leave the inverse view stale
+      const v = new THREE.Vector3(); glow.getWorldPosition(v); v.project(camera);
+      const r = canvas.getBoundingClientRect();
+      return { x: r.left + (v.x + 1) / 2 * r.width, y: r.top + (1 - v.y) / 2 * r.height };
+    },
     hitDoor26(clientX, clientY) {
       const r = canvas.getBoundingClientRect();
       const ndc = new THREE.Vector2((clientX - r.left) / r.width * 2 - 1, -((clientY - r.top) / r.height) * 2 + 1);
@@ -427,7 +418,7 @@ export async function createScene(canvas, { quality = "high", fx: fxName = "a", 
         const step = now => {
           const k = Math.min(1, (now - t0) / durationMs), e = ease.inOut(k);
           hinge.rotation.y = from + (to - from) * e;
-          warm.intensity = 2.2 * e;
+          warm.intensity = 0.03 * e;                                  // a warm hint on the opening, not a wash over the page
           rays.material.opacity = STYLE.rays * e; halo.material.opacity = STYLE.halo * e;
           emitting = k < 1 ? STYLE.burst : STYLE.stream;                  // a few as it opens, then a gentle stream
           if (k < 1) requestAnimationFrame(step); else resolve();
@@ -440,7 +431,7 @@ export async function createScene(canvas, { quality = "high", fx: fxName = "a", 
       const normal = new THREE.Vector3(0, 0, 1).applyQuaternion(glow.getWorldQuaternion(new THREE.Quaternion()));
       const vt = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
       const endDist = Math.min(doorW / (2 * vt * camera.aspect), doorH / (2 * vt)) * 0.96;
-      const fromPos = camera.position.clone(), fromLook = look.clone();
+      const fromPos = camera.position.clone(), fromLook = lookingAt.clone();   // from the current view, not the page centre
       const toPos = centre.clone().addScaledVector(normal, endDist);
       const t0 = performance.now();
       return new Promise(resolve => {
@@ -458,7 +449,7 @@ export async function createScene(canvas, { quality = "high", fx: fxName = "a", 
       if (focusAnim) focusAnim.resolve();
       return new Promise(resolve => { focusAnim = { t0: performance.now(), ms: durationMs, from: focus, to, resolve }; });
     },
-    /** Make the 26th ask to be tapped (pulsing rings, a door that peeks open). */
+    /** Make the 26th ask to be tapped (the door peeks open a crack now and then). */
     invite(on = true) { if (on && !inviting) inviteT0 = performance.now(); inviting = !!on && !doorOpen; if (!inviting && !doorOpen) { hinge.rotation.y = 0; warm.intensity = 0; gold.emissiveIntensity = 0.3; } },
     setRunning(on) { running = !!on; },
     degrade() {

@@ -24,6 +24,22 @@
   <button class="sr-open" id="openGuide" type="button">안내서 열기</button>
   <div class="loading" id="loading"><span class="loading__bar" id="loadingBar"></span></div>
   <p class="hint" id="hint" hidden>26을 눌러 주세요</p>
+  <!-- a left hand from the bottom-left, index finger on the 26th (placed by main.js at the fingertip) -->
+  <div class="tap-hand" id="tapHand" hidden role="img" aria-label="26을 눌러 주세요">
+    <svg viewBox="0 0 120 200" aria-hidden="true">
+      <g class="tap-hand__h">
+        <rect x="14" y="146" width="88" height="56" rx="8" fill="#1f2a44"/>
+        <rect x="14" y="140" width="88" height="14" rx="5" fill="#f4f1ea"/>
+        <path d="M24 92 q0-14 14-14 h40 q22 0 24 24 v22 q0 22-22 26 H40 q-16-2-16-20 Z" fill="#f3cfae" stroke="#a8724f" stroke-width="3" stroke-linejoin="round"/>
+        <rect x="56" y="2" width="22" height="92" rx="11" fill="#f3cfae" stroke="#a8724f" stroke-width="3"/>
+        <path d="M60 10 h14" stroke="#e7b896" stroke-width="3" stroke-linecap="round"/>
+        <rect x="20" y="78" width="40" height="19" rx="9.5" fill="#f3cfae" stroke="#a8724f" stroke-width="3"/>
+        <rect x="20" y="97" width="40" height="19" rx="9.5" fill="#f3cfae" stroke="#a8724f" stroke-width="3"/>
+        <rect x="22" y="116" width="37" height="18" rx="9" fill="#f3cfae" stroke="#a8724f" stroke-width="3"/>
+        <rect x="44" y="104" width="52" height="20" rx="10" transform="rotate(-24 70 114)" fill="#f3cfae" stroke="#a8724f" stroke-width="3"/>
+      </g>
+    </svg>
+  </div>
   <p class="skiphint" id="skiphint" hidden>화면을 누르면 12월로 넘어가요</p>
 </div>
 
@@ -64,38 +80,16 @@
     <header class="run"><span>드레스코드</span><span>03</span></header>
     <p class="kicker">드레스코드</p>
     <h2 class="poster" data-ink>단정한 옷차림</h2>
-    <figure class="dress" data-fade style="--d:.3s">
-      <svg viewBox="0 0 400 440" role="img" aria-label="검은 원피스와 정장 재킷 일러스트">
-        <rect width="400" height="440" fill="#e8e1d5"/>
-        <rect x="18" y="18" width="364" height="404" fill="none" stroke="#c9bfae" stroke-width="1.5"/>
-        <!-- rail -->
-        <line x1="40" y1="62" x2="360" y2="62" stroke="#8a8172" stroke-width="5" stroke-linecap="round"/>
-        <!-- her: a simple black dress on a hanger -->
-        <g>
-          <path d="M112 62 q0 -12 10 -12" fill="none" stroke="#6f675b" stroke-width="3"/>
-          <path d="M72 96 L112 74 L152 96" fill="none" stroke="#6f675b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-          <path d="M94 88 L90 98 M130 88 L134 98" stroke="#1a1a1a" stroke-width="4"/>
-          <path d="M88 98 Q112 116 136 98 L142 168 Q112 178 82 168 Z" fill="#1d1c1b"/>
-          <path d="M82 168 Q112 178 142 168 L176 372 Q112 392 48 372 Z" fill="#232221"/>
-          <path d="M82 168 Q112 178 142 168" fill="none" stroke="#4a4744" stroke-width="3"/>
-          <path d="M112 182 L104 368 M126 180 L140 370" stroke="#302e2c" stroke-width="2"/>
-          <path d="M96 110 Q104 140 100 160" stroke="#3b3937" stroke-width="3" fill="none"/>
-        </g>
-        <!-- him: a dark suit jacket, white shirt and tie -->
-        <g>
-          <path d="M288 62 q0 -12 10 -12" fill="none" stroke="#6f675b" stroke-width="3"/>
-          <path d="M246 96 L288 74 L330 96" fill="none" stroke="#6f675b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-          <path d="M266 88 L288 98 L310 88 L300 190 L288 200 L276 190 Z" fill="#f4f1ea"/>
-          <path d="M284 100 L292 100 L295 170 L288 182 L281 170 Z" fill="#1a1a1a"/>
-          <path d="M244 100 L268 88 L288 206 L288 380 L238 380 L234 200 Z" fill="#1e1d1c"/>
-          <path d="M332 100 L308 88 L288 206 L288 380 L338 380 L342 200 Z" fill="#1e1d1c"/>
-          <path d="M268 88 L288 206 L270 168 L256 120 Z" fill="#2e2c2a"/>
-          <path d="M308 88 L288 206 L306 168 L320 120 Z" fill="#2e2c2a"/>
-          <path d="M244 100 L226 330 L242 334 L252 170 Z" fill="#191817"/>
-          <path d="M332 100 L350 330 L334 334 L324 170 Z" fill="#191817"/>
-          <circle cx="288" cy="236" r="4" fill="#3f3d3a"/><circle cx="288" cy="270" r="4" fill="#3f3d3a"/>
-          <path d="M252 214 L276 214" stroke="#f4f1ea" stroke-width="5" stroke-linecap="round"/>
-        </g>
+    <figure class="dress rack" data-fade style="--d:.3s">
+      <svg viewBox="0 0 800 640" role="img" aria-label="봉에 나란히 걸린 단정한 옷들: 검은 재킷, 흰 셔츠, 슬랙스, 검은 원피스, 니트">
+        <defs>
+          <linearGradient id="rk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dedcd8"/><stop offset=".78" stop-color="#d2cfca"/><stop offset="1" stop-color="#c8c5bf"/></linearGradient>
+          <filter id="rkblur" x="-20%" y="-200%" width="140%" height="500%"><feGaussianBlur stdDeviation="10"/></filter>
+        </defs>
+        <rect width="800" height="640" fill="url(#rk)"/>
+        <ellipse cx="400" cy="560" rx="300" ry="12" fill="rgba(0,0,0,.22)" filter="url(#rkblur)"/>
+        <rect x="0" y="82" width="800" height="6" fill="#1d1d1d"/>
+        <g class="rack__item" style="--i:0"><path d="M92 96 q0-12 9-12 q8 0 8 7" fill="none" stroke="#2a2a2a" stroke-width="2.5" stroke-linecap="round"/><path d="M42 128 L92 100 L142 128" fill="none" stroke="#2a2a2a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M78 116 L92 176 L106 116 Z" fill="#f2f0eb"/><path d="M88 122 L96 122 L98 168 L92 178 L86 168 Z" fill="#26262a"/><path d="M38 130 L76 114 L92 190 L92 336 L34 336 Z" fill="#1f1f1f"/><path d="M146 130 L108 114 L92 190 L92 336 L150 336 Z" fill="#1f1f1f"/><path d="M76 114 L92 190 L74 168 L62 132 Z M108 114 L92 190 L110 168 L122 132 Z" fill="#2c2c2c"/><path d="M38 130 L22 322 L38 326 L48 178 Z M146 130 L162 322 L146 326 L136 178 Z" fill="#151515"/><circle cx="92" cy="236" r="3.5" fill="#3a3a3a"/><circle cx="92" cy="266" r="3.5" fill="#3a3a3a"/><path d="M48 214 h20" stroke="#f2f0eb" stroke-width="4" stroke-linecap="round"/></g><g class="rack__item" style="--i:1"><path d="M240 96 q0-12 9-12 q8 0 8 7" fill="none" stroke="#2a2a2a" stroke-width="2.5" stroke-linecap="round"/><path d="M190 128 L240 100 L290 128" fill="none" stroke="#2a2a2a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M190 132 L228 116 L252 116 L290 132 L288 326 Q240 338 192 326 Z" fill="#f5f3ee" stroke="#d4cfc5" stroke-width="2"/><path d="M190 132 L174 312 L188 318 L198 176 Z M290 132 L306 312 L292 318 L282 176 Z" fill="#eceae4" stroke="#d4cfc5" stroke-width="2"/><path d="M228 116 L240 138 L220 134 Z M252 116 L240 138 L260 134 Z" fill="#ffffff" stroke="#d4cfc5" stroke-width="2" stroke-linejoin="round"/><path d="M240 138 V330" stroke="#d4cfc5" stroke-width="2"/><circle cx="244" cy="162" r="2.6" fill="#bdb6aa"/><circle cx="244" cy="196" r="2.6" fill="#bdb6aa"/><circle cx="244" cy="230" r="2.6" fill="#bdb6aa"/><circle cx="244" cy="264" r="2.6" fill="#bdb6aa"/><circle cx="244" cy="298" r="2.6" fill="#bdb6aa"/></g><g class="rack__item" style="--i:2"><path d="M400 96 q0-12 9-12 q8 0 8 7" fill="none" stroke="#2a2a2a" stroke-width="2.5" stroke-linecap="round"/><rect x="356" y="98" width="88" height="9" rx="3" fill="#2a2a2a"/><path d="M360 107 L440 107 L446 470 L408 470 L400 196 L392 470 L354 470 Z" fill="#3b3b3e"/><path d="M376 120 L373 466 M424 120 L427 466" stroke="#2c2c2f" stroke-width="2"/><rect x="360" y="107" width="80" height="12" fill="#333336"/></g><g class="rack__item" style="--i:3"><path d="M560 96 q0-12 9-12 q8 0 8 7" fill="none" stroke="#2a2a2a" stroke-width="2.5" stroke-linecap="round"/><path d="M510 128 L560 100 L610 128" fill="none" stroke="#2a2a2a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M542 102 L536 132 M578 102 L584 132" stroke="#232222" stroke-width="4"/><path d="M532 130 Q560 148 588 130 L592 214 Q560 222 528 214 Z" fill="#232222"/><path d="M528 214 Q560 222 592 214 L626 440 Q560 456 494 440 Z" fill="#272626"/><path d="M528 214 Q560 222 592 214" fill="none" stroke="#3d3b39" stroke-width="3"/><path d="M552 224 L540 440 M570 224 L586 440" stroke="#1b1a1a" stroke-width="2"/></g><g class="rack__item" style="--i:4"><path d="M708 96 q0-12 9-12 q8 0 8 7" fill="none" stroke="#2a2a2a" stroke-width="2.5" stroke-linecap="round"/><path d="M658 128 L708 100 L758 128" fill="none" stroke="#2a2a2a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M654 134 Q678 118 694 118 Q708 132 722 118 Q738 118 762 134 L760 312 L656 312 Z" fill="#d9cfbf"/><path d="M654 134 L638 316 L656 318 L664 178 Z M762 134 L778 316 L760 318 L752 178 Z" fill="#d2c7b5"/><path d="M694 118 Q708 132 722 118" fill="none" stroke="#bfb29d" stroke-width="5"/><path d="M656 300 H760 M638 306 L656 308 M778 306 L760 308" stroke="#bfb29d" stroke-width="5"/></g>
       </svg>
     </figure>
     <footer class="folio">03</footer>

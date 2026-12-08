@@ -3,6 +3,7 @@
 
 import { TIMETABLE } from "./data.js";
 
+const REVEALS = "[data-ink],[data-rise],[data-rule],[data-fade],[data-tl]";
 const reduce = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 function toast(msg) {
@@ -31,14 +32,25 @@ export function initGuide(root, cfg = {}, cohort = null) {
   const box = root.querySelector("#timetable");
   const rows = TIMETABLE.length ? TIMETABLE : (Array.isArray(cfg.timetable) ? cfg.timetable : []);
   if (rows.length) {
-    const ul = document.createElement("ul"); ul.className = "tt";
+    // a timeline: start time, a dot on a line that draws itself down, and a card per part of the night
+    const ol = document.createElement("ol"); ol.className = "tl"; ol.setAttribute("data-tl", "");
+    const mins = t => { const m = /(\d{1,2}):(\d{2})/.exec(t || ""); return m ? +m[1] * 60 + +m[2] : null; };
     rows.forEach((r, i) => {
-      const li = document.createElement("li"), t = document.createElement("time"), s = document.createElement("span");
-      li.setAttribute("data-fade", ""); li.style.setProperty("--d", (0.15 + i * 0.12).toFixed(2) + "s");   // rows arrive one after another
-      t.textContent = r.time || ""; s.textContent = r.title || "";
-      li.append(t, s); ul.appendChild(li);
+      const [from, to] = String(r.time || "").split(/\s*[–-]\s*/);
+      const li = document.createElement("li"); li.className = "tl__row"; li.style.setProperty("--i", i);
+      const t = document.createElement("time"); t.className = "tl__time";
+      const b = document.createElement("b"); b.textContent = from || "";
+      t.append(b);
+      if (to) { const e = document.createElement("span"); e.textContent = "– " + to; t.append(e); }
+      const dot = document.createElement("i"); dot.className = "tl__dot"; dot.setAttribute("aria-hidden", "true");
+      const what = document.createElement("div"); what.className = "tl__what";
+      const name = document.createElement("strong"); name.textContent = r.title || "";
+      what.append(name);
+      const d = mins(to) - mins(from);
+      if (to && d > 0) { const em = document.createElement("em"); em.textContent = d + "분"; what.append(em); }
+      li.append(t, dot, what); ol.appendChild(li);
     });
-    box.replaceChildren(ul);
+    box.replaceChildren(ol);
   } else {
     const p = document.createElement("p"); p.className = "tt-empty"; p.textContent = "세부 순서는 곧 안내드릴게요.";
     box.replaceChildren(p);
@@ -59,7 +71,7 @@ export function initGuide(root, cfg = {}, cohort = null) {
       if (e.isIntersecting) e.target.classList.add("is-in");
       else if (e.boundingClientRect.bottom < 0 || e.boundingClientRect.top > innerHeight) e.target.classList.remove("is-in");
     }), { rootMargin: "0px 0px -10% 0px" });
-    root.querySelectorAll("[data-ink],[data-rise],[data-rule],[data-fade]").forEach(el => { el.classList.remove("is-in"); io.observe(el); });
+    root.querySelectorAll(REVEALS).forEach(el => { el.classList.remove("is-in"); io.observe(el); });
   }
 
   return {
@@ -71,7 +83,7 @@ export function initGuide(root, cfg = {}, cohort = null) {
       if (!fromRect || reduce()) { armReveals(); return Promise.resolve(); }
       // hold every entrance in its "before" state while the door frame opens; start them once the page is fully shown
       root.classList.add("js-motion");
-      root.querySelectorAll("[data-ink],[data-rise],[data-rule],[data-fade]").forEach(el => el.classList.remove("is-in"));
+      root.querySelectorAll(REVEALS).forEach(el => el.classList.remove("is-in"));
       const W = innerWidth, H = innerHeight;
       const from = `inset(${fromRect.y}px ${W - fromRect.x - fromRect.w}px ${H - fromRect.y - fromRect.h}px ${fromRect.x}px)`;
       root.classList.add("is-opening");

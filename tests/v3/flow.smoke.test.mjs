@@ -41,13 +41,14 @@ test("a tap while flipping jumps to December within 1s", async () => {
   await page.close();
 });
 
-test("an idle December shows the hint", async () => {
+test("an idle December brings in a pointing hand (no speech bubble, no gold rings)", async () => {
   const { page } = await open();
   await waitPhase(page, "flipping", 15000);
   await page.mouse.click(60, 120);
   await waitPhase(page, "december", 2000);
-  await page.waitForSelector("#hint:not([hidden])", { timeout: 7000 });
-  assert.equal((await page.textContent("#hint")).trim(), "26을 눌러 주세요");
+  await page.waitForFunction(() => !document.getElementById("tapHand").hidden, null, { timeout: 7000 });
+  assert.equal(await page.getAttribute("#tapHand", "aria-label"), "26을 눌러 주세요");
+  assert.equal(await page.evaluate(() => document.getElementById("hint").hidden), true, "no bubble");
   await page.close();
 });
 
@@ -149,16 +150,19 @@ test("about 2.5s into December the camera glides in to the 26th, then invites th
     const before = await page.evaluate(() => window.__scene.door26ScreenRect());
     await page.waitForTimeout(1200);
     assert.equal(await page.evaluate(() => window.__scene.focus), 0, "no zoom before ~2.5s");
-    await page.waitForSelector("#hint:not([hidden])", { timeout: 6000 });
-    assert.ok(Date.now() - t0 > 2400, "hint only after the zoom");
-    const r = await page.evaluate(() => ({ door: window.__scene.door26ScreenRect(), hint: document.querySelector("#hint").getBoundingClientRect().toJSON(), focus: window.__scene.focus }));
+    await page.waitForFunction(() => !document.getElementById("tapHand").hidden, null, { timeout: 6000 });
+    assert.ok(Date.now() - t0 > 2400, "hand only after the zoom");
+    await page.waitForFunction(() => document.getElementById("tapHand").style.left !== "");
+    const r = await page.evaluate(() => { const h = document.getElementById("tapHand"); return { door: window.__scene.door26ScreenRect(), tip: { x: parseFloat(h.style.left), y: parseFloat(h.style.top) }, hand: h.querySelector("svg").getBoundingClientRect().toJSON(), focus: window.__scene.focus }; });
     assert.equal(r.focus, 1);
     assert.equal(await page.evaluate(() => window.__scene.inviting), true, "the 26th pulses and peeks to ask for a tap");
     assert.equal(await page.evaluate(() => window.__scene.deco), true, "Christmas stickers are on by default");
     assert.ok(r.door.h > before.h * 2.2, `door grew: ${before.h} → ${r.door.h}`);
     assert.ok(r.door.x >= 0 && r.door.x + r.door.w <= vp.width && r.door.y >= 0 && r.door.y + r.door.h <= vp.height, "door fully on screen " + JSON.stringify(r.door));
-    const overlap = !(r.hint.right < r.door.x || r.hint.left > r.door.x + r.door.w || r.hint.bottom < r.door.y || r.hint.top > r.door.y + r.door.h);
-    assert.ok(!overlap, "hint never covers the 26");
+    assert.ok(r.tip.x > r.door.x && r.tip.x < r.door.x + r.door.w / 2 && r.tip.y > r.door.y + r.door.h / 2 && r.tip.y < r.door.y + r.door.h, "fingertip on the lower-left of the 26 " + JSON.stringify(r));
+    assert.ok(r.hand.left < r.door.x && r.hand.bottom > r.door.y + r.door.h, "the hand comes in from the bottom-left");
+    const cx = r.door.x + r.door.w / 2, cy = r.door.y + r.door.h * 0.4;
+    assert.equal(await page.evaluate(([x, y]) => document.elementFromPoint(x, y).id, [cx, cy]), "scene", "the hand never blocks the tap");
     await page.mouse.click(r.door.x + r.door.w / 2, r.door.y + r.door.h / 2);
     await waitPhase(page, "guide", 6000);
     } finally { await page.close(); }
@@ -271,4 +275,22 @@ test("?deco=1 still opens door 26 into the guide", async () => {
   await tapDoor(page); await waitPhase(page, "guide", 5000);
   assert.deepEqual(errors, []);
   await page.close();
+});
+
+test("tapping 26 goes straight in: the view never swings back toward the page centre", async () => {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  try {
+    await page.goto(srv.url + "/v3/");
+    await waitPhase(page, "december", 30000);
+    await page.waitForFunction(() => !document.getElementById("tapHand").hidden, null, { timeout: 8000 });
+    const r = await page.evaluate(() => window.__scene.door26ScreenRect());
+    // record where the door's centre sits on screen during the dive: it should stay put and only grow
+    await page.evaluate(() => { window.__track = []; const s = window.__scene; s.onFrame = () => { const q = s.openingScreenPoint(); window.__track.push([q.x, q.y]); }; });
+    await page.mouse.click(r.x + r.w / 2, r.y + r.h / 2);
+    await waitPhase(page, "guide", 8000);
+    const track = await page.evaluate(() => window.__track);
+    const [x0, y0] = track[0];
+    const drift = Math.max(...track.map(([x, y]) => Math.hypot(x - x0, y - y0)));
+    assert.ok(drift < 120, "door centre drifted " + Math.round(drift) + "px (a swing)");
+  } finally { await page.close(); }
 });
