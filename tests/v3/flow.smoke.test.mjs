@@ -116,7 +116,7 @@ test("the share preview image is an absolute URL", async () => {
   const page = await browser.newPage();
   await page.goto(srv.url + "/v3/?skip=guide");
   const og = await page.getAttribute('meta[property="og:image"]', "content");
-  assert.equal(og, "https://oooowe.github.io/hra-2026-invite/v3/og.jpg");
+  assert.equal(og, "https://oooowe.github.io/hra-2026-invite/v3/og-cover.jpg");
   await page.close();
 });
 
@@ -139,7 +139,7 @@ test("on an iPhone-class screen the 3D scene renders at full sharpness", async (
   await page.close();
 });
 
-test("about 2.5s into December the camera glides in to the 26th, then invites the tap", async () => {
+test("about 2s into December the camera glides in to the 26th, then invites the tap", async () => {
   for (const vp of [{ width: 390, height: 844 }, { width: 1280, height: 800 }]) {
     const page = await browser.newPage({ viewport: vp });
     try {
@@ -149,10 +149,10 @@ test("about 2.5s into December the camera glides in to the 26th, then invites th
     await waitPhase(page, "december", 2000);
     const t0 = Date.now();
     const before = await page.evaluate(() => window.__scene.door26ScreenRect());
-    await page.waitForTimeout(1200);
-    assert.equal(await page.evaluate(() => window.__scene.focus), 0, "no zoom before ~2.5s");
+    await page.waitForTimeout(900);
+    assert.equal(await page.evaluate(() => window.__scene.focus), 0, "no zoom before ~2s");
     await page.waitForFunction(() => !document.getElementById("tapHand").hidden, null, { timeout: 6000 });
-    assert.ok(Date.now() - t0 > 2400, "hand only after the zoom");
+    assert.ok(Date.now() - t0 > 1900, "hand only after the zoom");
     await page.waitForFunction(() => document.getElementById("tapHand").style.left !== "");
     const r = await page.evaluate(() => { const h = document.getElementById("tapHand"); return { door: window.__scene.door26ScreenRect(), tip: { x: parseFloat(h.style.left), y: parseFloat(h.style.top) }, hand: h.querySelector("svg").getBoundingClientRect().toJSON(), focus: window.__scene.focus }; });
     assert.equal(r.focus, 1);

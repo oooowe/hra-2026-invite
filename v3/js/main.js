@@ -8,7 +8,7 @@ import { shouldDegrade } from "./perf.js";
 const $ = id => document.getElementById(id);
 const cfg = window.HRA_CONFIG || {};
 const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-const FLIP_MS = 5400, FOCUS_MS = 2500, SCENE_TIMEOUT_MS = 5000;
+const FLIP_MS = 5400, FOCUS_MS = 2000, SCENE_TIMEOUT_MS = 5000;
 const withTimeout = (promise, ms) => Promise.race([promise, new Promise((_, no) => setTimeout(() => no(new Error("timed out")), ms))]);
 
 const state = { phase: null };
