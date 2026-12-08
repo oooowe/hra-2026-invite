@@ -32,23 +32,21 @@ export function initGuide(root, cfg = {}, cohort = null) {
   const box = root.querySelector("#timetable");
   const rows = TIMETABLE.length ? TIMETABLE : (Array.isArray(cfg.timetable) ? cfg.timetable : []);
   if (rows.length) {
-    // a timeline: start time, a dot on a line that draws itself down, and a card per part of the night
-    const ol = document.createElement("ol"); ol.className = "tl"; ol.setAttribute("data-tl", "");
+    // a magazine contents page: a big running number, the time in small type, the part of the night in large serif
+    const ol = document.createElement("ol"); ol.className = "mz"; ol.setAttribute("data-tl", "");
     const mins = t => { const m = /(\d{1,2}):(\d{2})/.exec(t || ""); return m ? +m[1] * 60 + +m[2] : null; };
+    const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
     rows.forEach((r, i) => {
       const [from, to] = String(r.time || "").split(/\s*[–-]\s*/);
-      const li = document.createElement("li"); li.className = "tl__row"; li.style.setProperty("--i", i);
-      const t = document.createElement("time"); t.className = "tl__time";
-      const b = document.createElement("b"); b.textContent = from || "";
-      t.append(b);
-      if (to) { const e = document.createElement("span"); e.textContent = "– " + to; t.append(e); }
-      const dot = document.createElement("i"); dot.className = "tl__dot"; dot.setAttribute("aria-hidden", "true");
-      const what = document.createElement("div"); what.className = "tl__what";
-      const name = document.createElement("strong"); name.textContent = r.title || "";
-      what.append(name);
+      const li = el("li", "mz__row"); li.style.setProperty("--i", i);
+      const body = el("div", "mz__body"), time = el("p", "mz__time");
+      time.append(el("b", null, from || ""));
+      if (to) time.append(el("span", null, " – " + to));
       const d = mins(to) - mins(from);
-      if (to && d > 0) { const em = document.createElement("em"); em.textContent = d + "분"; what.append(em); }
-      li.append(t, dot, what); ol.appendChild(li);
+      if (to && d > 0) time.append(el("em", null, d + "분"));
+      body.append(time, el("strong", "mz__title", r.title || ""));
+      li.append(el("span", "mz__no", String(i + 1).padStart(2, "0")), body);
+      ol.appendChild(li);
     });
     box.replaceChildren(ol);
   } else {

@@ -41,7 +41,7 @@ test("a tap while flipping jumps to December within 1s", async () => {
   await page.close();
 });
 
-test("an idle December brings in a pointing hand (no speech bubble, no gold rings)", async () => {
+test("an idle December brings in a pixel pointing hand (no speech bubble, no gold rings)", async () => {
   const { page } = await open();
   await waitPhase(page, "flipping", 15000);
   await page.mouse.click(60, 120);
@@ -49,6 +49,7 @@ test("an idle December brings in a pointing hand (no speech bubble, no gold ring
   await page.waitForFunction(() => !document.getElementById("tapHand").hidden, null, { timeout: 7000 });
   assert.equal(await page.getAttribute("#tapHand", "aria-label"), "26을 눌러 주세요");
   assert.equal(await page.evaluate(() => document.getElementById("hint").hidden), true, "no bubble");
+  assert.equal(await page.$eval("#tapHand svg", el => el.getAttribute("shape-rendering")), "crispEdges", "a crisp pixel cursor");
   await page.close();
 });
 
@@ -159,7 +160,8 @@ test("about 2.5s into December the camera glides in to the 26th, then invites th
     assert.equal(await page.evaluate(() => window.__scene.deco), true, "Christmas stickers are on by default");
     assert.ok(r.door.h > before.h * 2.2, `door grew: ${before.h} → ${r.door.h}`);
     assert.ok(r.door.x >= 0 && r.door.x + r.door.w <= vp.width && r.door.y >= 0 && r.door.y + r.door.h <= vp.height, "door fully on screen " + JSON.stringify(r.door));
-    assert.ok(r.tip.x > r.door.x && r.tip.x < r.door.x + r.door.w / 2 && r.tip.y > r.door.y + r.door.h / 2 && r.tip.y < r.door.y + r.door.h, "fingertip on the lower-left of the 26 " + JSON.stringify(r));
+    assert.ok(r.tip.x < r.door.x && r.tip.y > r.door.y + r.door.h, "fingertip a little off the 26's lower-left, not on it " + JSON.stringify(r));
+    assert.ok(Math.hypot(r.door.x - r.tip.x, r.tip.y - (r.door.y + r.door.h)) < r.door.h, "…but still close enough to point at it");
     assert.ok(r.hand.left < r.door.x && r.hand.bottom > r.door.y + r.door.h, "the hand comes in from the bottom-left");
     const cx = r.door.x + r.door.w / 2, cy = r.door.y + r.door.h * 0.4;
     assert.equal(await page.evaluate(([x, y]) => document.elementFromPoint(x, y).id, [cx, cy]), "scene", "the hand never blocks the tap");

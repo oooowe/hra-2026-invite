@@ -113,9 +113,9 @@ async function run3D() {
     const h = $("tapHand");
     if (h.hidden) { anchorRaf = 0; return; }
     const r = scene.door26ScreenRect();
-    h.style.setProperty("--hand", Math.round(Math.max(60, Math.min(100, r.h * 0.92))) + "px");
-    h.style.left = (r.x + r.w * 0.34) + "px";                    // fingertip just inside the lower-left of the door
-    h.style.top = (r.y + r.h * 0.86) + "px";
+    h.style.setProperty("--hand", Math.round(Math.max(72, Math.min(130, r.h * 1.25))) + "px");
+    h.style.left = (r.x - r.w * 0.12) + "px";                    // fingertip a little off the door's lower-left corner,
+    h.style.top = (r.y + r.h * 1.12) + "px";                     // pointing up at it rather than sitting on it
     anchorRaf = requestAnimationFrame(anchorHand);
   }
   const showHint = () => {
