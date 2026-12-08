@@ -107,7 +107,7 @@ html.guide-snap{scroll-snap-type:y mandatory}
 /* the last page: the farewell on top, the account and its QR below, replay at the foot */
 .farewell{margin:clamp(8px,3vh,30px) 0 0}
 .farewell .see{margin:0 0 10px;font-size:clamp(28px,min(10vw,5.6svh),56px)}
-.farewell .sign{margin:0}
+.farewell .sign{margin:4px 0 0;font:800 clamp(28px,min(10vw,5.6svh),56px)/1.25 var(--serif);letter-spacing:-.03em}   /* same face as the farewell line above */
 .spread--end .rule{margin:clamp(16px,3.4vh,30px) 0}
 .support{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"k k" "b b" "a a" "q h" "q c" "q n";column-gap:16px;align-items:start;align-content:start}
 .support .kicker{grid-area:k}
