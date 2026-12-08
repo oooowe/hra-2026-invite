@@ -13,6 +13,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,500;6..96,800&family=Noto+Serif:wght@500;600;700&family=Nanum+Myeongjo:wght@400;700;800&family=Noto+Sans+KR:wght@400;700&display=swap">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="looks.css">
 <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }</script>
 </head>
 <body>
@@ -26,8 +27,8 @@
   <p class="hint" id="hint" hidden>26을 눌러 주세요</p>
   <!-- a pixel hand cursor from the bottom-left, pointing at the 26th (placed by main.js at its fingertip) -->
   <div class="tap-hand" id="tapHand" hidden role="img" aria-label="26을 눌러 주세요">
-    <svg viewBox="-1 -1 21 21" shape-rendering="crispEdges" aria-hidden="true">
-      <g class="tap-hand__h"><g transform="translate(.9 .9)"><rect x="11" y="0" width="2" height="1" fill="#111"/><rect x="10" y="1" width="4" height="1" fill="#111"/><rect x="10" y="2" width="4" height="1" fill="#111"/><rect x="10" y="3" width="4" height="1" fill="#111"/><rect x="8" y="4" width="6" height="1" fill="#111"/><rect x="5" y="5" width="9" height="1" fill="#111"/><rect x="3" y="6" width="11" height="1" fill="#111"/><rect x="2" y="7" width="12" height="1" fill="#111"/><rect x="15" y="7" width="2" height="1" fill="#111"/><rect x="1" y="8" width="17" height="1" fill="#111"/><rect x="1" y="9" width="17" height="1" fill="#111"/><rect x="1" y="10" width="16" height="1" fill="#111"/><rect x="1" y="11" width="15" height="1" fill="#111"/><rect x="2" y="12" width="14" height="1" fill="#111"/><rect x="2" y="13" width="13" height="1" fill="#111"/><rect x="3" y="14" width="12" height="1" fill="#111"/><rect x="3" y="15" width="11" height="1" fill="#111"/><rect x="3" y="16" width="11" height="1" fill="#111"/><rect x="3" y="17" width="11" height="1" fill="#111"/></g><rect x="11" y="0" width="2" height="1" fill="#111"/><rect x="10" y="1" width="1" height="1" fill="#111"/><rect x="13" y="1" width="1" height="1" fill="#111"/><rect x="10" y="2" width="1" height="1" fill="#111"/><rect x="13" y="2" width="1" height="1" fill="#111"/><rect x="10" y="3" width="1" height="1" fill="#111"/><rect x="13" y="3" width="1" height="1" fill="#111"/><rect x="8" y="4" width="3" height="1" fill="#111"/><rect x="13" y="4" width="1" height="1" fill="#111"/><rect x="5" y="5" width="3" height="1" fill="#111"/><rect x="10" y="5" width="1" height="1" fill="#111"/><rect x="13" y="5" width="1" height="1" fill="#111"/><rect x="3" y="6" width="2" height="1" fill="#111"/><rect x="7" y="6" width="1" height="1" fill="#111"/><rect x="10" y="6" width="1" height="1" fill="#111"/><rect x="13" y="6" width="1" height="1" fill="#111"/><rect x="2" y="7" width="1" height="1" fill="#111"/><rect x="4" y="7" width="1" height="1" fill="#111"/><rect x="7" y="7" width="1" height="1" fill="#111"/><rect x="10" y="7" width="1" height="1" fill="#111"/><rect x="13" y="7" width="1" height="1" fill="#111"/><rect x="15" y="7" width="2" height="1" fill="#111"/><rect x="1" y="8" width="1" height="1" fill="#111"/><rect x="4" y="8" width="1" height="1" fill="#111"/><rect x="13" y="8" width="2" height="1" fill="#111"/><rect x="17" y="8" width="1" height="1" fill="#111"/><rect x="1" y="9" width="1" height="1" fill="#111"/><rect x="13" y="9" width="1" height="1" fill="#111"/><rect x="17" y="9" width="1" height="1" fill="#111"/><rect x="1" y="10" width="1" height="1" fill="#111"/><rect x="16" y="10" width="1" height="1" fill="#111"/><rect x="1" y="11" width="1" height="1" fill="#111"/><rect x="15" y="11" width="1" height="1" fill="#111"/><rect x="2" y="12" width="1" height="1" fill="#111"/><rect x="15" y="12" width="1" height="1" fill="#111"/><rect x="2" y="13" width="1" height="1" fill="#111"/><rect x="14" y="13" width="1" height="1" fill="#111"/><rect x="3" y="14" width="1" height="1" fill="#111"/><rect x="14" y="14" width="1" height="1" fill="#111"/><rect x="3" y="15" width="1" height="1" fill="#111"/><rect x="13" y="15" width="1" height="1" fill="#111"/><rect x="3" y="16" width="1" height="1" fill="#111"/><rect x="13" y="16" width="1" height="1" fill="#111"/><rect x="3" y="17" width="11" height="1" fill="#111"/><rect x="11" y="1" width="2" height="1" fill="#fff"/><rect x="11" y="2" width="2" height="1" fill="#fff"/><rect x="11" y="3" width="2" height="1" fill="#fff"/><rect x="11" y="4" width="2" height="1" fill="#fff"/><rect x="8" y="5" width="2" height="1" fill="#fff"/><rect x="11" y="5" width="2" height="1" fill="#fff"/><rect x="5" y="6" width="2" height="1" fill="#fff"/><rect x="8" y="6" width="2" height="1" fill="#fff"/><rect x="11" y="6" width="2" height="1" fill="#fff"/><rect x="3" y="7" width="1" height="1" fill="#fff"/><rect x="5" y="7" width="2" height="1" fill="#fff"/><rect x="8" y="7" width="2" height="1" fill="#fff"/><rect x="11" y="7" width="2" height="1" fill="#fff"/><rect x="2" y="8" width="2" height="1" fill="#fff"/><rect x="5" y="8" width="8" height="1" fill="#fff"/><rect x="15" y="8" width="2" height="1" fill="#fff"/><rect x="2" y="9" width="11" height="1" fill="#fff"/><rect x="14" y="9" width="3" height="1" fill="#fff"/><rect x="2" y="10" width="14" height="1" fill="#fff"/><rect x="2" y="11" width="13" height="1" fill="#fff"/><rect x="3" y="12" width="12" height="1" fill="#fff"/><rect x="3" y="13" width="11" height="1" fill="#fff"/><rect x="4" y="14" width="10" height="1" fill="#fff"/><rect x="4" y="15" width="9" height="1" fill="#fff"/><rect x="4" y="16" width="9" height="1" fill="#fff"/></g>
+    <svg viewBox="-1 -1 21 25" shape-rendering="crispEdges" aria-hidden="true">
+      <g class="tap-hand__h"><g transform="translate(.9 .9)"><rect x="11" y="0" width="2" height="1" fill="#111"/><rect x="10" y="1" width="4" height="1" fill="#111"/><rect x="10" y="2" width="4" height="1" fill="#111"/><rect x="10" y="3" width="4" height="1" fill="#111"/><rect x="10" y="4" width="4" height="1" fill="#111"/><rect x="7" y="5" width="7" height="1" fill="#111"/><rect x="4" y="6" width="10" height="1" fill="#111"/><rect x="2" y="7" width="12" height="1" fill="#111"/><rect x="1" y="8" width="13" height="1" fill="#111"/><rect x="1" y="9" width="17" height="1" fill="#111"/><rect x="1" y="10" width="17" height="1" fill="#111"/><rect x="1" y="11" width="16" height="1" fill="#111"/><rect x="1" y="12" width="16" height="1" fill="#111"/><rect x="1" y="13" width="15" height="1" fill="#111"/><rect x="1" y="14" width="15" height="1" fill="#111"/><rect x="1" y="15" width="14" height="1" fill="#111"/><rect x="1" y="16" width="14" height="1" fill="#111"/><rect x="2" y="17" width="12" height="1" fill="#111"/><rect x="2" y="18" width="12" height="1" fill="#111"/><rect x="2" y="19" width="11" height="1" fill="#111"/><rect x="2" y="20" width="11" height="1" fill="#111"/><rect x="2" y="21" width="11" height="1" fill="#111"/></g><rect x="11" y="0" width="2" height="1" fill="#111"/><rect x="10" y="1" width="1" height="1" fill="#111"/><rect x="13" y="1" width="1" height="1" fill="#111"/><rect x="10" y="2" width="1" height="1" fill="#111"/><rect x="13" y="2" width="1" height="1" fill="#111"/><rect x="10" y="3" width="1" height="1" fill="#111"/><rect x="13" y="3" width="1" height="1" fill="#111"/><rect x="10" y="4" width="1" height="1" fill="#111"/><rect x="13" y="4" width="1" height="1" fill="#111"/><rect x="7" y="5" width="4" height="1" fill="#111"/><rect x="13" y="5" width="1" height="1" fill="#111"/><rect x="4" y="6" width="4" height="1" fill="#111"/><rect x="10" y="6" width="1" height="1" fill="#111"/><rect x="13" y="6" width="1" height="1" fill="#111"/><rect x="2" y="7" width="3" height="1" fill="#111"/><rect x="7" y="7" width="1" height="1" fill="#111"/><rect x="10" y="7" width="1" height="1" fill="#111"/><rect x="13" y="7" width="1" height="1" fill="#111"/><rect x="1" y="8" width="1" height="1" fill="#111"/><rect x="4" y="8" width="1" height="1" fill="#111"/><rect x="7" y="8" width="1" height="1" fill="#111"/><rect x="10" y="8" width="1" height="1" fill="#111"/><rect x="13" y="8" width="1" height="1" fill="#111"/><rect x="1" y="9" width="1" height="1" fill="#111"/><rect x="4" y="9" width="1" height="1" fill="#111"/><rect x="7" y="9" width="1" height="1" fill="#111"/><rect x="10" y="9" width="1" height="1" fill="#111"/><rect x="13" y="9" width="5" height="1" fill="#111"/><rect x="1" y="10" width="1" height="1" fill="#111"/><rect x="4" y="10" width="1" height="1" fill="#111"/><rect x="7" y="10" width="1" height="1" fill="#111"/><rect x="10" y="10" width="1" height="1" fill="#111"/><rect x="13" y="10" width="1" height="1" fill="#111"/><rect x="17" y="10" width="1" height="1" fill="#111"/><rect x="1" y="11" width="1" height="1" fill="#111"/><rect x="4" y="11" width="1" height="1" fill="#111"/><rect x="13" y="11" width="1" height="1" fill="#111"/><rect x="16" y="11" width="1" height="1" fill="#111"/><rect x="1" y="12" width="1" height="1" fill="#111"/><rect x="13" y="12" width="1" height="1" fill="#111"/><rect x="16" y="12" width="1" height="1" fill="#111"/><rect x="1" y="13" width="1" height="1" fill="#111"/><rect x="15" y="13" width="1" height="1" fill="#111"/><rect x="1" y="14" width="1" height="1" fill="#111"/><rect x="15" y="14" width="1" height="1" fill="#111"/><rect x="1" y="15" width="1" height="1" fill="#111"/><rect x="14" y="15" width="1" height="1" fill="#111"/><rect x="1" y="16" width="1" height="1" fill="#111"/><rect x="14" y="16" width="1" height="1" fill="#111"/><rect x="2" y="17" width="1" height="1" fill="#111"/><rect x="13" y="17" width="1" height="1" fill="#111"/><rect x="2" y="18" width="1" height="1" fill="#111"/><rect x="13" y="18" width="1" height="1" fill="#111"/><rect x="2" y="19" width="1" height="1" fill="#111"/><rect x="12" y="19" width="1" height="1" fill="#111"/><rect x="2" y="20" width="1" height="1" fill="#111"/><rect x="12" y="20" width="1" height="1" fill="#111"/><rect x="2" y="21" width="11" height="1" fill="#111"/><rect x="11" y="1" width="2" height="1" fill="#fff"/><rect x="11" y="2" width="2" height="1" fill="#fff"/><rect x="11" y="3" width="2" height="1" fill="#fff"/><rect x="11" y="4" width="2" height="1" fill="#fff"/><rect x="11" y="5" width="2" height="1" fill="#fff"/><rect x="8" y="6" width="2" height="1" fill="#fff"/><rect x="11" y="6" width="2" height="1" fill="#fff"/><rect x="5" y="7" width="2" height="1" fill="#fff"/><rect x="8" y="7" width="2" height="1" fill="#fff"/><rect x="11" y="7" width="2" height="1" fill="#fff"/><rect x="2" y="8" width="2" height="1" fill="#fff"/><rect x="5" y="8" width="2" height="1" fill="#fff"/><rect x="8" y="8" width="2" height="1" fill="#fff"/><rect x="11" y="8" width="2" height="1" fill="#fff"/><rect x="2" y="9" width="2" height="1" fill="#fff"/><rect x="5" y="9" width="2" height="1" fill="#fff"/><rect x="8" y="9" width="2" height="1" fill="#fff"/><rect x="11" y="9" width="2" height="1" fill="#fff"/><rect x="2" y="10" width="2" height="1" fill="#fff"/><rect x="5" y="10" width="2" height="1" fill="#fff"/><rect x="8" y="10" width="2" height="1" fill="#fff"/><rect x="11" y="10" width="2" height="1" fill="#fff"/><rect x="14" y="10" width="3" height="1" fill="#fff"/><rect x="2" y="11" width="2" height="1" fill="#fff"/><rect x="5" y="11" width="8" height="1" fill="#fff"/><rect x="14" y="11" width="2" height="1" fill="#fff"/><rect x="2" y="12" width="11" height="1" fill="#fff"/><rect x="14" y="12" width="2" height="1" fill="#fff"/><rect x="2" y="13" width="13" height="1" fill="#fff"/><rect x="2" y="14" width="13" height="1" fill="#fff"/><rect x="2" y="15" width="12" height="1" fill="#fff"/><rect x="2" y="16" width="12" height="1" fill="#fff"/><rect x="3" y="17" width="10" height="1" fill="#fff"/><rect x="3" y="18" width="10" height="1" fill="#fff"/><rect x="3" y="19" width="9" height="1" fill="#fff"/><rect x="3" y="20" width="9" height="1" fill="#fff"/></g>
     </svg>
   </div>
   <p class="skiphint" id="skiphint" hidden>화면을 누르면 12월로 넘어가요</p>
@@ -35,27 +36,36 @@
 
 <!-- the final guide, revealed through door 26 -->
 <main class="guide" id="guide" hidden>
-  <section class="spread spread--cover" data-folio="01">
+  <section class="spread spread--cover" id="p1" data-folio="01">
     <header class="run"><span>HRA 마법사의 밤</span><span data-who>HRA</span></header>
     <div class="roof" data-fade style="--d:0s"><b>HRA 2026</b><span>송년회에 참석해주셔서 감사합니다</span></div>
     <p class="giant" data-rise style="--d:.12s" aria-hidden="true">26</p>
     <h1 class="title"><span class="title__pre" data-fade style="--d:.45s">2026 20기 송년회</span><span class="title__main" data-ink style="--d:.6s">HRA 마법사의 밤</span></h1>
     <p class="sub" data-fade style="--d:.8s">HRA-Warts</p>
+    <p class="ed x" data-fade style="--d:.7s"><span>No.20</span><span>2026년 12월 26일 토요일</span><span>제주</span></p>
     <p class="deck" data-fade style="--d:.85s">그날 밤의 모든 안내를 이곳에 담았습니다.</p>
     <hr class="rule" data-rule style="--d:.95s">
     <div class="letter">
       <p data-fade style="--d:1.1s">마법 같은 연말의 밤, 기꺼이 초대에 응해주신 교수님과 선배님께 깊은 감사를 전합니다.</p>
       <p data-fade style="--d:1.25s">여러분의 응답으로 HRA-Warts의 문이 활짝 열렸습니다. 잊지 못할 연말의 추억을 함께할 그날의 최종 안내서를 확인해 주세요.</p>
     </div>
+    <ol class="index x" data-fade style="--d:1.35s">
+      <li><a href="#p2"><span>일시와 장소</span><i>2면</i></a></li>
+      <li><a href="#p3"><span>드레스코드</span><i>3면</i></a></li>
+      <li><a href="#p4"><span>TIME TABLE</span><i>4면</i></a></li>
+      <li><a href="#p5"><span>후원 계좌</span><i>5면</i></a></li>
+    </ol>
     <footer class="folio">01</footer>
   </section>
 
-  <section class="spread" data-folio="02">
+  <section class="spread" id="p2" data-folio="02">
     <header class="run"><span>일시와 장소</span><span>02</span></header>
     <p class="kicker">일시</p>
     <h2 class="h2" data-ink>12월 26일 (토)</h2>
     <p class="time" data-rise><b>18:00</b> <i>–</i> <b>21:00</b></p>
+    <dl class="stats x" data-fade style="--d:.3s"><div><dt>26</dt><dd>12월의 토요일</dd></div><div><dt>18:00</dt><dd>문이 열리는 시각</dd></div><div><dt>3</dt><dd>시간의 마법</dd></div></dl>
     <hr class="rule" data-rule>
+    <p class="dinkus x" aria-hidden="true">* * *</p>
     <p class="kicker">장소</p>
     <h2 class="h2" data-ink>더 블랭크 제주</h2>
     <p class="addr">제주시 도남서길 22, 1층</p>
@@ -63,10 +73,11 @@
       <a class="btn" data-map href="https://map.naver.com/p/search/%EB%8D%94%20%EB%B8%94%EB%9E%AD%ED%81%AC%20%EC%A0%9C%EC%A3%BC" target="_blank" rel="noopener">네이버지도</a>
       <a class="btn" data-map href="https://map.kakao.com/link/search/%EB%8D%94%20%EB%B8%94%EB%9E%AD%ED%81%AC%20%EC%A0%9C%EC%A3%BC" target="_blank" rel="noopener">카카오맵</a>
     </div>
+    <p class="cont x">드레스코드는 3면에 계속 ☞</p>
     <footer class="folio">02</footer>
   </section>
 
-  <section class="spread" data-folio="03">
+  <section class="spread" id="p3" data-folio="03">
     <header class="run"><span>드레스코드</span><span>03</span></header>
     <p class="kicker">드레스코드</p>
     <h2 class="poster" data-ink>단정한 옷차림</h2>
@@ -82,17 +93,19 @@
         <g class="rack__item" style="--i:0"><path d="M92 96 q0-12 9-12 q8 0 8 7" fill="none" stroke="#2a2a2a" stroke-width="2.5" stroke-linecap="round"/><path d="M42 128 L92 100 L142 128" fill="none" stroke="#2a2a2a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M78 116 L92 176 L106 116 Z" fill="#f2f0eb"/><path d="M88 122 L96 122 L98 168 L92 178 L86 168 Z" fill="#26262a"/><path d="M38 130 L76 114 L92 190 L92 336 L34 336 Z" fill="#1f1f1f"/><path d="M146 130 L108 114 L92 190 L92 336 L150 336 Z" fill="#1f1f1f"/><path d="M76 114 L92 190 L74 168 L62 132 Z M108 114 L92 190 L110 168 L122 132 Z" fill="#2c2c2c"/><path d="M38 130 L22 322 L38 326 L48 178 Z M146 130 L162 322 L146 326 L136 178 Z" fill="#151515"/><circle cx="92" cy="236" r="3.5" fill="#3a3a3a"/><circle cx="92" cy="266" r="3.5" fill="#3a3a3a"/><path d="M48 214 h20" stroke="#f2f0eb" stroke-width="4" stroke-linecap="round"/></g><g class="rack__item" style="--i:1"><path d="M240 96 q0-12 9-12 q8 0 8 7" fill="none" stroke="#2a2a2a" stroke-width="2.5" stroke-linecap="round"/><path d="M190 128 L240 100 L290 128" fill="none" stroke="#2a2a2a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M190 132 L228 116 L252 116 L290 132 L288 326 Q240 338 192 326 Z" fill="#f5f3ee" stroke="#d4cfc5" stroke-width="2"/><path d="M190 132 L174 312 L188 318 L198 176 Z M290 132 L306 312 L292 318 L282 176 Z" fill="#eceae4" stroke="#d4cfc5" stroke-width="2"/><path d="M228 116 L240 138 L220 134 Z M252 116 L240 138 L260 134 Z" fill="#ffffff" stroke="#d4cfc5" stroke-width="2" stroke-linejoin="round"/><path d="M240 138 V330" stroke="#d4cfc5" stroke-width="2"/><circle cx="244" cy="162" r="2.6" fill="#bdb6aa"/><circle cx="244" cy="196" r="2.6" fill="#bdb6aa"/><circle cx="244" cy="230" r="2.6" fill="#bdb6aa"/><circle cx="244" cy="264" r="2.6" fill="#bdb6aa"/><circle cx="244" cy="298" r="2.6" fill="#bdb6aa"/></g><g class="rack__item" style="--i:2"><path d="M400 96 q0-12 9-12 q8 0 8 7" fill="none" stroke="#2a2a2a" stroke-width="2.5" stroke-linecap="round"/><rect x="356" y="98" width="88" height="9" rx="3" fill="#2a2a2a"/><path d="M360 107 L440 107 L446 470 L408 470 L400 196 L392 470 L354 470 Z" fill="#3b3b3e"/><path d="M376 120 L373 466 M424 120 L427 466" stroke="#2c2c2f" stroke-width="2"/><rect x="360" y="107" width="80" height="12" fill="#333336"/></g><g class="rack__item" style="--i:3"><path d="M560 96 q0-12 9-12 q8 0 8 7" fill="none" stroke="#2a2a2a" stroke-width="2.5" stroke-linecap="round"/><path d="M510 128 L560 100 L610 128" fill="none" stroke="#2a2a2a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M542 102 L536 132 M578 102 L584 132" stroke="#232222" stroke-width="4"/><path d="M532 130 Q560 148 588 130 L592 214 Q560 222 528 214 Z" fill="#232222"/><path d="M528 214 Q560 222 592 214 L626 440 Q560 456 494 440 Z" fill="#272626"/><path d="M528 214 Q560 222 592 214" fill="none" stroke="#3d3b39" stroke-width="3"/><path d="M552 224 L540 440 M570 224 L586 440" stroke="#1b1a1a" stroke-width="2"/></g><g class="rack__item" style="--i:4"><path d="M708 96 q0-12 9-12 q8 0 8 7" fill="none" stroke="#2a2a2a" stroke-width="2.5" stroke-linecap="round"/><path d="M658 128 L708 100 L758 128" fill="none" stroke="#2a2a2a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M654 134 Q678 118 694 118 Q708 132 722 118 Q738 118 762 134 L760 312 L656 312 Z" fill="#d9cfbf"/><path d="M654 134 L638 316 L656 318 L664 178 Z M762 134 L778 316 L760 318 L752 178 Z" fill="#d2c7b5"/><path d="M694 118 Q708 132 722 118" fill="none" stroke="#bfb29d" stroke-width="5"/><path d="M656 300 H760 M638 306 L656 308 M778 306 L760 308" stroke="#bfb29d" stroke-width="5"/></g>
       </svg>
     </figure>
+    <p class="cont x">TIME TABLE은 4면에 계속 ☞</p>
     <footer class="folio">03</footer>
   </section>
 
-  <section class="spread" data-folio="04">
+  <section class="spread" id="p4" data-folio="04">
     <header class="run"><span>타임테이블</span><span>04</span></header>
     <h2 class="ttl"><span class="ttl__ko" data-fade style="--d:.05s">마법사의 밤</span><span class="ttl__en" data-rise style="--d:.15s">TIME TABLE</span></h2>
     <div id="timetable"></div>
+    <p class="cont x">후원 계좌는 5면에 계속 ☞</p>
     <footer class="folio">04</footer>
   </section>
 
-  <section class="spread" data-folio="05">
+  <section class="spread" id="p5" data-folio="05">
     <header class="run"><span>후원 계좌</span><span>05</span></header>
     <p class="kicker">후원 계좌</p>
     <p class="bank" id="acctBank">NH농협</p>
@@ -103,10 +116,11 @@
       <img src="assets/qr.png" width="532" height="532" alt="후원 계좌로 보내는 토스 QR 코드">
     </a>
     <p class="qr-note">휴대폰에서는 QR을 누르면 토스 송금 화면이 열려요</p>
+    <p class="cont x">마지막 면에 계속 ☞</p>
     <footer class="folio">05</footer>
   </section>
 
-  <section class="spread spread--end" data-folio="06">
+  <section class="spread spread--end" id="p6" data-folio="06">
     <header class="run"><span>끝면</span><span>06</span></header>
     <p class="see" data-ink>2026.12.26 18:00에 뵙겠습니다.</p>
     <p class="sign" data-who>HRA</p>

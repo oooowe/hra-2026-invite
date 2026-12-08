@@ -179,3 +179,28 @@ test("dress code: neat clothes hanging on a rail that runs edge to edge", async 
   assert.ok(r.items >= 5, "several garments");
   await page.close();
 });
+
+test("layout samples ?look=a|b|c: each page fits one phone screen; without a look the extras stay hidden", async () => {
+  for (const look of ["", "a", "b", "c"]) {
+    const page = await guide(look ? "&look=" + look : "");
+    const r = await page.evaluate(() => ({
+      heights: [...document.querySelectorAll("#guide .spread")].map(s => Math.round(s.getBoundingClientRect().height)),
+      extras: [...document.querySelectorAll("#guide .x")].filter(e => getComputedStyle(e).display !== "none").length,
+      stats: getComputedStyle(document.querySelector("#guide .stats")).display,
+      wide: document.documentElement.scrollWidth <= innerWidth,
+    }));
+    assert.ok(r.heights.every(h => h <= 844), (look || "default") + " overflows: " + r.heights);
+    assert.ok(r.wide, (look || "default") + " scrolls sideways");
+    if (!look) assert.equal(r.extras, 0, "default look shows no extras");
+    else { assert.ok(r.extras > 0, look + " shows its extras"); if (look !== "") assert.equal(r.stats, "grid", look + ": stats strip laid out as a row"); }
+    await page.close();
+  }
+});
+
+test("the pointing hand is a tall pixel cursor, like a mouse hand", async () => {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  await page.goto(srv.url + "/v3/?skip=guide");
+  const vb = await page.$eval("#tapHand svg", el => el.getAttribute("viewBox").split(" ").map(Number));
+  assert.ok(vb[3] / vb[2] > 1.15, "taller than wide: " + vb);
+  await page.close();
+});
