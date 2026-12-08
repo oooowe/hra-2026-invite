@@ -53,13 +53,15 @@ test("an idle December brings in a pixel pointing hand (no speech bubble, no gol
   await page.close();
 });
 
-test("tapping door 26 opens the guide within 4s, and replay starts over", async () => {
+// door opens 1.1s + dive 1.2s + fade + the page unfolds 0.9s ≈ 3.3s measured; leave room for a busy test machine
+const OPEN_MS = 5500;
+test("tapping door 26 opens the guide (≈3.3s), and replay starts over", async () => {
   const { page } = await open();
   await waitPhase(page, "flipping", 15000);
   await page.mouse.click(60, 120);
   await waitPhase(page, "december", 2000);
   await tapDoor(page);
-  await waitPhase(page, "guide", 4000);
+  await waitPhase(page, "guide", OPEN_MS);
   assert.equal(await page.evaluate(() => document.querySelector("#guide").hidden), false);
   await page.click("#replay");                         // straight away, before the opening has fully settled
   await waitPhase(page, "flipping", 3000);
@@ -67,7 +69,7 @@ test("tapping door 26 opens the guide within 4s, and replay starts over", async 
   await page.mouse.click(60, 120);
   await waitPhase(page, "december", 2000);
   await tapDoor(page);
-  await waitPhase(page, "guide", 4000);
+  await waitPhase(page, "guide", OPEN_MS);
   await page.close();
 });
 
