@@ -109,17 +109,20 @@ async function run3D() {
   let skip = null, hintTimer = 0, opening = false;
   // a hand from the bottom-left points its index finger at the 26th and follows it as the calendar sways
   let anchorRaf = 0;
-  function anchorHand() {
-    const h = $("tapHand");
-    if (h.hidden) { anchorRaf = 0; return; }
-    const r = scene.door26ScreenRect();
+  function placeHand() {
+    const h = $("tapHand"), r = scene.door26ScreenRect();
     h.style.setProperty("--hand", Math.round(Math.max(72, Math.min(130, r.h * 1.25))) + "px");
     h.style.left = (r.x - r.w * 0.12) + "px";                    // fingertip a little off the door's lower-left corner,
     h.style.top = (r.y + r.h * 1.12) + "px";                     // pointing up at it rather than sitting on it
+  }
+  function anchorHand() {
+    if ($("tapHand").hidden) { anchorRaf = 0; return; }
+    placeHand();
     anchorRaf = requestAnimationFrame(anchorHand);
   }
   const showHint = () => {
     if (!focused) return;
+    placeHand();                                                  // in place before the first frame it is seen
     $("tapHand").hidden = false;
     if (!anchorRaf) anchorRaf = requestAnimationFrame(anchorHand);
   };

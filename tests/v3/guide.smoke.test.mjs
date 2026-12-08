@@ -194,13 +194,12 @@ test("the pointing hand is a tall pixel cursor, like a mouse hand", async () => 
   await page.close();
 });
 
-test("the cover 26 and HRA 2026 share Fraunces; the farewell and HRA 20기 share one face", async () => {
+test("the cover 26 and HRA 2026 share Fraunces; the closing HRA 20기 is set like the cover's HRA-Warts", async () => {
   const page = await guide();
-  const f = await page.evaluate(() => ["#guide .giant", "#guide .roof b", "#guide .farewell .see", "#guide .farewell .sign"].map(q => { const c = getComputedStyle(document.querySelector(q)); return c.fontFamily + "|" + c.fontWeight; }));
-  assert.ok(/^"?Fraunces/.test(f[0]) && /^"?Fraunces/.test(f[1]), String(f));
-  assert.equal(f[2], f[3], "farewell line and HRA 20기 in the same face and weight");
-  const sz = await page.evaluate(() => [".see", ".sign"].map(q => getComputedStyle(document.querySelector("#guide .farewell " + q)).fontSize));
-  assert.equal(sz[0], sz[1], "and the same size");
+  const f = await page.evaluate(() => ["#guide .giant", "#guide .roof b"].map(q => getComputedStyle(document.querySelector(q)).fontFamily));
+  assert.ok(f.every(x => /^"?Fraunces/.test(x)), String(f));
+  const st = await page.evaluate(() => ["#guide .sub", "#guide .farewell .sign"].map(q => { const c = getComputedStyle(document.querySelector(q)); return [c.fontFamily, c.fontWeight, c.fontSize, c.letterSpacing, c.color].join("|"); }));
+  assert.equal(st[1], st[0], "HRA 20기 matches HRA-Warts");
   await page.close();
 });
 

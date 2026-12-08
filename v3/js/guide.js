@@ -58,6 +58,7 @@ export function initGuide(root, cfg = {}, cohort = null) {
   root.querySelector("#copyBtn").addEventListener("click", () => copyText(root.querySelector("#acctNum").textContent.replace(/\D/g, "")));
 
   let io = null;
+  const toTop = () => { const html = document.documentElement, b = html.style.scrollBehavior; html.style.scrollBehavior = "auto"; window.scrollTo(0, 0); html.scrollTop = 0; html.style.scrollBehavior = b; };
   function armReveals() {
     if (reduce() || !("IntersectionObserver" in window)) { root.classList.remove("js-motion"); return; }
     root.classList.add("js-motion");
@@ -73,8 +74,10 @@ export function initGuide(root, cfg = {}, cohort = null) {
     /** Reveal the guide, opening outward from the door frame rect when given. */
     show(fromRect) {
       root.hidden = false;
-      document.documentElement.classList.add("guide-snap");
-      window.scrollTo(0, 0);
+      // always open at the cover: jump to the top first, and only then turn snapping on, so the browser
+      // (Safari in particular) cannot snap back to the page that was showing last time
+      toTop();
+      requestAnimationFrame(() => { toTop(); document.documentElement.classList.add("guide-snap"); });
       if (!fromRect || reduce()) { armReveals(); return Promise.resolve(); }
       // hold every entrance in its "before" state while the door frame opens; start them once the page is fully shown
       root.classList.add("js-motion");
@@ -83,11 +86,12 @@ export function initGuide(root, cfg = {}, cohort = null) {
       const from = `inset(${fromRect.y}px ${W - fromRect.x - fromRect.w}px ${H - fromRect.y - fromRect.h}px ${fromRect.x}px)`;
       root.classList.add("is-opening");
       const anim = root.animate([{ clipPath: from }, { clipPath: "inset(0px 0px 0px 0px)" }], { duration: 900, easing: "cubic-bezier(.7,0,.2,1)" });
-      return anim.finished.catch(() => {}).then(() => { root.classList.remove("is-opening"); armReveals(); });
+      return anim.finished.catch(() => {}).then(() => { root.classList.remove("is-opening"); toTop(); armReveals(); });
     },
     hide() {
+      document.documentElement.classList.remove("guide-snap");   // snapping off first, then back to the top
+      toTop();
       root.hidden = true;
-      document.documentElement.classList.remove("guide-snap");
       if (io) io.disconnect();
     },
   };
