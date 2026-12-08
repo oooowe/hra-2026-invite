@@ -54,13 +54,15 @@ test("cohort label: HRA 20기 by default, a ?g= link still names its own cohort"
   await page.close();
 });
 
-test("the night's timetable is listed in order", async () => {
+test("the night's timetable is a timeline of cards, in order, with durations", async () => {
   const page = await guide();
-  const rows = await page.$$eval("#guide .tt li", li => li.map(l => l.innerText.replace(/\s+/g, " ").trim()));
+  const rows = await page.$$eval("#guide .tl__row", li => li.map(l => [l.querySelector(".tl__time b").textContent, l.querySelector(".tl__time span").textContent, l.querySelector(".tl__what strong").textContent, l.querySelector(".tl__what em").textContent]));
   assert.deepEqual(rows, [
-    "18:00 – 18:20 오프닝", "18:20 – 19:20 식사", "19:20 – 20:00 퀴즈",
-    "20:00 – 20:10 쉬는 시간", "20:10 – 20:30 세이렌의 멜로디", "20:30 – 20:40 마무리",
+    ["18:00", "– 18:20", "오프닝", "20분"], ["18:20", "– 19:20", "식사", "60분"], ["19:20", "– 20:00", "퀴즈", "40분"],
+    ["20:00", "– 20:10", "쉬는 시간", "10분"], ["20:10", "– 20:30", "세이렌의 멜로디", "20분"], ["20:30", "– 20:40", "마무리", "10분"],
   ]);
+  const size = await page.$eval("#guide .tl__what strong", el => parseFloat(getComputedStyle(el).fontSize));
+  assert.ok(size >= 17, "titles big enough to read: " + size);
   await page.close();
 });
 
@@ -72,7 +74,7 @@ test("start and end time sit on one line", async () => {
   await page.close();
 });
 
-test("dress code shows a dark illustration; the account page shows the Toss QR, edge to edge", async () => {
+test("dress code shows its picture; the account page shows the Toss QR, edge to edge", async () => {
   const page = await guide();
   const dress = await page.$eval("#guide .dress svg", el => { const b = el.getBoundingClientRect(); return { w: b.width, h: b.height }; });
   assert.ok(dress.w > 150 && dress.h > 150, JSON.stringify(dress));
@@ -105,7 +107,7 @@ test("the guide turns one full page at a time", async () => {
 
 test("numbers in the guide use a sturdy face, not hairline Bodoni", async () => {
   const page = await guide();
-  const faces = await page.evaluate(() => ["#guide .time b", "#guide .acct", "#guide .tt time"].map(q => getComputedStyle(document.querySelector(q)).fontFamily));
+  const faces = await page.evaluate(() => ["#guide .time b", "#guide .acct", "#guide .tl__time b"].map(q => getComputedStyle(document.querySelector(q)).fontFamily));
   for (const f of faces) assert.ok(!/^"?Bodoni/.test(f), f);
   await page.close();
 });
@@ -142,17 +144,20 @@ test("the cover leads with the night's name; HRA-Warts is the subtitle", async (
   await page.close();
 });
 
-test("timetable rows animate in one after another, like the other text", async () => {
+test("timetable animates: the line draws, dots pop and cards slide in one after another", async () => {
   const page = await guide();
-  const d = await page.$$eval("#guide .tt li", li => li.map(l => [l.hasAttribute("data-fade"), parseFloat(l.style.getPropertyValue("--d"))]));
-  assert.equal(d.length, 6);
-  d.forEach(([fade, delay], i) => { assert.ok(fade, "row " + i); if (i) assert.ok(delay > d[i - 1][1], "staggered"); });
+  await page.evaluate(() => document.querySelectorAll("#guide .spread")[3].scrollIntoView({ behavior: "instant" }));
+  await page.waitForFunction(() => document.querySelector("#guide [data-tl]").classList.contains("is-in"));
+  const a = await page.$$eval("#guide .tl__what", els => els.map(e => [getComputedStyle(e).animationName, parseFloat(getComputedStyle(e).animationDelay)]));
+  assert.equal(a.length, 6);
+  a.forEach(([name, delay], i) => { assert.equal(name, "tl-card"); if (i) assert.ok(delay > a[i - 1][1], "staggered"); });
+  assert.equal(await page.$eval("#guide [data-tl]", el => getComputedStyle(el, "::before").animationName), "tl-line");
   await page.close();
 });
 
 test("text plays in again every time its page scrolls back into view", async () => {
   const page = await guide();
-  const state = () => page.evaluate(() => document.querySelector("#guide .tt li").classList.contains("is-in"));
+  const state = () => page.evaluate(() => document.querySelector("#guide [data-tl]").classList.contains("is-in"));
   const go = i => page.evaluate(i => document.querySelectorAll("#guide .spread")[i].scrollIntoView({ behavior: "instant" }), i);
   await go(3); await page.waitForTimeout(400); assert.equal(await state(), true, "in on first visit");
   await go(0); await page.waitForTimeout(400); assert.equal(await state(), false, "reset once out of sight");
@@ -160,8 +165,10 @@ test("text plays in again every time its page scrolls back into view", async () 
   await page.close();
 });
 
-test("dress code shows a simple dress and a suit", async () => {
+test("dress code: neat clothes hanging on a rail that runs edge to edge", async () => {
   const page = await guide();
-  assert.match(await page.$eval("#guide .dress svg", el => el.getAttribute("aria-label")), /원피스.*정장/);
+  const r = await page.$eval("#guide .rack svg", el => { const b = el.getBoundingClientRect(); return { l: b.left, w: b.width, vw: innerWidth, items: el.querySelectorAll(".rack__item").length }; });
+  assert.ok(r.l <= 0.5 && Math.abs(r.w - r.vw) < 1, "full width: " + JSON.stringify(r));
+  assert.ok(r.items >= 5, "several garments");
   await page.close();
 });

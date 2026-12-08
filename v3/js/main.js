@@ -107,22 +107,23 @@ async function run3D() {
   stage.addEventListener("pointercancel", release);
 
   let skip = null, hintTimer = 0, opening = false;
-  // the hint hangs just under the 26th (below its ribbon) and follows it as the calendar sways
+  // a hand from the bottom-left points its index finger at the 26th and follows it as the calendar sways
   let anchorRaf = 0;
-  function anchorHint() {
-    const h = $("hint");
-    if (h.hidden || !h.classList.contains("hint--door")) { anchorRaf = 0; return; }
+  function anchorHand() {
+    const h = $("tapHand");
+    if (h.hidden) { anchorRaf = 0; return; }
     const r = scene.door26ScreenRect();
-    h.style.left = Math.min(innerWidth - h.offsetWidth / 2 - 10, Math.max(h.offsetWidth / 2 + 10, r.x + r.w / 2)) + "px";
-    h.style.top = Math.min(innerHeight - h.offsetHeight - 14, r.y + r.h * 2.05) + "px";
-    h.style.setProperty("--arrow-x", (r.x + r.w / 2 - parseFloat(h.style.left)) + "px");
-    anchorRaf = requestAnimationFrame(anchorHint);
+    h.style.setProperty("--hand", Math.round(Math.max(60, Math.min(100, r.h * 0.92))) + "px");
+    h.style.left = (r.x + r.w * 0.34) + "px";                    // fingertip just inside the lower-left of the door
+    h.style.top = (r.y + r.h * 0.86) + "px";
+    anchorRaf = requestAnimationFrame(anchorHand);
   }
   const showHint = () => {
-    const h = $("hint"); h.textContent = "26을 눌러 주세요"; h.hidden = false;
-    if (focused) { h.classList.add("hint--door"); if (!anchorRaf) anchorRaf = requestAnimationFrame(anchorHint); }
+    if (!focused) return;
+    $("tapHand").hidden = false;
+    if (!anchorRaf) anchorRaf = requestAnimationFrame(anchorHand);
   };
-  const hideHint = () => { const h = $("hint"); h.hidden = true; h.classList.remove("hint--door"); h.style.left = h.style.top = ""; };
+  const hideHint = () => { $("hint").hidden = true; $("tapHand").hidden = true; };
 
   async function playFromSeptember() {
     hideHint(); $("skiphint").hidden = true;
