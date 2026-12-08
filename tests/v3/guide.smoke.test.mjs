@@ -172,19 +172,17 @@ test("text plays in again every time its page scrolls back into view", async () 
   await page.close();
 });
 
-test("dress code: four drawings to choose from (?dress=1..4), one shown at a time, no backdrop", async () => {
-  for (const v of ["", "1", "2", "3", "4"]) {
-    const page = await guide(v ? "&dress=" + v : "");
-    const r = await page.evaluate(() => {
-      const shown = [...document.querySelectorAll("#guide .dress__v")].filter(e => getComputedStyle(e).display !== "none");
-      const svg = shown[0] && shown[0].querySelector("svg"), b = svg && svg.getBoundingClientRect();
-      return { shown: shown.map(e => e.dataset.v), w: b && b.width, vw: innerWidth, backdrop: svg && [...svg.children].some(c => c.tagName === "rect" && +c.getAttribute("width") >= 700 && +c.getAttribute("height") >= 300) };
-    });
-    assert.deepEqual(r.shown, [v || "1"]);
-    assert.ok(Math.abs(r.w - r.vw) < 1, "drawing spans the screen: " + r.w);
-    assert.equal(r.backdrop, false, "no backdrop panel");
-    await page.close();
-  }
+test("dress code: the clothes rail drawing, edge to edge, no backdrop", async () => {
+  const page = await guide();
+  const r = await page.evaluate(() => {
+    const svg = document.querySelector("#guide .dress svg"), b = svg.getBoundingClientRect();
+    return { n: document.querySelectorAll("#guide .dress svg").length, items: svg.querySelectorAll(".rack__item").length, w: b.width, vw: innerWidth,
+      backdrop: [...svg.children].some(c => c.tagName === "rect" && +c.getAttribute("width") >= 700 && +c.getAttribute("height") >= 300) };
+  });
+  assert.equal(r.n, 1); assert.equal(r.items, 5);
+  assert.ok(Math.abs(r.w - r.vw) < 1, "drawing spans the screen: " + r.w);
+  assert.equal(r.backdrop, false, "no backdrop panel");
+  await page.close();
 });
 
 test("the pointing hand is a tall pixel cursor, like a mouse hand", async () => {
@@ -193,4 +191,17 @@ test("the pointing hand is a tall pixel cursor, like a mouse hand", async () => 
   const vb = await page.$eval("#tapHand svg", el => el.getAttribute("viewBox").split(" ").map(Number));
   assert.ok(vb[3] / vb[2] > 1.15, "taller than wide: " + vb);
   await page.close();
+});
+
+test("the 26 samples (?num=1..6) change the cover 26 together with HRA 2026 and HRA 20기", async () => {
+  const seen = new Set();
+  for (const v of ["", "1", "2", "3", "4", "5", "6"]) {
+    const page = await guide(v ? "&num=" + v : "");
+    const f = await page.evaluate(() => ["#guide .giant", "#guide .roof b", "#guide .sign"].map(q => getComputedStyle(document.querySelector(q)).fontFamily));
+    assert.ok(f[0] === f[1] && f[1] === f[2], "one face for all three: " + f);
+    assert.ok(!/^"?Bodoni/.test(f[0]), f[0]);
+    seen.add(f[0] + (v === "6" ? "+gold" : ""));
+    await page.close();
+  }
+  assert.ok(seen.size >= 6, "six distinct samples: " + [...seen]);
 });

@@ -3,7 +3,9 @@
   --paper:#f3efe7; --ink:#141210; --ink2:#3f3a34; --rule:#1c1a18; --red:#a3202a; --gold:#c8a24a; --studio:#d3ccc1;
   --num:"Bodoni Moda","Times New Roman",serif;
   --fig:"Noto Serif",Georgia,serif;
-  --disp:"Fraunces","Noto Serif",Georgia,serif;   /* big display numbers and words: heavy, even strokes that read at any size */   /* numbers people need to read: sturdy, low contrast */
+  --disp:"Fraunces","Noto Serif",Georgia,serif;
+  /* the hero face: the cover's 26, "HRA 2026" and the closing "HRA 20기" (samples: ?num=1..6) */
+  --hero:"Fraunces","Noto Serif",Georgia,serif; --hero-w:900; --hero-s:normal;   /* big display numbers and words: heavy, even strokes that read at any size */   /* numbers people need to read: sturdy, low contrast */
   --serif:"Nanum Myeongjo","Noto Serif KR",serif;
   --sans:"Noto Sans KR",system-ui,-apple-system,sans-serif;
   --gut:max(22px,6vw,env(safe-area-inset-left,0px));
@@ -49,9 +51,9 @@ html.guide-snap{scroll-snap-type:y mandatory}
 .run{display:flex;justify-content:space-between;gap:12px;font:500 12.5px/1 var(--sans);color:var(--ink2);padding-bottom:12px;border-bottom:1px solid var(--rule);margin-bottom:clamp(22px,6vh,48px)}
 .folio{position:absolute;left:var(--gut);bottom:24px;font:600 14px/1 var(--fig);color:var(--ink2)}
 .roof{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
-.roof b{font:800 22px/1 var(--num);letter-spacing:-.01em}
+.roof b{font:var(--hero-w) var(--hero-s) 22px/1 var(--hero);letter-spacing:0}
 .roof span{font:700 14px/1.4 var(--serif)}
-.giant{font:900 clamp(140px,min(64vw,30svh),380px)/.8 var(--disp);letter-spacing:-.05em;font-variant-numeric:lining-nums;color:var(--red);margin:clamp(18px,4vh,40px) 0 10px -.04em}
+.giant{font:var(--hero-w) var(--hero-s) clamp(140px,min(64vw,30svh),380px)/.8 var(--hero);letter-spacing:var(--hero-ls,-.05em);font-variant-numeric:lining-nums;color:var(--red);background:var(--hero-fill,none);-webkit-background-clip:text;background-clip:text;margin:clamp(18px,4vh,40px) 0 10px -.04em}
 .title{margin:6px 0 4px;word-break:keep-all}
 .title__pre{display:block;font:800 clamp(17px,4.8vw,24px)/1.3 var(--serif);letter-spacing:-.01em;color:var(--red);margin-bottom:6px}
 .title__main{display:block;font:800 clamp(36px,10.6vw,60px)/1.1 var(--serif);letter-spacing:-.04em}
@@ -69,9 +71,6 @@ html.guide-snap{scroll-snap-type:y mandatory}
 .dress{margin:auto calc(-1 * var(--gut));width:calc(100% + 2 * var(--gut))}
 /* drawings only: no backdrop, just a soft shadow so the clothes sit on the page */
 .dress__art{display:block;width:100%;height:auto;max-height:calc(100svh - 280px);overflow:visible;filter:drop-shadow(0 12px 14px rgba(20,18,16,.16))}
-.dress__v:not([data-v="1"]){display:none}
-html[data-dress] .dress__v{display:none}
-html[data-dress="1"] .dress__v[data-v="1"],html[data-dress="2"] .dress__v[data-v="2"],html[data-dress="3"] .dress__v[data-v="3"],html[data-dress="4"] .dress__v[data-v="4"]{display:block}
 .js-motion .dress.is-in .rack__item{animation:hang .9s cubic-bezier(.2,.9,.25,1.25) calc(.35s + var(--i) * .1s) both;transform-box:fill-box;transform-origin:50% 0}
 @keyframes hang{from{opacity:0;transform:translateY(-14px) rotate(-4deg)}}
 .btns{display:flex;gap:10px;flex-wrap:wrap}
@@ -107,7 +106,7 @@ html[data-dress="1"] .dress__v[data-v="1"],html[data-dress="2"] .dress__v[data-v
 .qr-note{font:500 13px/1.5 var(--sans);color:var(--ink2);margin:0}
 .spread--end{justify-content:flex-start}
 .see{font:800 clamp(34px,10vw,56px)/1.25 var(--serif);letter-spacing:-.03em;margin:auto 0 14px;word-break:keep-all}
-.sign{font:800 26px/1 var(--num);letter-spacing:.08em;margin:0 0 34px}
+.sign{font:var(--hero-w) var(--hero-s) 26px/1 var(--hero);letter-spacing:.06em;margin:0 0 34px}
 .toast{position:fixed;left:50%;bottom:calc(28px + env(safe-area-inset-bottom,0px));translate:-50% 16px;opacity:0;background:var(--ink);color:var(--paper);font:700 13px/1 var(--sans);padding:13px 16px;transition:.3s var(--ease);pointer-events:none;z-index:9;white-space:nowrap}
 .toast.is-on{opacity:1;translate:-50% 0}
 
@@ -137,3 +136,11 @@ html[data-dress="1"] .dress__v[data-v="1"],html[data-dress="2"] .dress__v[data-v
 body.bg-dark .skiphint{color:rgba(243,237,226,.75)}
 body.bg-dark .loading{background:rgba(243,237,226,.2)}
 body.bg-dark .loading__bar{background:#f3ede2}
+
+/* 26 samples */
+html[data-num="2"]{--hero:"Playfair Display",Georgia,serif;--hero-w:900;--hero-s:italic;--hero-ls:-.03em}
+html[data-num="3"]{--hero:"Abril Fatface",Georgia,serif;--hero-w:400;--hero-ls:-.02em}
+html[data-num="4"]{--hero:"DM Serif Display",Georgia,serif;--hero-w:400;--hero-ls:-.04em}
+html[data-num="5"]{--hero:"Noto Serif",Georgia,serif;--hero-w:900;--hero-ls:-.06em}
+html[data-num="6"]{--hero-fill:linear-gradient(160deg,#f6e3a0 0%,#d9b25a 38%,#b8892e 55%,#f3dc96 72%,#c99a3e 100%)}
+html[data-num="6"] .giant{-webkit-text-fill-color:transparent;filter:drop-shadow(0 2px 0 rgba(120,80,20,.35))}
