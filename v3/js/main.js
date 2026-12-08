@@ -18,9 +18,9 @@ function setPhase(p) {
   if (typeof window.__onPhase === "function") window.__onPhase(p);
 }
 
-// layout samples for the guide: ?look=a|b|c (none = the current design)
-const look = new URLSearchParams(location.search).get("look");
-if (/^[abc]$/.test(look || "")) document.documentElement.dataset.look = look;
+// dress-code drawing samples: ?dress=1..4 (1 by default)
+const dressV = new URLSearchParams(location.search).get("dress");
+if (/^[1-4]$/.test(dressV || "")) document.documentElement.dataset.dress = dressV;
 
 const guide = initGuide($("guide"), cfg, getCohort(location.search, location.hash, cfg.cohorts) || getCohort("?g=" + DEFAULT_COHORT, "", cfg.cohorts));
 const stage = $("stage");
