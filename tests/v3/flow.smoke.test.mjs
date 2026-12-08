@@ -296,3 +296,49 @@ test("tapping 26 goes straight in: the view never swings back toward the page ce
     assert.ok(drift < 120, "door centre drifted " + Math.round(drift) + "px (a swing)");
   } finally { await page.close(); }
 });
+
+test("after replaying from the bottom of the guide, the next visit starts at the top", async () => {
+  for (const vp of [{ width: 390, height: 844 }, devices["iPhone 13"]]) {
+    const page = await browser.newPage(vp.viewport ? { ...vp } : { viewport: vp });
+    try {
+      await page.goto(srv.url + "/v3/");
+      await waitPhase(page, "flipping", 30000);
+      await page.mouse.click(60, 120); await waitPhase(page, "december", 3000);
+      await tapDoor(page); await waitPhase(page, "guide", 8000);
+      await page.waitForTimeout(600);
+      await page.evaluate(() => { const s = document.querySelectorAll("#guide .spread"); s[s.length - 1].scrollIntoView({ behavior: "instant" }); });
+      await page.waitForTimeout(600);
+      await page.click("#replay");
+      await waitPhase(page, "flipping", 5000);
+      await page.mouse.click(60, 120); await waitPhase(page, "december", 3000);
+      await tapDoor(page); await waitPhase(page, "guide", 8000);
+      await page.waitForTimeout(1500);
+      const r = await page.evaluate(() => ({ y: scrollY, top: document.querySelector("#guide .spread").getBoundingClientRect().top }));
+      assert.ok(r.y < 2 && Math.abs(r.top) < 2, "starts at the cover: " + JSON.stringify(r));
+    } finally { await page.close(); }
+  }
+});
+
+test("the pointing hand arrives smoothly: placed before it shows, no jump when it starts tapping", async () => {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  try {
+    await page.goto(srv.url + "/v3/");
+    await waitPhase(page, "december", 30000);
+    // record the hand's position every frame from the moment it is shown
+    await page.evaluate(() => {
+      window.__hand = [];
+      const h = document.getElementById("tapHand");
+      new MutationObserver(() => { if (!h.hidden && !window.__handT) { window.__handT = performance.now(); (function tick() { const r = h.querySelector("svg").getBoundingClientRect(); window.__hand.push([performance.now() - window.__handT, r.left, r.top]); if (performance.now() - window.__handT < 2200) requestAnimationFrame(tick); else window.__handDone = true; })(); } })
+        .observe(h, { attributes: true, attributeFilter: ["hidden"] });
+    });
+    await page.waitForFunction(() => window.__handDone, null, { timeout: 15000 });
+    const tr = await page.evaluate(() => window.__hand);
+    // the very first frame is already near its final place (not at the screen's corner)
+    const last = tr[tr.length - 1];
+    assert.ok(Math.hypot(tr[0][1] - last[1], tr[0][2] - last[2]) < 60, "first frame far from its place: " + JSON.stringify([tr[0], last]));
+    // no jump: movement per 60fps frame stays small (headless frames can be slow, so normalise by time)
+    let worst = 0;
+    for (let i = 1; i < tr.length; i++) worst = Math.max(worst, Math.hypot(tr[i][1] - tr[i - 1][1], tr[i][2] - tr[i - 1][2]) / Math.max(1, (tr[i][0] - tr[i - 1][0]) / 16.7));
+    assert.ok(worst < 4, "hand jumped " + worst.toFixed(1) + "px per frame");
+  } finally { await page.close(); }
+});

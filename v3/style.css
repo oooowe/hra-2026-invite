@@ -31,7 +31,7 @@ html.guide-snap{scroll-snap-type:y mandatory}
 /* the pointing hand (a pixel cursor): its box origin is the fingertip; it leans in from the bottom-left and taps */
 .tap-hand{position:absolute;left:0;top:0;width:0;height:0;z-index:4;pointer-events:none;transform:rotate(40deg);animation:hand-in .7s var(--ease) both}
 .tap-hand svg{position:absolute;left:calc(var(--hand,84px) * -13 / 21);top:calc(var(--hand,84px) * -1 / 21);width:var(--hand,84px);height:auto;overflow:visible;filter:drop-shadow(0 6px 8px rgba(0,0,0,.28))}
-.tap-hand__h{animation:hand-tap 1.3s cubic-bezier(.4,0,.2,1) .7s infinite}
+.tap-hand__h{animation:hand-tap 1.3s cubic-bezier(.4,0,.2,1) .7s infinite both}   /* 'both': rests in the first pose while it waits, so tapping starts without a jump */
 @keyframes hand-in{from{opacity:0;translate:-18px 26px}}
 @keyframes hand-tap{0%,100%{transform:translateY(3px)}40%,55%{transform:translateY(-1px)}}
 @media (prefers-reduced-motion: reduce){.tap-hand,.tap-hand__h{animation:none}}
@@ -107,7 +107,7 @@ html.guide-snap{scroll-snap-type:y mandatory}
 /* the last page: the farewell on top, the account and its QR below, replay at the foot */
 .farewell{margin:clamp(8px,3vh,30px) 0 0}
 .farewell .see{margin:0 0 10px;font-size:clamp(28px,min(10vw,5.6svh),56px)}
-.farewell .sign{margin:4px 0 0;font:800 clamp(28px,min(10vw,5.6svh),56px)/1.25 var(--serif);letter-spacing:-.03em}   /* same face as the farewell line above */
+.farewell .sign{margin:12px 0 0;font:700 clamp(16px,4.4vw,20px)/1.2 var(--fig);letter-spacing:.14em;color:var(--ink2)}   /* set like the cover's "HRA-Warts" */
 .spread--end .rule{margin:clamp(16px,3.4vh,30px) 0}
 .support{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"k k" "b b" "a a" "q h" "q c" "q n";column-gap:16px;align-items:start;align-content:start}
 .support .kicker{grid-area:k}
