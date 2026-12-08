@@ -243,3 +243,15 @@ test("surroundings ?bg=a|b|c|d all load, reach the guide, and dark ones lighten 
     await page.close();
   }
 });
+
+test("?deco=1 still opens door 26 into the guide", async () => {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  const errors = []; page.on("pageerror", e => errors.push(e.message));
+  await page.goto(srv.url + "/v3/?deco=1");
+  await waitPhase(page, "flipping", 30000);
+  await page.mouse.click(60, 120); await waitPhase(page, "december", 3000);
+  assert.equal(await page.evaluate(() => window.__scene.deco), true);
+  await tapDoor(page); await waitPhase(page, "guide", 5000);
+  assert.deepEqual(errors, []);
+  await page.close();
+});

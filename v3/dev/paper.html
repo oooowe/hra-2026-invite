@@ -12,10 +12,10 @@
 <script type="module">
 import { ensureFonts, drawMonthPage, PAPER } from "../js/paper.js";
 const q = new URLSearchParams(location.search);
-const month = Number(q.get("m") || 12), doors = q.get("doors") === "1";
+const month = Number(q.get("m") || 12), doors = q.get("doors") === "1", deco = q.get("deco") === "1";
 const c = document.getElementById("c");
 const fontsReady = await ensureFonts(3000);
-const L = drawMonthPage(c, month, { doors });
+const L = drawMonthPage(c, month, { doors, deco });
 const g = c.getContext("2d", { willReadFrequently: true });
 const bg = [0xf4, 0xef, 0xe4];
 window.__paper = {

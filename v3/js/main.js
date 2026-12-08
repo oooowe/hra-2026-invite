@@ -74,7 +74,7 @@ async function run3D() {
   const { createScene } = await withTimeout(import("./scene.js"), SCENE_TIMEOUT_MS);
   const fxParam = new URLSearchParams(location.search).get("fx") || "a";
   const bgParam = new URLSearchParams(location.search).get("bg") || "b";
-  const scene = await withTimeout(createScene($("scene"), { quality: pickQuality(), fx: fxParam, bg: bgParam }), SCENE_TIMEOUT_MS);
+  const scene = await withTimeout(createScene($("scene"), { quality: pickQuality(), fx: fxParam, bg: bgParam, deco: new URLSearchParams(location.search).get("deco") === "1" }), SCENE_TIMEOUT_MS);
   document.body.classList.toggle("bg-dark", !!scene.backdropDark);
   window.__scene = scene;
   progress(1);

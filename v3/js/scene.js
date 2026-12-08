@@ -75,7 +75,7 @@ const FX = {
   c: { rays: 0.28, halo: 0.45, burst: 1.0, stream: 0.25, glow: ["#fff8e6", "#f2dca8", "#d9b06a"] },  // restrained gold
 };
 
-export async function createScene(canvas, { quality = "high", fx: fxName = "a", bg = "a" } = {}) {
+export async function createScene(canvas, { quality = "high", fx: fxName = "a", bg = "a", deco = false } = {}) {
   const look_fx = FX[fxName] ? fxName : "a", STYLE = FX[look_fx];
   const low = quality === "low";
   // never trade resolution for speed: text on the calendar must stay sharp (iPhones report 4 cores and land in "low")
@@ -132,7 +132,7 @@ export async function createScene(canvas, { quality = "high", fx: fxName = "a", 
     const c = document.createElement("canvas");
     // pages seen at rest get the most pixels: December (read, tapped) and January (the opening shot)
     [c.width, c.height] = m === 12 ? [2048, 2867] : m === 1 ? [1400, 1960] : FAST(m) ? [512, 717] : [1000, 1400];
-    const layout = drawMonthPage(c, m, { doors: m === 12 });
+    const layout = drawMonthPage(c, m, { doors: m === 12, deco });
     const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = maxAniso;
     const geom = pageGeometry();
     // printed ink stays ink-dark: the page is kept out of tone mapping
@@ -231,7 +231,7 @@ export async function createScene(canvas, { quality = "high", fx: fxName = "a", 
 
   // fonts that arrive late (slow network, past ensureFonts' cap): redraw the pages once more
   function redrawPages() {
-    for (const p of pages) { p.layout = drawMonthPage(p.canvas, p.month, { doors: p.month === 12 }); p.tex.needsUpdate = true; }
+    for (const p of pages) { p.layout = drawMonthPage(p.canvas, p.month, { doors: p.month === 12, deco }); p.tex.needsUpdate = true; }
     faceCanvas.getContext("2d").drawImage(dec.canvas, dx0, dy0, dw, dh, 0, 0, faceCanvas.width, faceCanvas.height);
     faceTex.needsUpdate = true;
   }
@@ -310,6 +310,7 @@ export async function createScene(canvas, { quality = "high", fx: fxName = "a", 
   Object.defineProperty(api, "doorVisible", { get: () => plane.visible, enumerable: true });
   api.fx = fx;
   api.fxVariant = look_fx;
+  api.deco = !!deco;
   api.backdrop = backdrop.name; api.backdropDark = backdrop.dark;
   Object.defineProperty(api, "pointer", { get: () => ({ x: pointer.x, y: pointer.y }), enumerable: true });
   Object.assign(api, {
