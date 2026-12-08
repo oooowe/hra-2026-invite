@@ -18,10 +18,6 @@ function setPhase(p) {
   if (typeof window.__onPhase === "function") window.__onPhase(p);
 }
 
-// samples for the cover's 26: ?num=1..6 (1 by default)
-const numV = new URLSearchParams(location.search).get("num");
-if (/^[1-6]$/.test(numV || "")) document.documentElement.dataset.num = numV;
-
 const guide = initGuide($("guide"), cfg, getCohort(location.search, location.hash, cfg.cohorts) || getCohort("?g=" + DEFAULT_COHORT, "", cfg.cohorts));
 const stage = $("stage");
 

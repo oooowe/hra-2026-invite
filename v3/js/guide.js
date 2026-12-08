@@ -34,7 +34,6 @@ export function initGuide(root, cfg = {}, cohort = null) {
   if (rows.length) {
     // a magazine contents page: a big running number, the time in small type, the part of the night in large serif
     const ol = document.createElement("ol"); ol.className = "mz"; ol.setAttribute("data-tl", "");
-    const mins = t => { const m = /(\d{1,2}):(\d{2})/.exec(t || ""); return m ? +m[1] * 60 + +m[2] : null; };
     const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
     rows.forEach((r, i) => {
       const [from, to] = String(r.time || "").split(/\s*[–-]\s*/);
@@ -42,8 +41,6 @@ export function initGuide(root, cfg = {}, cohort = null) {
       const body = el("div", "mz__body"), time = el("p", "mz__time");
       time.append(el("b", null, from || ""));
       if (to) time.append(el("span", null, " – " + to));
-      const d = mins(to) - mins(from);
-      if (to && d > 0) time.append(el("em", null, d + "분"));
       body.append(time, el("strong", "mz__title", r.title || ""));
       li.append(el("span", "mz__no", String(i + 1).padStart(2, "0")), body);
       ol.appendChild(li);
