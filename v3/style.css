@@ -87,7 +87,7 @@ html.guide-snap{scroll-snap-type:y mandatory}
 .mz__no{font:800 italic clamp(28px,8.4vw,40px)/.95 var(--disp);color:var(--red);letter-spacing:-.03em;font-variant-numeric:lining-nums}
 .mz__time{display:flex;align-items:baseline;gap:6px;margin:2px 0 4px;font:700 14px/1.2 var(--disp);color:var(--ink2);font-variant-numeric:lining-nums tabular-nums}
 .mz__time b{font-weight:900;font-size:18px;color:var(--ink)}
-.mz__title{display:block;font:800 clamp(21px,6.2vw,28px)/1.25 var(--sans);letter-spacing:-.03em;word-break:keep-all}
+.mz__title{display:block;font:500 clamp(21px,6.2vw,28px)/1.25 var(--sans);letter-spacing:-.025em;word-break:keep-all}
 /* in: the hairlines draw left to right, then each entry rises */
 .js-motion [data-tl] .mz__row::after{transform:scaleX(0)}
 .js-motion [data-tl] .mz__no,.js-motion [data-tl] .mz__body{opacity:0}

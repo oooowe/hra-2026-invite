@@ -116,7 +116,7 @@ test("the share preview image is an absolute URL", async () => {
   const page = await browser.newPage();
   await page.goto(srv.url + "/v3/?skip=guide");
   const og = await page.getAttribute('meta[property="og:image"]', "content");
-  assert.equal(og, "https://oooowe.github.io/hra-2026-invite/og.jpg");
+  assert.equal(og, "https://oooowe.github.io/hra-2026-invite/v3/og.jpg");
   await page.close();
 });
 
