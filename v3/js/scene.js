@@ -174,6 +174,34 @@ export async function createScene(canvas, { quality = "high", fx: fxName = "a", 
   const warm = new THREE.PointLight("#ffd28a", 0, 1.2, 2); warm.position.set(tx(dx0) + doorW / 2, ty(dy0 + dh / 2), 0.08); plane.add(warm);
   let doorOpen = false, camOverride = null;
 
+  // "tap me": gold rings pulse out from the 26th and the door peeks open a crack, light leaking out
+  function ringTexture() {
+    const W = 256, H = Math.round(256 * doorH / doorW), c = document.createElement("canvas"); c.width = W; c.height = H;
+    const g = c.getContext("2d"), m = W * 0.12;
+    g.shadowColor = "rgba(230,170,60,.9)"; g.shadowBlur = W * 0.05;
+    g.strokeStyle = "#e0ae45"; g.lineWidth = W * 0.035;
+    g.beginPath(); g.roundRect(m, m * H / W, W - 2 * m, H - 2 * m * H / W, W * 0.06); g.stroke();
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+  }
+  const ringTex = ringTexture();
+  const rings = [0, 1].map(() => {
+    const r = new THREE.Mesh(new THREE.PlaneGeometry(doorW / 0.76, doorH / 0.76), new THREE.MeshBasicMaterial({ map: ringTex, transparent: true, opacity: 0, depthWrite: false, toneMapped: false }));
+    r.position.set(tx(dx0) + doorW / 2, ty(dy0 + dh / 2), 0.005); plane.add(r); return r;
+  });
+  let inviting = false, inviteT0 = 0;
+  function stepInvite(now) {
+    if (!inviting || doorOpen) { rings.forEach(r => { r.material.opacity = 0; }); return; }
+    const t = (now - inviteT0) / 1000;
+    rings.forEach((r, i) => {
+      const p = ((t / 1.7) + i * 0.5) % 1;
+      r.scale.setScalar(1 + 0.42 * p); r.material.opacity = 0.9 * Math.pow(1 - p, 1.6);
+    });
+    const cyc = (t % 2.6) / 2.6, peek = cyc < 0.42 ? Math.sin(cyc / 0.42 * Math.PI) : 0;
+    hinge.rotation.y = -0.38 * peek * peek;
+    warm.intensity = 0;                                              // light only leaks through the crack (the glow behind), never washes the page
+    gold.emissiveIntensity = 0.3 + 0.12 * (0.5 + 0.5 * Math.sin(t * 4));
+  }
+
   // the door's light: slow-turning rays, a soft halo, and gold sparkles that drift out toward us
   function raysTexture() {
     const c = document.createElement("canvas"); c.width = c.height = 512;
@@ -226,6 +254,7 @@ export async function createScene(canvas, { quality = "high", fx: fxName = "a", 
     }
     sparkGeo.attributes.position.needsUpdate = true;
     rays.rotation.z += dt * 0.18;
+    stepInvite(now);
     halo.scale.setScalar(1 + 0.04 * Math.sin(now / 260));
   }
 
@@ -280,8 +309,8 @@ export async function createScene(canvas, { quality = "high", fx: fxName = "a", 
       const c = new THREE.Vector3(); glow.getWorldPosition(c);
       c.x *= camera.aspect < 1 ? 0.88 : 0.55;                          // lean toward the page's middle (less on narrow screens, so the door stays whole)
       const vt = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
-      // the door fills about an eighth of the height (or a quarter of a narrow screen's width): the wreath and neighbours stay in view
-      const dF = Math.max(doorH / (2 * vt * 0.13), doorW / (2 * vt * camera.aspect * 0.24));
+      // the door fills about a fifth of the height (or a third of a narrow screen's width): the wreath and neighbours stay in view
+      const dF = Math.max(doorH / (2 * vt * 0.19), doorW / (2 * vt * camera.aspect * 0.34));
       target.lerp(c, focus); d += (dF - d) * focus;
     }
     camera.position.set(target.x + Math.sin(yaw) * d, target.y + Math.sin(pitch) * d + settle, target.z + Math.cos(yaw) * Math.cos(pitch) * d);
@@ -318,6 +347,7 @@ export async function createScene(canvas, { quality = "high", fx: fxName = "a", 
 
   Object.defineProperty(api, "month", { get: () => month, enumerable: true });
   Object.defineProperty(api, "distance", { get: () => dist, enumerable: true });
+  Object.defineProperty(api, "inviting", { get: () => inviting, enumerable: true });
   Object.defineProperty(api, "focus", { get: () => focus, enumerable: true });
   Object.defineProperty(api, "doorOpen", { get: () => doorOpen, enumerable: true });
   Object.defineProperty(api, "doorVisible", { get: () => plane.visible, enumerable: true });
@@ -391,12 +421,12 @@ export async function createScene(canvas, { quality = "high", fx: fxName = "a", 
       return clientX >= q.x - pad && clientX <= q.x + q.w + pad && clientY >= q.y - pad && clientY <= q.y + q.h + pad;
     },
     openDoor26({ durationMs = 1200 } = {}) {
-      doorOpen = true;
-      const t0 = performance.now();
+      doorOpen = true; inviting = false; gold.emissiveIntensity = 0.3;
+      const t0 = performance.now(), from = hinge.rotation.y, to = -THREE.MathUtils.degToRad(115);
       return new Promise(resolve => {
         const step = now => {
           const k = Math.min(1, (now - t0) / durationMs), e = ease.inOut(k);
-          hinge.rotation.y = -THREE.MathUtils.degToRad(115) * e;
+          hinge.rotation.y = from + (to - from) * e;
           warm.intensity = 2.2 * e;
           rays.material.opacity = STYLE.rays * e; halo.material.opacity = STYLE.halo * e;
           emitting = k < 1 ? STYLE.burst : STYLE.stream;                  // a few as it opens, then a gentle stream
@@ -428,6 +458,8 @@ export async function createScene(canvas, { quality = "high", fx: fxName = "a", 
       if (focusAnim) focusAnim.resolve();
       return new Promise(resolve => { focusAnim = { t0: performance.now(), ms: durationMs, from: focus, to, resolve }; });
     },
+    /** Make the 26th ask to be tapped (pulsing rings, a door that peeks open). */
+    invite(on = true) { if (on && !inviting) inviteT0 = performance.now(); inviting = !!on && !doorOpen; if (!inviting && !doorOpen) { hinge.rotation.y = 0; warm.intensity = 0; gold.emissiveIntensity = 0.3; } },
     setRunning(on) { running = !!on; },
     degrade() {
       // keep text sharp: drop shadows, not resolution (only cap very dense screens)
@@ -437,7 +469,7 @@ export async function createScene(canvas, { quality = "high", fx: fxName = "a", 
     },
     resetDoors() {
       doorOpen = false; hinge.rotation.y = 0; warm.intensity = 0; camOverride = null; api._dived = false;
-      focus = 0; if (focusAnim) { const r = focusAnim.resolve; focusAnim = null; r(); }
+      inviting = false; focus = 0; if (focusAnim) { const r = focusAnim.resolve; focusAnim = null; r(); }
       rays.material.opacity = 0; halo.material.opacity = 0; emitting = 0; sparkLife.fill(0);
       placeCamera();
     },

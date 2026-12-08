@@ -59,7 +59,7 @@ test("tapping door 26 opens the guide within 4s, and replay starts over", async 
   await tapDoor(page);
   await waitPhase(page, "guide", 4000);
   assert.equal(await page.evaluate(() => document.querySelector("#guide").hidden), false);
-  await page.click("#replay");
+  await page.click("#replay");                         // straight away, before the opening has fully settled
   await waitPhase(page, "flipping", 3000);
   assert.equal(await page.evaluate(() => window.__scene.month), 1);
   await page.mouse.click(60, 120);
@@ -137,7 +137,7 @@ test("on an iPhone-class screen the 3D scene renders at full sharpness", async (
   await page.close();
 });
 
-test("about 3s into December the camera glides in to the 26th, then invites the tap", async () => {
+test("about 2.5s into December the camera glides in to the 26th, then invites the tap", async () => {
   for (const vp of [{ width: 390, height: 844 }, { width: 1280, height: 800 }]) {
     const page = await browser.newPage({ viewport: vp });
     try {
@@ -147,13 +147,15 @@ test("about 3s into December the camera glides in to the 26th, then invites the 
     await waitPhase(page, "december", 2000);
     const t0 = Date.now();
     const before = await page.evaluate(() => window.__scene.door26ScreenRect());
-    await page.waitForTimeout(2000);
-    assert.equal(await page.evaluate(() => window.__scene.focus), 0, "no zoom before ~3s");
+    await page.waitForTimeout(1200);
+    assert.equal(await page.evaluate(() => window.__scene.focus), 0, "no zoom before ~2.5s");
     await page.waitForSelector("#hint:not([hidden])", { timeout: 6000 });
-    assert.ok(Date.now() - t0 > 2800, "hint only after the zoom");
+    assert.ok(Date.now() - t0 > 2400, "hint only after the zoom");
     const r = await page.evaluate(() => ({ door: window.__scene.door26ScreenRect(), hint: document.querySelector("#hint").getBoundingClientRect().toJSON(), focus: window.__scene.focus }));
     assert.equal(r.focus, 1);
-    assert.ok(r.door.h > before.h * 1.6, `door grew: ${before.h} → ${r.door.h}`);
+    assert.equal(await page.evaluate(() => window.__scene.inviting), true, "the 26th pulses and peeks to ask for a tap");
+    assert.equal(await page.evaluate(() => window.__scene.deco), true, "Christmas stickers are on by default");
+    assert.ok(r.door.h > before.h * 2.2, `door grew: ${before.h} → ${r.door.h}`);
     assert.ok(r.door.x >= 0 && r.door.x + r.door.w <= vp.width && r.door.y >= 0 && r.door.y + r.door.h <= vp.height, "door fully on screen " + JSON.stringify(r.door));
     const overlap = !(r.hint.right < r.door.x || r.hint.left > r.door.x + r.door.w || r.hint.bottom < r.door.y || r.hint.top > r.door.y + r.door.h);
     assert.ok(!overlap, "hint never covers the 26");

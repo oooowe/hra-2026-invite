@@ -9,12 +9,12 @@ after(async () => { await browser.close(); await srv.close(); });
 
 const FIXED = [
   "HRA 2026", "송년회에 참석해주셔서 감사합니다",
-  "HRA-Warts 최종 안내서", "그날 밤의 모든 안내를 이곳에 담았습니다.",
+  "2026 20기 송년회", "HRA 마법사의 밤", "HRA-Warts", "그날 밤의 모든 안내를 이곳에 담았습니다.",
   "마법 같은 연말의 밤, 기꺼이 초대에 응해주신 교수님과 선배님께 깊은 감사를 전합니다.",
   "여러분의 응답으로 HRA-Warts의 문이 활짝 열렸습니다. 잊지 못할 연말의 추억을 함께할 그날의 최종 안내서를 확인해 주세요.",
   "12월 26일 (토)", "18:00 – 21:00", "더 블랭크 제주", "제주시 도남서길 22, 1층", "단정한 옷차림",
   "NH농협", "3522126817493", "예금주 이은지",
-  "2026.12.26_18:00에 뵙겠습니다.", "처음부터 다시 보기",
+  "2026.12.26 18:00에 뵙겠습니다.", "처음부터 다시 보기",
 ];
 
 async function guide(q = "", opts = {}) {
@@ -128,3 +128,40 @@ for (const v of [{ width: 320, height: 568 }, { width: 844, height: 390 }]) {
     await page.close();
   });
 }
+
+test("the cover leads with the night's name; HRA-Warts is the subtitle", async () => {
+  const page = await guide();
+  const r = await page.evaluate(() => ({
+    h1: document.querySelector("#guide h1").innerText.replace(/\s+/g, " ").trim(),
+    sub: document.querySelector("#guide .sub").textContent.trim(),
+    old: [document.querySelector("#guide h1"), ...document.querySelectorAll("#guide .run")].some(el => el.textContent.includes("최종 안내서")),
+  }));
+  assert.equal(r.h1, "2026 20기 송년회 HRA 마법사의 밤");
+  assert.equal(r.sub, "HRA-Warts");
+  assert.equal(r.old, false, "the old title is gone from the title and running heads");
+  await page.close();
+});
+
+test("timetable rows animate in one after another, like the other text", async () => {
+  const page = await guide();
+  const d = await page.$$eval("#guide .tt li", li => li.map(l => [l.hasAttribute("data-fade"), parseFloat(l.style.getPropertyValue("--d"))]));
+  assert.equal(d.length, 6);
+  d.forEach(([fade, delay], i) => { assert.ok(fade, "row " + i); if (i) assert.ok(delay > d[i - 1][1], "staggered"); });
+  await page.close();
+});
+
+test("text plays in again every time its page scrolls back into view", async () => {
+  const page = await guide();
+  const state = () => page.evaluate(() => document.querySelector("#guide .tt li").classList.contains("is-in"));
+  const go = i => page.evaluate(i => document.querySelectorAll("#guide .spread")[i].scrollIntoView({ behavior: "instant" }), i);
+  await go(3); await page.waitForTimeout(400); assert.equal(await state(), true, "in on first visit");
+  await go(0); await page.waitForTimeout(400); assert.equal(await state(), false, "reset once out of sight");
+  await go(3); await page.waitForTimeout(400); assert.equal(await state(), true, "in again on return");
+  await page.close();
+});
+
+test("dress code shows a simple dress and a suit", async () => {
+  const page = await guide();
+  assert.match(await page.$eval("#guide .dress svg", el => el.getAttribute("aria-label")), /원피스.*정장/);
+  await page.close();
+});
