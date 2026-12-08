@@ -1,5 +1,6 @@
 import { MONTHS, MEMOS } from "./data.js";
 import { pageLayout, monthGrid, memosFor, doorState } from "./calendar.js";
+import { drawStickers, STICKER_TEXT } from "./stickers.js";
 
 export const INK = "#1c1a18";
 export const RED = "#a3202a";
@@ -13,7 +14,7 @@ const FACES = [
   ['500 64px "Noto Serif"', DIGITS],
   ['600 64px "Noto Serif"', DIGITS],
   ['800 40px "Nanum Myeongjo"', MONTHS.map(m => m.line).join("") + BOOKS],
-  ['700 30px "Noto Sans KR"', "일월화수목금토 이달의 책 " + Object.values({ a: "JANUARYFEBRUARYMARCHAPRILMAYJUNEJULYAUGUST", b: "SEPTEMBEROCTOBERNOVEMBERDECEMBER" }).join("") + " " + DIGITS],
+  ['700 30px "Noto Sans KR"', "일월화수목금토 이달의 책 " + STICKER_TEXT + " " + Object.values({ a: "JANUARYFEBRUARYMARCHAPRILMAYJUNEJULYAUGUST", b: "SEPTEMBEROCTOBERNOVEMBERDECEMBER" }).join("") + " " + DIGITS],
   ['400 30px "Noto Sans KR"', "일월화수목금토"],
 ];
 const NUM = '"Bodoni Moda", "Times New Roman", serif';     // display only: the big month numeral
@@ -155,5 +156,10 @@ export function drawMonthPage(canvas, month, opts = {}) {
     g.font = `400 ${size * 0.82}px ${KO_SANS}`; g.fillText(m.weekday, wdX, y);
     g.fillStyle = ink; g.font = `800 ${size}px ${KO_SERIF}`; g.fillText(m.books.join(" · "), titleX, y);
   });
+  // trial: Christmas stickers on December (?deco=1)
+  if (opts.deco && month === 12) {
+    const c26 = L.cells.find(c => c.day === 26);
+    drawStickers(g, L, unit, goldRect(c26));
+  }
   return L;
 }

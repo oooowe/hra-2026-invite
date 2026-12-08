@@ -146,3 +146,24 @@ test("the gold 26 is a bright, warm gold", async () => {
   assert.ok(lum > 165, "gold luminance " + lum.toFixed(0));
   await page.close();
 });
+
+test("?deco stickers decorate December without covering any date, ring or memo line", async () => {
+  // compare each date cell and the memo block with and without stickers
+  const grab = async q => {
+    const page = await open(q);
+    const out = await page.evaluate(() => {
+      const c = document.getElementById("c"), g = c.getContext("2d"), L = window.__paper.layout;
+      const box = (x, y, w, h) => Array.from(g.getImageData(Math.round(x), Math.round(y), Math.round(w), Math.round(h)).data);
+      const cells = L.cells.filter(k => k.day !== 26).map(k => box(k.x + k.w * 0.25, k.y + k.h * 0.18, k.w * 0.5, k.h * 0.5));
+      const memo = box(L.memo.x, L.memo.y, L.memo.w * 0.5, L.memo.h * 0.6);
+      const tree = box(L.cells[0].x - L.cells[0].w * 2, L.cells[0].y, L.cells[0].w * 1.6, L.cells[0].h);  // empty Sun/Mon of week one
+      return { cells, memo, tree };
+    });
+    await page.close(); return out;
+  };
+  const plain = await grab("?m=12&doors=1"), deco = await grab("?m=12&doors=1&deco=1");
+  const diff = (a, b) => { let n = 0; for (let i = 0; i < a.length; i += 4) if (Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]) > 60) n++; return n / (a.length / 4); };
+  plain.cells.forEach((c, i) => assert.ok(diff(c, deco.cells[i]) < 0.01, "date cell " + i + " covered"));
+  assert.ok(diff(plain.memo, deco.memo) < 0.01, "memo covered");
+  assert.ok(diff(plain.tree, deco.tree) > 0.05, "no sticker in the empty first-week cells");
+});
