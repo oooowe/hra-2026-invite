@@ -217,3 +217,18 @@ test("the last page: the farewell on top, the account and QR below, all on one s
     await page.close();
   }
 });
+
+test("body text is set in Pretendard; headings stay in 명조", async () => {
+  const page = await guide();
+  await page.evaluate(() => document.fonts.ready);
+  const r = await page.evaluate(() => {
+    const ff = q => getComputedStyle(document.querySelector(q)).fontFamily;
+    return { body: ["#guide .letter p", "#guide .deck", "#guide .roof span", "#guide .addr", "#guide .holder", "#guide .btn", "#guide .kicker"].map(ff),
+      heads: ["#guide .title__main", "#guide .h2", "#guide .farewell .see"].map(ff),
+      loaded: document.fonts.check('500 16px "Pretendard Variable"', "마법 같은 연말의 밤") };
+  });
+  r.body.forEach(f => assert.match(f, /^"?Pretendard/, f));
+  r.heads.forEach(f => assert.match(f, /Nanum Myeongjo/, f));
+  assert.ok(r.loaded, "Pretendard loaded");
+  await page.close();
+});
