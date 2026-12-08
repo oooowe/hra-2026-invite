@@ -8,7 +8,7 @@ import { shouldDegrade } from "./perf.js";
 const $ = id => document.getElementById(id);
 const cfg = window.HRA_CONFIG || {};
 const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-const FLIP_MS = 5400, FOCUS_MS = 3000, SCENE_TIMEOUT_MS = 5000;
+const FLIP_MS = 5400, FOCUS_MS = 2500, SCENE_TIMEOUT_MS = 5000;
 const withTimeout = (promise, ms) => Promise.race([promise, new Promise((_, no) => setTimeout(() => no(new Error("timed out")), ms))]);
 
 const state = { phase: null };
@@ -75,7 +75,7 @@ async function run3D() {
   const { createScene } = await withTimeout(import("./scene.js"), SCENE_TIMEOUT_MS);
   const fxParam = new URLSearchParams(location.search).get("fx") || "a";
   const bgParam = new URLSearchParams(location.search).get("bg") || "b";
-  const scene = await withTimeout(createScene($("scene"), { quality: pickQuality(), fx: fxParam, bg: bgParam, deco: new URLSearchParams(location.search).get("deco") === "1" }), SCENE_TIMEOUT_MS);
+  const scene = await withTimeout(createScene($("scene"), { quality: pickQuality(), fx: fxParam, bg: bgParam, deco: new URLSearchParams(location.search).get("deco") !== "0" }), SCENE_TIMEOUT_MS);
   document.body.classList.toggle("bg-dark", !!scene.backdropDark);
   window.__scene = scene;
   progress(1);
@@ -107,10 +107,25 @@ async function run3D() {
   stage.addEventListener("pointercancel", release);
 
   let skip = null, hintTimer = 0, opening = false;
-  const showHint = () => { $("hint").textContent = "26을 눌러 주세요"; $("hint").hidden = false; };
+  // the hint hangs just under the 26th (below its ribbon) and follows it as the calendar sways
+  let anchorRaf = 0;
+  function anchorHint() {
+    const h = $("hint");
+    if (h.hidden || !h.classList.contains("hint--door")) { anchorRaf = 0; return; }
+    const r = scene.door26ScreenRect();
+    h.style.left = Math.min(innerWidth - h.offsetWidth / 2 - 10, Math.max(h.offsetWidth / 2 + 10, r.x + r.w / 2)) + "px";
+    h.style.top = Math.min(innerHeight - h.offsetHeight - 14, r.y + r.h * 2.05) + "px";
+    h.style.setProperty("--arrow-x", (r.x + r.w / 2 - parseFloat(h.style.left)) + "px");
+    anchorRaf = requestAnimationFrame(anchorHint);
+  }
+  const showHint = () => {
+    const h = $("hint"); h.textContent = "26을 눌러 주세요"; h.hidden = false;
+    if (focused) { h.classList.add("hint--door"); if (!anchorRaf) anchorRaf = requestAnimationFrame(anchorHint); }
+  };
+  const hideHint = () => { const h = $("hint"); h.hidden = true; h.classList.remove("hint--door"); h.style.left = h.style.top = ""; };
 
   async function playFromSeptember() {
-    $("hint").hidden = true; $("skiphint").hidden = true;
+    hideHint(); $("skiphint").hidden = true;
     setPhase("flipping");
     const skipped = new Promise(r => { skip = r; });
     const skipHintT = setTimeout(() => { if (state.phase === "flipping") $("skiphint").hidden = false; }, 1600);
@@ -129,14 +144,14 @@ async function run3D() {
     if (state.phase !== "december" || focused || opening) return;
     focused = true;
     await scene.focusDoor({ durationMs: 1600 });
-    if (state.phase === "december" && !opening) showHint();
+    if (state.phase === "december" && !opening) { scene.invite(true); showHint(); }
   }
 
   stage.addEventListener("click", async e => {
     if (state.phase === "flipping" && skip) { scene.skipToDecember(); skip(); return; }
     if (state.phase !== "december" || opening) return;
     if (!scene.hitDoor26(e.clientX, e.clientY)) { if (focused) showHint(); else focusOnDoor(); return; }
-    opening = true; clearTimeout(hintTimer); $("hint").hidden = true;
+    opening = true; clearTimeout(hintTimer); hideHint(); scene.invite(false);
     setPhase("opening");
     await scene.openDoor26({ durationMs: 1100 });
     if (scene.fxVariant === "b") {
@@ -159,14 +174,14 @@ async function run3D() {
   $("openGuide").addEventListener("click", e => {
     e.stopPropagation();
     if (state.phase === "guide" || opening) return;
-    clearTimeout(hintTimer); $("hint").hidden = true; $("skiphint").hidden = true;
+    clearTimeout(hintTimer); hideHint(); $("skiphint").hidden = true;
     if (skip) skip();
     scene.setRunning(false);
     enterGuide(null);
   });
 
   $("replay").addEventListener("click", () => {
-    scene.resetDoors(); scene.resetPages(); scene.setRunning(true); focused = false;
+    scene.resetDoors(); scene.resetPages(); scene.setRunning(true); focused = false; opening = false; clearTimeout(hintTimer);
     enterStage(); window.scrollTo(0, 0);
     playFromSeptember();
   });

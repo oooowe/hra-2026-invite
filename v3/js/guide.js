@@ -32,11 +32,12 @@ export function initGuide(root, cfg = {}, cohort = null) {
   const rows = TIMETABLE.length ? TIMETABLE : (Array.isArray(cfg.timetable) ? cfg.timetable : []);
   if (rows.length) {
     const ul = document.createElement("ul"); ul.className = "tt";
-    for (const r of rows) {
+    rows.forEach((r, i) => {
       const li = document.createElement("li"), t = document.createElement("time"), s = document.createElement("span");
+      li.setAttribute("data-fade", ""); li.style.setProperty("--d", (0.15 + i * 0.12).toFixed(2) + "s");   // rows arrive one after another
       t.textContent = r.time || ""; s.textContent = r.title || "";
       li.append(t, s); ul.appendChild(li);
-    }
+    });
     box.replaceChildren(ul);
   } else {
     const p = document.createElement("p"); p.className = "tt-empty"; p.textContent = "세부 순서는 곧 안내드릴게요.";
@@ -53,8 +54,10 @@ export function initGuide(root, cfg = {}, cohort = null) {
   function armReveals() {
     if (reduce() || !("IntersectionObserver" in window)) { root.classList.remove("js-motion"); return; }
     root.classList.add("js-motion");
+    // every time a page comes into view its text plays in again; it resets once fully out of sight
     io = new IntersectionObserver(es => es.forEach(e => {
-      if (e.isIntersecting) { e.target.classList.add("is-in"); io.unobserve(e.target); }
+      if (e.isIntersecting) e.target.classList.add("is-in");
+      else if (e.boundingClientRect.bottom < 0 || e.boundingClientRect.top > innerHeight) e.target.classList.remove("is-in");
     }), { rootMargin: "0px 0px -10% 0px" });
     root.querySelectorAll("[data-ink],[data-rise],[data-rule],[data-fade]").forEach(el => { el.classList.remove("is-in"); io.observe(el); });
   }
