@@ -12,9 +12,9 @@ const FIXED = [
   "HRA-Warts 최종 안내서", "그날 밤의 모든 안내를 이곳에 담았습니다.",
   "마법 같은 연말의 밤, 기꺼이 초대에 응해주신 교수님과 선배님께 깊은 감사를 전합니다.",
   "여러분의 응답으로 HRA-Warts의 문이 활짝 열렸습니다. 잊지 못할 연말의 추억을 함께할 그날의 최종 안내서를 확인해 주세요.",
-  "12월 26일 (토)", "18:30 – 21:00", "더 블랭크 제주", "제주시 도남서길 22, 1층", "단정한 옷차림",
+  "12월 26일 (토)", "18:00 – 21:00", "더 블랭크 제주", "제주시 도남서길 22, 1층", "단정한 옷차림",
   "NH농협", "3522126817493", "예금주 이은지",
-  "2026.12.26_18:30에 뵙겠습니다.", "처음부터 다시 보기",
+  "2026.12.26_18:00에 뵙겠습니다.", "처음부터 다시 보기",
 ];
 
 async function guide(q = "", opts = {}) {
@@ -43,24 +43,71 @@ test("map buttons point at Naver and Kakao", async () => {
   await page.close();
 });
 
-test("cohort label appears in the masthead and the closing page", async () => {
-  const page = await guide("&g=12");
-  const who = await page.$$eval("[data-who]", els => els.map(e => e.textContent.trim()));
-  assert.ok(who.length >= 2 && who.every(w => w === "HRA 12기"), JSON.stringify(who));
-  await page.close();
+test("cohort label: HRA 20기 by default, a ?g= link still names its own cohort", async () => {
   const plain = await guide();
-  const who2 = await plain.$$eval("[data-who]", els => els.map(e => e.textContent.trim()));
-  assert.ok(who2.every(w => w === "HRA"), JSON.stringify(who2));
+  const who = await plain.$$eval("[data-who]", els => els.map(e => e.textContent.trim()));
+  assert.ok(who.length >= 2 && who.every(w => w === "HRA 20기"), JSON.stringify(who));
   await plain.close();
+  const page = await guide("&g=12");
+  const who2 = await page.$$eval("[data-who]", els => els.map(e => e.textContent.trim()));
+  assert.ok(who2.every(w => w === "HRA 12기"), JSON.stringify(who2));
+  await page.close();
 });
 
-test("empty timetable says details are coming; given rows are listed", async () => {
+test("the night's timetable is listed in order", async () => {
   const page = await guide();
-  assert.ok((await text(page)).includes("세부 순서는 곧 안내드릴게요."));
+  const rows = await page.$$eval("#guide .tt li", li => li.map(l => l.innerText.replace(/\s+/g, " ").trim()));
+  assert.deepEqual(rows, [
+    "18:00 – 18:20 오프닝", "18:20 – 19:20 식사", "19:20 – 20:00 퀴즈",
+    "20:00 – 20:10 쉬는 시간", "20:10 – 20:30 세이렌의 멜로디", "20:30 – 20:40 마무리",
+  ]);
   await page.close();
-  const full = await guide("", { init: () => { Object.defineProperty(window, "HRA_CONFIG", { configurable: true, set(v) { v.timetable = [{ time: "18:30", title: "입장" }, { time: "19:00", title: "만찬" }]; Object.defineProperty(window, "HRA_CONFIG", { value: v, writable: true }); }, get() { return undefined; } }); } });
-  assert.equal(await full.$$eval("#guide .tt li", li => li.length), 2);
-  await full.close();
+});
+
+test("start and end time sit on one line", async () => {
+  const page = await guide();
+  const r = await page.$eval("#guide .time", el => ({ h: el.getBoundingClientRect().height, fs: parseFloat(getComputedStyle(el.querySelector("b")).fontSize), text: el.innerText.replace(/\s+/g, " ").trim() }));
+  assert.equal(r.text, "18:00 – 21:00");
+  assert.ok(r.h < r.fs * 1.6, JSON.stringify(r));
+  await page.close();
+});
+
+test("dress code shows a dark illustration; the account page shows the Toss QR, edge to edge", async () => {
+  const page = await guide();
+  const dress = await page.$eval("#guide .dress svg", el => { const b = el.getBoundingClientRect(); return { w: b.width, h: b.height }; });
+  assert.ok(dress.w > 150 && dress.h > 150, JSON.stringify(dress));
+  await page.$eval("#guide .qr img", img => img.scrollIntoView());
+  await page.waitForFunction(() => { const i = document.querySelector("#guide .qr img"); return i.complete && i.naturalWidth > 0; });
+  const qr = await page.$eval("#guide .qr img", img => {
+    const c = document.createElement("canvas"); c.width = img.naturalWidth; c.height = img.naturalHeight;
+    const g = c.getContext("2d"); g.drawImage(img, 0, 0);
+    const corner = Array.from(g.getImageData(1, 1, 1, 1).data.slice(0, 3));
+    const b = img.getBoundingClientRect();
+    return { nw: img.naturalWidth, nh: img.naturalHeight, corner, w: b.width, href: img.closest("a").getAttribute("href") };
+  });
+  assert.equal(qr.nw, qr.nh);
+  assert.ok(qr.corner.every(v => v < 60), "QR starts at its finder pattern (no white margin): " + qr.corner);
+  assert.ok(qr.w >= 140, "QR big enough to scan: " + qr.w);
+  assert.ok(qr.href.includes("accountNo=3522126817493"));
+  await page.close();
+});
+
+test("the guide turns one full page at a time", async () => {
+  const page = await guide();
+  const r = await page.evaluate(() => ({
+    snap: getComputedStyle(document.documentElement).scrollSnapType,
+    align: [...document.querySelectorAll("#guide .spread")].map(s => getComputedStyle(s).scrollSnapAlign),
+  }));
+  assert.match(r.snap, /y mandatory/);
+  assert.ok(r.align.length === 6 && r.align.every(a => a.includes("start")), JSON.stringify(r.align));
+  await page.close();
+});
+
+test("numbers in the guide use a sturdy face, not hairline Bodoni", async () => {
+  const page = await guide();
+  const faces = await page.evaluate(() => ["#guide .time b", "#guide .acct", "#guide .tt time"].map(q => getComputedStyle(document.querySelector(q)).fontFamily));
+  for (const f of faces) assert.ok(!/^"?Bodoni/.test(f), f);
+  await page.close();
 });
 
 test("copy button copies the account number and confirms", async () => {

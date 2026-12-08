@@ -1,6 +1,8 @@
 // The final guide: fills config values, copy, cohort name, one-shot reveals, and the
 // reveal through the door frame.
 
+import { TIMETABLE } from "./data.js";
+
 const reduce = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 function toast(msg) {
@@ -27,7 +29,7 @@ export function initGuide(root, cfg = {}, cohort = null) {
   root.querySelectorAll("[data-who]").forEach(el => { el.textContent = who; });
 
   const box = root.querySelector("#timetable");
-  const rows = Array.isArray(cfg.timetable) ? cfg.timetable : [];
+  const rows = TIMETABLE.length ? TIMETABLE : (Array.isArray(cfg.timetable) ? cfg.timetable : []);
   if (rows.length) {
     const ul = document.createElement("ul"); ul.className = "tt";
     for (const r of rows) {
@@ -61,6 +63,7 @@ export function initGuide(root, cfg = {}, cohort = null) {
     /** Reveal the guide, opening outward from the door frame rect when given. */
     show(fromRect) {
       root.hidden = false;
+      document.documentElement.classList.add("guide-snap");
       window.scrollTo(0, 0);
       if (!fromRect || reduce()) { armReveals(); return Promise.resolve(); }
       // hold every entrance in its "before" state while the door frame opens; start them once the page is fully shown
@@ -74,6 +77,7 @@ export function initGuide(root, cfg = {}, cohort = null) {
     },
     hide() {
       root.hidden = true;
+      document.documentElement.classList.remove("guide-snap");
       if (io) io.disconnect();
     },
   };

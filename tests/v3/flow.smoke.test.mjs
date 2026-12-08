@@ -137,15 +137,30 @@ test("on an iPhone-class screen the 3D scene renders at full sharpness", async (
   await page.close();
 });
 
-test("the hint sits below the calendar, never on it", async () => {
-  const { page } = await open();
-  await waitPhase(page, "flipping", 15000);
-  await page.mouse.click(60, 120);
-  await waitPhase(page, "december", 2000);
-  await page.waitForSelector("#hint:not([hidden])", { timeout: 8000 });
-  const [hintTop, calBottom] = await page.evaluate(() => [document.querySelector("#hint").getBoundingClientRect().top, window.__scene.calendarScreenRect().bottom]);
-  assert.ok(hintTop >= calBottom, `hint top ${hintTop} vs calendar bottom ${calBottom}`);
-  await page.close();
+test("about 3s into December the camera glides in to the 26th, then invites the tap", async () => {
+  for (const vp of [{ width: 390, height: 844 }, { width: 1280, height: 800 }]) {
+    const page = await browser.newPage({ viewport: vp });
+    try {
+    await page.goto(srv.url + "/v3/");
+    await waitPhase(page, "flipping", 20000);
+    await page.mouse.click(60, 120);
+    await waitPhase(page, "december", 2000);
+    const t0 = Date.now();
+    const before = await page.evaluate(() => window.__scene.door26ScreenRect());
+    await page.waitForTimeout(2000);
+    assert.equal(await page.evaluate(() => window.__scene.focus), 0, "no zoom before ~3s");
+    await page.waitForSelector("#hint:not([hidden])", { timeout: 6000 });
+    assert.ok(Date.now() - t0 > 2800, "hint only after the zoom");
+    const r = await page.evaluate(() => ({ door: window.__scene.door26ScreenRect(), hint: document.querySelector("#hint").getBoundingClientRect().toJSON(), focus: window.__scene.focus }));
+    assert.equal(r.focus, 1);
+    assert.ok(r.door.h > before.h * 1.6, `door grew: ${before.h} → ${r.door.h}`);
+    assert.ok(r.door.x >= 0 && r.door.x + r.door.w <= vp.width && r.door.y >= 0 && r.door.y + r.door.h <= vp.height, "door fully on screen " + JSON.stringify(r.door));
+    const overlap = !(r.hint.right < r.door.x || r.hint.left > r.door.x + r.door.w || r.hint.bottom < r.door.y || r.hint.top > r.door.y + r.door.h);
+    assert.ok(!overlap, "hint never covers the 26");
+    await page.mouse.click(r.door.x + r.door.w / 2, r.door.y + r.door.h / 2);
+    await waitPhase(page, "guide", 6000);
+    } finally { await page.close(); }
+  }
 });
 
 test("the cover's entrance starts only once the guide is fully open (iPhone)", async () => {
