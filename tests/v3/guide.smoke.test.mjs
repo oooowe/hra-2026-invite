@@ -329,7 +329,9 @@ test("the cover shows a small scroll cue on the right that keeps moving down", a
   assert.ok(r, "scroll cue exists on the cover");
   assert.ok(r.left > r.vw * 0.8 && r.w < 40, "slim, on the right: " + JSON.stringify(r));
   const line = await page.$eval("#guide .scroll-cue__line", e => e.getBoundingClientRect().height);
-  assert.ok(line >= 90, "a long, easy-to-see track: " + line);
+  assert.ok(line <= 60, "kept small: " + line);
+  const tip = await page.$eval("#guide .scroll-cue", e => { const a = getComputedStyle(e, "::after"); return [a.content, a.animationName]; });
+  assert.deepEqual(tip, ['""', "cue-tip"], "with a small arrow that nods down");
   assert.equal(await page.$eval("#guide .scroll-cue__label", e => getComputedStyle(e).fontSize), "10px", "label stays small");
   assert.ok(r.top > r.vh * 0.45, "in the lower half");
   assert.equal(r.hidden, "true", "decorative only");
@@ -346,5 +348,13 @@ test("the farewell line reads as clearly as the account number: same sturdy digi
     return { seeFam: a.fontFamily, seeSize: parseFloat(a.fontSize), seeW: +a.fontWeight, acctSize: parseFloat(b.fontSize) }; });
   assert.match(r.seeFam, /^"?Noto Serif/, "digits in the account number's face: " + r.seeFam);
   assert.ok(r.seeW >= 700 && r.seeSize >= r.acctSize, JSON.stringify(r));
+  await page.close();
+});
+
+test("each page number appears once (top right), not again at the bottom left", async () => {
+  const page = await guide();
+  assert.equal(await page.$$eval("#guide .folio", e => e.length), 0);
+  const runs = await page.$$eval("#guide .spread:not(.spread--cover) .run span:last-child", e => e.map(x => x.textContent.trim()));
+  assert.deepEqual(runs, ["02", "03", "04", "05"]);
   await page.close();
 });
