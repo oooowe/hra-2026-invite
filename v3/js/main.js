@@ -127,6 +127,7 @@ async function run3D() {
     if (!focused) return;
     placeHand();                                                  // in place before the first frame it is seen
     $("tapHand").hidden = false;
+    const h = $("hint"); h.textContent = "26을 눌러 주세요"; h.hidden = false;   // and a small reminder at the bottom centre
     if (!anchorRaf) anchorRaf = requestAnimationFrame(anchorHand);
   };
   const hideHint = () => { $("hint").hidden = true; $("tapHand").hidden = true; };

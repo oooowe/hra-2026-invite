@@ -318,3 +318,20 @@ test("on a PC (mouse pointer) the 26 and the title keep a safety margin from the
     await page.close();
   }
 });
+
+test("the cover shows a small scroll cue on the right that keeps moving down", async () => {
+  const page = await guide();
+  const r = await page.evaluate(() => {
+    const e = document.querySelector("#guide .spread--cover .scroll-cue"); if (!e) return null;
+    const b = e.getBoundingClientRect(), dot = e.querySelector(".scroll-cue__dot"), a = getComputedStyle(dot);
+    return { left: b.left, w: b.width, top: b.top, vw: innerWidth, vh: innerHeight, hidden: e.getAttribute("aria-hidden"), anim: a.animationName, iter: a.animationIterationCount };
+  });
+  assert.ok(r, "scroll cue exists on the cover");
+  assert.ok(r.left > r.vw * 0.8 && r.w < 40, "small, on the right: " + JSON.stringify(r));
+  assert.ok(r.top > r.vh * 0.45, "in the lower half");
+  assert.equal(r.hidden, "true", "decorative only");
+  assert.equal(r.iter, "infinite");
+  assert.notEqual(r.anim, "none");
+  assert.equal(await page.$$eval("#guide .scroll-cue", e => e.length), 1, "only on the cover");
+  await page.close();
+});

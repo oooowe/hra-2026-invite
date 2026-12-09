@@ -48,7 +48,16 @@ test("an idle December brings in a pixel pointing hand (no speech bubble, no gol
   await waitPhase(page, "december", 2000);
   await page.waitForFunction(() => !document.getElementById("tapHand").hidden, null, { timeout: 7000 });
   assert.equal(await page.getAttribute("#tapHand", "aria-label"), "26을 눌러 주세요");
-  assert.equal(await page.evaluate(() => document.getElementById("hint").hidden), true, "no bubble");
+  // …together with a small "26을 눌러 주세요" at the bottom centre, clear of the 26
+  await page.waitForFunction(() => !document.getElementById("hint").hidden);
+  const h = await page.evaluate(() => { const e = document.getElementById("hint"), r = e.getBoundingClientRect(), d = window.__scene.door26ScreenRect();
+    return { text: e.textContent.trim(), cx: r.left + r.width / 2, top: r.top, h: r.height, fs: parseFloat(getComputedStyle(e).fontSize), vw: innerWidth, vh: innerHeight,
+      overlap: !(r.right < d.x || r.left > d.x + d.w || r.bottom < d.y || r.top > d.y + d.h) }; });
+  assert.equal(h.text, "26을 눌러 주세요");
+  assert.ok(Math.abs(h.cx - h.vw / 2) < 2, "centred: " + h.cx);
+  assert.ok(h.top > h.vh * 0.8, "near the bottom: " + h.top);
+  assert.ok(h.fs <= 14 && h.h <= 40, "small: " + h.fs + "px / " + h.h + "px");
+  assert.equal(h.overlap, false, "clear of the 26");
   assert.equal(await page.$eval("#tapHand svg", el => el.getAttribute("shape-rendering")), "crispEdges", "a crisp pixel cursor");
   await page.close();
 });
