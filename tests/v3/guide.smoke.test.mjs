@@ -327,11 +327,24 @@ test("the cover shows a small scroll cue on the right that keeps moving down", a
     return { left: b.left, w: b.width, top: b.top, vw: innerWidth, vh: innerHeight, hidden: e.getAttribute("aria-hidden"), anim: a.animationName, iter: a.animationIterationCount };
   });
   assert.ok(r, "scroll cue exists on the cover");
-  assert.ok(r.left > r.vw * 0.8 && r.w < 40, "small, on the right: " + JSON.stringify(r));
+  assert.ok(r.left > r.vw * 0.8 && r.w < 40, "slim, on the right: " + JSON.stringify(r));
+  const line = await page.$eval("#guide .scroll-cue__line", e => e.getBoundingClientRect().height);
+  assert.ok(line >= 90, "a long, easy-to-see track: " + line);
+  assert.equal(await page.$eval("#guide .scroll-cue__label", e => getComputedStyle(e).fontSize), "10px", "label stays small");
   assert.ok(r.top > r.vh * 0.45, "in the lower half");
   assert.equal(r.hidden, "true", "decorative only");
   assert.equal(r.iter, "infinite");
   assert.notEqual(r.anim, "none");
   assert.equal(await page.$$eval("#guide .scroll-cue", e => e.length), 1, "only on the cover");
+  await page.close();
+});
+
+test("the farewell line reads as clearly as the account number: same sturdy digits, at least as big", async () => {
+  const page = await guide();
+  await page.evaluate(() => document.fonts.ready);
+  const r = await page.evaluate(() => { const a = getComputedStyle(document.querySelector("#guide .farewell .see")), b = getComputedStyle(document.querySelector("#guide .acct"));
+    return { seeFam: a.fontFamily, seeSize: parseFloat(a.fontSize), seeW: +a.fontWeight, acctSize: parseFloat(b.fontSize) }; });
+  assert.match(r.seeFam, /^"?Noto Serif/, "digits in the account number's face: " + r.seeFam);
+  assert.ok(r.seeW >= 700 && r.seeSize >= r.acctSize, JSON.stringify(r));
   await page.close();
 });
