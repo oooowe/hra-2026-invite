@@ -55,13 +55,13 @@ html.guide-snap{scroll-snap-type:y mandatory}
 .spread{position:relative;min-height:100svh;scroll-snap-align:start;scroll-snap-stop:always;padding:calc(18px + env(safe-area-inset-top,0px)) var(--gut) 72px;border-top:1px solid var(--rule);display:flex;flex-direction:column;max-width:720px;margin:0 auto}
 .spread:first-child{border-top:0}
 /* cover: a small cue on the right edge that the pages go on below */
-.scroll-cue{position:absolute;right:calc(var(--gut) * .4);bottom:calc(58px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;align-items:center;gap:12px;pointer-events:none;color:var(--ink2)}
+.scroll-cue{position:absolute;right:calc(var(--gut) * .45);bottom:calc(56px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;align-items:center;gap:10px;pointer-events:none;color:var(--ink2)}
 .scroll-cue__label{writing-mode:vertical-rl;font:700 10px/1 var(--sans);letter-spacing:.32em;text-transform:uppercase}
-.scroll-cue__line{position:relative;width:2px;height:96px;border-radius:1px;background:rgba(20,18,16,.2);overflow:hidden}
-.scroll-cue__dot{position:absolute;left:0;top:0;width:2px;height:34px;border-radius:1px;background:var(--red);animation:cue 1.9s cubic-bezier(.6,0,.3,1) infinite}
-.scroll-cue::after{content:"";width:9px;height:9px;margin-top:-6px;border-right:2px solid var(--red);border-bottom:2px solid var(--red);transform:rotate(45deg);animation:cue-tip 1.9s cubic-bezier(.6,0,.3,1) infinite}
-@keyframes cue{0%{transform:translateY(-36px);opacity:0}20%{opacity:1}80%{opacity:1}100%{transform:translateY(98px);opacity:0}}
-@keyframes cue-tip{0%,55%{translate:0 -4px;opacity:.35}80%{translate:0 3px;opacity:1}100%{translate:0 -4px;opacity:.35}}
+.scroll-cue__line{position:relative;width:1px;height:54px;background:rgba(20,18,16,.22);overflow:hidden}
+.scroll-cue__dot{position:absolute;left:-2px;top:0;width:5px;height:14px;border-radius:3px;background:var(--red);animation:cue 1.8s cubic-bezier(.6,0,.3,1) infinite}
+.scroll-cue::after{content:"";width:6px;height:6px;margin-top:-6px;border-right:1.5px solid var(--red);border-bottom:1.5px solid var(--red);transform:rotate(45deg);animation:cue-tip 1.8s cubic-bezier(.6,0,.3,1) infinite}
+@keyframes cue{0%{transform:translateY(-16px);opacity:0}25%{opacity:1}80%{opacity:1}100%{transform:translateY(56px);opacity:0}}
+@keyframes cue-tip{0%,55%{translate:0 -3px;opacity:.35}80%{translate:0 2px;opacity:1}100%{translate:0 -3px;opacity:.35}}
 .run{display:flex;justify-content:space-between;gap:12px;font:500 12.5px/1 var(--sans);color:var(--ink2);padding-bottom:12px;border-bottom:1px solid var(--rule);margin-bottom:clamp(22px,6vh,48px)}
 .folio{position:absolute;left:var(--gut);bottom:24px;font:600 14px/1 var(--fig);color:var(--ink2)}
 .roof{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
@@ -159,7 +159,7 @@ html.guide-snap{scroll-snap-type:y mandatory}
   .js-motion [data-tl] .mz__row::after{transform:none}
   .js-motion [data-tl] .mz__no,.js-motion [data-tl] .mz__body{opacity:1}
   .hint,.skiphint,.toast,.flash{animation:none;transition:none}
-  .scroll-cue__dot{animation:none;top:30px;opacity:1}
+  .scroll-cue__dot{animation:none;top:20px;opacity:1}
   .scroll-cue::after{animation:none}
 }
 /* dark surroundings (?bg=b|c): overlay text goes light */
